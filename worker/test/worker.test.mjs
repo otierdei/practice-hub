@@ -102,6 +102,25 @@ test('Übungssitzung: nur eigene Hausaufgabe, doppelte client_id zählt einmal',
   assert.equal(ov.minutes_since, 12);
 });
 
+test('Zwischenstand: gleiche client_id wächst, Speichern ergänzt Gefühl, Lehrer korrigiert Sekunden', async () => {
+  const w = await world();
+  const ha = (await w.call('/api/home', {}, w.ta)).data.assignments[0];
+  const s = { client_id: 'd1', assignment_id: ha.id, started_at: '2026-11-05T15:00:00Z', ended_at: '2026-11-05T15:01:00Z', local_date: '2026-11-05', seconds: 60, draft: true, feeling: 5, note: 'nicht übernehmen' };
+  assert.equal((await w.call('/api/session/add', s, w.ta)).status, 200);
+  let x = (await w.call('/api/home', {}, w.ta)).data.sessions[0];
+  assert.equal(x.seconds, 60); assert.equal(x.feeling, null, 'Zwischenstand ohne Gefühl'); assert.equal(x.note, null);
+  await w.call('/api/session/add', { ...s, seconds: 240, ended_at: '2026-11-05T15:04:00Z' }, w.ta);
+  await w.call('/api/session/add', { ...s, seconds: 120 }, w.ta);
+  x = (await w.call('/api/home', {}, w.ta)).data.sessions;
+  assert.equal(x.length, 1, 'eine Sitzung'); assert.equal(x[0].seconds, 240, 'Sekunden wachsen nur');
+  await w.call('/api/session/add', { ...s, draft: false, seconds: 300, feeling: 4, bpm_reached: 90, note: 'lief gut' }, w.ta);
+  x = (await w.call('/api/home', {}, w.ta)).data.sessions[0];
+  assert.equal(x.seconds, 300); assert.equal(x.feeling, 4); assert.equal(x.bpm_reached, 90); assert.equal(x.note, 'lief gut');
+  assert.equal((await w.call('/api/t/session/seconds', { id: x.id, seconds: 330 }, w.ta)).status, 403, 'nur Lehrer');
+  assert.equal((await w.call('/api/t/session/seconds', { id: x.id, seconds: 330 }, w.t)).status, 200);
+  assert.equal((await w.call('/api/home', {}, w.ta)).data.sessions[0].seconds, 330);
+});
+
 test('Hausaufgabe abhaken nur eigene', async () => {
   const w = await world();
   const ha = (await w.call('/api/home', {}, w.ta)).data.assignments[0];
