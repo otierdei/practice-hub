@@ -1,4 +1,4 @@
-import { COURSE_SCHEMA, courseData, courseImport, pathAdvance } from './course.js';
+import { COURSE_SCHEMA, courseData, courseImport, pathAdvance, EASY_MAX_LEVEL } from './course.js';
 import { transcribeImage } from './transcribe.js';
 import { SONG_SCHEMA, syncSongs, songsHome, setlistAnswer, songDetail, parseLinkLines, slug, songSuggestions } from './songs.js';
 // Practice Hub Worker v1 (04.11.2026)
@@ -297,6 +297,30 @@ async function addSession(s, who, b) {
 async function notifySessionNote(s, who, exerciseId, assignmentId, note) {
   const ex = exerciseId ? await s.first('SELECT title FROM exercises WHERE id = ?', exerciseId) : assignmentId ? await s.first('SELECT COALESCE(e.title, a.free_text) AS title FROM assignments a LEFT JOIN exercises e ON e.id = a.exercise_id WHERE a.id = ?', assignmentId) : null;
   await notifyTeacher(s, who.studentId, 'Notiz' + (ex && ex.title ? ' zu ' + ex.title : '') + ': ' + note.trim().slice(0, 140));
+}
+
+// Abschlusslieder als Hausaufgabe (ph-v145): Easy bis Level 3, wenn es ein Easy Video gibt, sonst Original
+async function levelSongVersion(s, songId, level) {
+  if (level > EASY_MAX_LEVEL) return 'Original';
+  const e = await s.first("SELECT 1 AS x FROM song_links WHERE song_id = ? AND LOWER(version) = 'easy' LIMIT 1", songId);
+  return e ? 'Easy' : 'Original';
+}
+async function assignLevelSongs(s, who, st, rows) {
+  const items = []; for (const r of rows) items.push({ song_id: r.song_id, version: await levelSongVersion(s, r.song_id, r.level) });
+  const t = now(), stmts = [];
+  const { newIds } = await newAssignmentStatements(s, st, null, items, new Set(), t, stmts, {});
+  if (!newIds.length) return [];
+  stmts.push(logRow(who, 'create', 'assignments', newIds[0], newIds.length + ' Abschlusslied(er)'));
+  await s.batch(stmts);
+  const ord = await orderAppend(s, st.id, newIds); if (ord.length) await s.batch(ord);
+  return newIds;
+}
+// Weg weiterschalten: nächste Lektion oder, wenn das Level nur noch Lieder braucht, die Abschlusslieder aufgeben
+async function advancePath(s, who, sid, course) {
+  const r = await pathAdvance(s, sid, course, now());
+  if (!r || typeof r === 'string') return r;
+  if (r.songs && r.songs.length) { const st = await s.first('SELECT id, first_name, instrument FROM students WHERE id = ?', sid); if (st) await assignLevelSongs(s, who, st, r.songs); }
+  return null;
 }
 
 // ---------- Lehrer ----------
@@ -753,6 +777,8 @@ async function finishLesson(s, who, b) {
   stmts.push(logRow(who, 'lesson', 'lessons', lessonId, `Stunde mit ${st.first_name}${same ? ' (ergänzt)' : ''}`));
   await s.batch(stmts);
   const ord = await orderAppend(s, st.id, newIds); if (ord.length) await s.batch(ord);
+  // Abschlusslied in der Stunde abgehakt: im Weg geht es weiter (ph-v145)
+  if ((b.close_assignments || []).length) { const p = await s.first('SELECT course FROM student_course_path WHERE student_id = ?', st.id); if (p) await advancePath(s, who, st.id, p.course); }
   return { id: lessonId, merged: !!same, skipped };
 }
 
@@ -1085,6 +1111,7 @@ async function route(env, req, path, body) {
         ['UPDATE assignment_songs SET song_id = ? WHERE song_id = ?', [i, f]],
         ['UPDATE song_links SET song_id = ? WHERE song_id = ?', [i, f]],
         ['UPDATE song_parts SET song_id = ? WHERE song_id = ?', [i, f]],
+        ['UPDATE OR IGNORE course_level_songs SET song_id = ? WHERE song_id = ?', [i, f]], ['DELETE FROM course_level_songs WHERE song_id = ?', [f]],
         ['UPDATE student_beats SET song_id = ? WHERE song_id = ?', [i, f]],
         ['INSERT OR IGNORE INTO student_songs (student_id, song_id, added_at) SELECT student_id, ?, added_at FROM student_songs WHERE song_id = ?', [i, f]],
         ['DELETE FROM student_songs WHERE song_id = ?', [f]],
@@ -1228,7 +1255,7 @@ async function route(env, req, path, body) {
       let next = null;
       if (body.status === 'fertig') {
         const p = await s.first('SELECT p.course FROM student_course_path p JOIN course_lessons cl ON cl.course = p.course WHERE p.student_id = ? AND cl.id = ?', sid, lid);
-        if (p) next = await pathAdvance(s, sid, p.course, now());
+        if (p) next = await advancePath(s, who, sid, p.course);
       }
       return { ok: true, next };
     }
@@ -1238,7 +1265,7 @@ async function route(env, req, path, body) {
       if (!body.course) { await s.run('DELETE FROM student_course_path WHERE student_id = ?', sid); return { ok: true, path: null }; }
       if (!COURSES.includes(body.course)) throw new HttpError(400, 'Unbekannter Kurs.');
       await s.run(`INSERT INTO student_course_path (student_id, course, set_at) VALUES (?, ?, ?) ON CONFLICT(student_id) DO UPDATE SET course = excluded.course, set_at = excluded.set_at`, sid, body.course, now());
-      const next = await pathAdvance(s, sid, body.course, now());
+      const next = await advancePath(s, who, sid, body.course);
       return { ok: true, path: body.course, next };
     }
     case '/api/t/student/streak': {
@@ -1462,7 +1489,30 @@ async function route(env, req, path, body) {
       await s.run('UPDATE assignments SET status = ?, done_at = ? WHERE id = ?', status, status === 'erledigt' ? now() : null, String(body.id || ''));
       const owner = await s.first('SELECT student_id FROM assignments WHERE id = ?', String(body.id || ''));
       if (owner) await missions(s, who).sync(owner.student_id);
-      return { ok: true };
+      // Abschlusslied geschafft: im Weg geht es mit dem nächsten Level weiter (ph-v145)
+      let next = null;
+      if (owner && status === 'erledigt') {
+        const p = await s.first(`SELECT p.course FROM student_course_path p JOIN assignment_songs x ON x.assignment_id = ? JOIN course_level_songs c ON c.course = p.course AND c.song_id = x.song_id WHERE p.student_id = ? LIMIT 1`, String(body.id || ''), owner.student_id);
+        if (p) next = await advancePath(s, who, owner.student_id, p.course);
+      }
+      return { ok: true, next };
+    }
+    case '/api/t/course/levelsongs': {
+      // Abschlusslieder eines Levels festlegen (Reihenfolge = Liste)
+      const course = COURSES.includes(body.course) ? body.course : null, level = int(body.level, 1, 50);
+      if (!course || !level) throw new HttpError(400, 'Kurs oder Level fehlt.');
+      const ids = [...new Set((Array.isArray(body.song_ids) ? body.song_ids : []).map((x) => String(x)).filter(Boolean))].slice(0, 10);
+      for (const id of ids) if (!(await s.first('SELECT id FROM songs WHERE id = ?', id))) throw new HttpError(404, 'Song nicht gefunden: ' + id);
+      await s.batch([['DELETE FROM course_level_songs WHERE course = ? AND level = ?', [course, level]], ...ids.map((id, i) => ['INSERT INTO course_level_songs (course, level, song_id, sort) VALUES (?, ?, ?, ?)', [course, level, id, i]])]);
+      return { ok: true, song_ids: ids };
+    }
+    case '/api/t/course/levelsong/assign': {
+      // Abschlusslied als Hausaufgabe aufgeben, Version nach Level (Easy bis Level 3, falls es ein Easy Video gibt)
+      const st = await s.first('SELECT id, first_name, instrument FROM students WHERE id = ?', String(body.student_id || ''));
+      const row = await s.first('SELECT level, song_id FROM course_level_songs WHERE course = ? AND song_id = ? AND level = ?', String(body.course || ''), String(body.song_id || ''), int(body.level, 1, 50) || 0);
+      if (!st || !row) throw new HttpError(404, 'Schüler oder Abschlusslied nicht gefunden.');
+      const ids = await assignLevelSongs(s, who, st, [row]);
+      return { ids };
     }
     case '/api/t/assignment/add': {
       // Hausaufgabe ohne Stunde aufgeben, z. B. einen Song Baustein mit Noten

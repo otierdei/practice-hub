@@ -1574,3 +1574,48 @@ test('Einstufung: Level, Songs und Lücken werden gespeichert', async () => {
   assert.equal(c2.progress[c.lessons[0].id].status, 'fertig'); assert.equal(c2.progress[c.lessons[1].id].status, 'offen');
   assert.equal((await w.call('/api/home', {}, w.ta)).data.level, '2b', 'Schüler sieht sein Level');
 });
+
+test('Abschlusslieder: Level erst mit Liedern geschafft, Weg gibt Lieder auf, Easy nur bis Level 3', async () => {
+  const w = await world();
+  await w.call('/api/t/course/import', { course: 'drums', replace: true, levels: [{ level: 1, name: 'Starter' }, { level: 2, name: 'Beat Builder' }, { level: 4, name: 'Fill Master' }],
+    lessons: [{ level: 1, num: 1, title: 'Beat 1' }, { level: 2, num: 2, title: 'Beat 2' }, { level: 4, num: 3, title: 'Fills' }] }, w.t);
+  const mk = async (title, easy) => { const id = (await w.call('/api/t/song/create', { title }, w.t)).data.id; await w.call('/api/t/song/links/add', { song_id: id, lines: 'Original | https://youtu.be/aaaaaaaaaaa' + (easy ? '\nEasy | https://youtu.be/bbbbbbbbbbb' : '') }, w.t); return id; };
+  const yellow = await mk('Yellow AL', true), bj = await mk('Billie AL', false), fill = await mk('Fill Song AL', true);
+  assert.equal((await w.call('/api/t/course/levelsongs', { course: 'drums', level: 1, song_ids: [yellow, bj] }, w.ta)).status, 403, 'nur Lehrer');
+  await w.call('/api/t/course/levelsongs', { course: 'drums', level: 1, song_ids: [yellow, bj] }, w.t);
+  await w.call('/api/t/course/levelsongs', { course: 'drums', level: 4, song_ids: [fill] }, w.t);
+  let c = (await w.call('/api/course', { student_id: w.a, course: 'drums' }, w.t)).data;
+  assert.deepEqual(c.levels[0].songs.map((x) => x.title), ['Yellow AL', 'Billie AL']);
+  const l = (n) => c.lessons.find((x) => x.num === n).id;
+  // Weg: Lektion 1 kommt, nach Geschafft kommen die Abschlusslieder statt Lektion 2
+  await w.call('/api/t/course/path', { student_id: w.a, course: 'drums' }, w.t);
+  await w.call('/api/t/course/assign', { student_id: w.a, lesson_id: l(1), status: 'fertig' }, w.t);
+  c = (await w.call('/api/course', { student_id: w.a, course: 'drums' }, w.t)).data;
+  assert.equal(c.level.level, 1, 'Level 1 noch nicht geschafft'); assert.equal(c.level.songs_total, 2); assert.equal(c.level.songs_done, 0);
+  assert.ok(!c.progress[l(2)], 'Lektion 2 noch nicht aufgegeben');
+  let asg = (await w.call('/api/t/student', { id: w.a }, w.t)).data.assignments.filter((a) => /AL/.test(a.free_text || ''));
+  assert.deepEqual(asg.map((a) => a.free_text).sort(), ['Billie AL (Original)', 'Yellow AL (Easy)'], 'Easy, wenn es ein Easy Video gibt');
+  assert.ok(c.levels[0].songs.every((x) => x.open));
+  // Ein Lied geschafft: Level noch offen. Zweites geschafft: Level 2 beginnt mit Lektion 2.
+  await w.call('/api/t/assignment/status', { id: asg.find((a) => /Yellow/.test(a.free_text)).id, status: 'erledigt' }, w.t);
+  c = (await w.call('/api/course', { student_id: w.a, course: 'drums' }, w.t)).data;
+  assert.equal(c.level.level, 1); assert.equal(c.level.songs_done, 1); assert.ok(!c.progress[l(2)]);
+  await w.call('/api/t/assignment/status', { id: asg.find((a) => /Billie/.test(a.free_text)).id, status: 'erledigt' }, w.t);
+  c = (await w.call('/api/course', { student_id: w.a, course: 'drums' }, w.t)).data;
+  assert.equal(c.level.level, 2, 'Level 1 geschafft'); assert.equal(c.progress[l(2)].status, 'offen', 'Weg gibt Lektion 2 auf');
+  // Level 4: Easy zählt nicht
+  await w.call('/api/t/course/assign', { student_id: w.a, lesson_id: l(2), status: 'fertig' }, w.t);
+  await w.call('/api/t/course/assign', { student_id: w.a, lesson_id: l(3), status: 'fertig' }, w.t);
+  asg = (await w.call('/api/t/student', { id: w.a }, w.t)).data.assignments.filter((a) => /Fill Song AL/.test(a.free_text || ''));
+  assert.deepEqual(asg.map((a) => a.free_text), ['Fill Song AL (Original)'], 'ab Level 4 Original');
+  const easy = (await w.call('/api/t/assignments/new', { student_id: w.a, items: [{ song_id: fill, version: 'Easy' }] }, w.t)).data.ids[0];
+  await w.call('/api/t/assignment/status', { id: easy, status: 'erledigt' }, w.t);
+  c = (await w.call('/api/course', { student_id: w.a, course: 'drums' }, w.t)).data;
+  assert.equal(c.levels.find((x) => x.level === 4).songs[0].done, false, 'Easy zählt in Level 4 nicht');
+  assert.equal(c.level.level, 4);
+  await w.call('/api/t/assignment/status', { id: asg[0].id, status: 'erledigt' }, w.t);
+  c = (await w.call('/api/course', { student_id: w.a, course: 'drums' }, w.t)).data;
+  assert.equal(c.level.complete, true, 'alle Level geschafft');
+  // Gerade so von Hand aufgeben
+  assert.equal((await w.call('/api/t/course/levelsong/assign', { student_id: w.b, course: 'drums', level: 1, song_id: yellow }, w.t)).data.ids.length, 1);
+});

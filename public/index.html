@@ -311,11 +311,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=144"></script>
-<script src="guitar.js?v=144"></script>
-<script src="roadmap.js?v=144"></script>
-<script src="progress.js?v=144"></script>
-<script src="transpose.js?v=144"></script>
+<script src="notation.js?v=145"></script>
+<script src="guitar.js?v=145"></script>
+<script src="roadmap.js?v=145"></script>
+<script src="progress.js?v=145"></script>
+<script src="transpose.js?v=145"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -1323,12 +1323,12 @@ function lessonCourseCard(f) {
     ? `<div class="row between" style="gap:8px"><span class="small"><b>Läuft als Weg.</b> <span class="muted">Nach „Geschafft“ wird die nächste Lektion automatisch aufgegeben.</span></span><button class="btn small" data-act="lcPath" data-v="">Weg beenden</button></div>`
     : `<div class="row between" style="gap:8px"><span class="small muted">${c.path ? 'Aktueller Weg: ' + esc(label(c.path)) + '. ' : ''}Ganzer Kurs: immer die nächste Lektion ist dran.</span><button class="btn small primary" data-act="lcPath" data-v="${c.course}">Ganzen Kurs aufgeben</button></div>`;
   const cur = c.level ? c.level.level : null;
-  const lv = c.levels.filter((l) => c.lessons.some((x) => x.level === l.level)).map((l) => {
+  const lv = c.levels.filter((l) => c.lessons.some((x) => x.level === l.level) || (l.songs || []).length).map((l) => {
     const ls = c.lessons.filter((x) => x.level === l.level);
-    const done = ls.filter((x) => st8(x) === 'fertig').length;
+    const done = ls.filter((x) => st8(x) === 'fertig').length, sg = l.songs || [], sdone = sg.filter((x) => x.done).length;
     const isOpen = S.lcOpen && (c.course + '_' + l.level) in S.lcOpen ? S.lcOpen[c.course + '_' + l.level] : l.level === cur;
-    return `<details data-lc="${c.course}_${l.level}"${isOpen ? ' open' : ''}><summary style="font-family:var(--body);font-size:1rem"><b>Level ${l.level} · ${esc(l.name)}</b> <span class="small muted">${done} von ${ls.length}</span></summary><div class="list">${ls.map((x) => { const s8 = st8(x);
-      return `<div class="item"><span class="lesson-dot ${s8 || ''}" aria-label="${s8 === 'fertig' ? 'geschafft' : s8 === 'offen' ? 'aufgegeben' : 'noch nicht dran'}">${s8 === 'fertig' ? '✓' : x.num}</span><span class="t" style="flex:1;text-align:left">${esc(x.title)}${s8 === 'offen' ? ' <span class="pill">aufgegeben</span>' : ''}</span><button class="btn small${s8 === 'offen' ? ' primary' : ''}" data-act="lcState" data-id="${x.id}">${s8 === 'fertig' ? 'Zurücksetzen' : s8 === 'offen' ? 'Geschafft' : 'Aufgeben'}</button></div>`; }).join('')}</div></details>`;
+    return `<details data-lc="${c.course}_${l.level}"${isOpen ? ' open' : ''}><summary style="font-family:var(--body);font-size:1rem"><b>Level ${l.level} · ${esc(l.name)}</b> <span class="small muted">${done} von ${ls.length}${sg.length ? ' · Lieder ' + sdone + ' von ' + sg.length : ''}</span></summary><div class="list">${ls.map((x) => { const s8 = st8(x);
+      return `<div class="item"><span class="lesson-dot ${s8 || ''}" aria-label="${s8 === 'fertig' ? 'geschafft' : s8 === 'offen' ? 'aufgegeben' : 'noch nicht dran'}">${s8 === 'fertig' ? '✓' : x.num}</span><span class="t" style="flex:1;text-align:left">${esc(x.title)}${s8 === 'offen' ? ' <span class="pill">aufgegeben</span>' : ''}</span><button class="btn small${s8 === 'offen' ? ' primary' : ''}" data-act="lcState" data-id="${x.id}">${s8 === 'fertig' ? 'Zurücksetzen' : s8 === 'offen' ? 'Geschafft' : 'Aufgeben'}</button></div>`; }).join('')}${levelSongRows(c, l, 'lesson')}</div></details>`;
   }).join('');
   const openNow = c.lessons.filter((x) => st8(x) === 'offen').map((x) => x.level + '.' + x.num);
   return `<details class="card col" id="lessonCourse" style="gap:10px"${S.lcBox ? ' open' : ''}><summary class="row between" style="gap:8px;cursor:pointer"><span>Kurs · ${esc(label(c.course))}${c.level ? ' · Level ' + c.level.level + ' ' + esc(c.level.name) : ''}</span><span class="small muted" style="font-family:var(--body)">${onPath ? 'läuft als Weg' + (openNow.length ? ', ' : '') : ''}${openNow.length ? 'aufgegeben: ' + openNow.join(', ') : onPath ? '' : 'antippen zum Aufgeben'}</span></summary>
@@ -1381,7 +1381,7 @@ function pathCard(c) {
   if (!c || !c.level) return '';
   const lv = c.level, pct = lv.total ? lv.done / lv.total : 0;
   return `<button class="pr-path" data-act="course">${drumhead(pct, 64, lv.done + ' von ' + lv.total + ' Lektionen', String(lv.level), 'Level')}
-    <span class="col" style="gap:3px;flex:1;min-width:0;align-items:flex-start;text-align:left"><span class="pr-eyebrow">Dein Weg</span><b>${esc(lv.name)}</b><span class="small muted">${lv.complete ? 'Alle Level geschafft' : lv.done + ' von ' + lv.total + ' Lektionen · Urkunde am Ende'}</span></span><span aria-hidden="true" class="pr-chev">›</span></button>`;
+    <span class="col" style="gap:3px;flex:1;min-width:0;align-items:flex-start;text-align:left"><span class="pr-eyebrow">Dein Weg</span><b>${esc(lv.name)}</b><span class="small muted">${lv.complete ? 'Alle Level geschafft' : lvProgressText(lv) + ' · Urkunde am Ende'}</span></span><span aria-hidden="true" class="pr-chev">›</span></button>`;
 }
 // Fortschritt Tab (23.11.2026): Serie, Kennzahlen, Monatskalender, Weg Karte
 function progressHead(d, sessions, todayMin, dailyGoal, weekMin, gameM = 0) {
@@ -1604,6 +1604,26 @@ function courseSwitch(c) {
   }).join('');
 }
 function courseOf() { return S.role === 'teacher' && S.fileCourseOpen && S.file ? S.file.course : S.course; }
+// ---------- Abschlusslieder (ph-v145, Otis Wunsch 30.11.2026): jedes Level endet mit Liedern, erst dann ist es geschafft ----------
+const LS_RULE = 'Erst wenn alle Lektionen und Lieder geschafft sind, ist das Level fertig. Easy reicht bis Level 3, ab Level 4 die Original Version.';
+function levelSongRows(c, lv, mode) {
+  return (lv.songs || []).map((x) => {
+    const st = x.done ? 'fertig' : x.open ? 'offen' : '';
+    const act = mode === 'lib' ? `<button class="btn small" data-act="lsDel" data-level="${lv.level}" data-id="${esc(x.song_id)}" aria-label="${esc(x.title)} entfernen">Entfernen</button>`
+      : (mode === 'file' || mode === 'lesson') && !x.done && !x.open ? `<button class="btn small" data-act="lsAssign" data-level="${lv.level}" data-id="${esc(x.song_id)}">Aufgeben</button>` : '';
+    const label = mode === 'lib' ? 'Abschlusslied' : x.done ? 'Geschafft' : x.open ? 'Hausaufgabe' : 'Kommt am Ende des Levels';
+    return `<div class="item ls-row"><span class="lesson-dot ${st}" aria-label="${x.done ? 'geschafft' : x.open ? 'aufgegeben' : 'noch nicht dran'}">${x.done ? '✓' : '♪'}</span><button class="t song-open" data-act="song" data-id="${esc(x.song_id)}"><b>${esc(x.title)}</b><span class="small muted">${label}</span></button>${act}</div>`;
+  }).join('');
+}
+function levelSongsCard(c, lv, mode) {
+  const sg = lv.songs || []; if (!sg.length && mode !== 'lib') return '';
+  const done = sg.filter((x) => x.done).length;
+  const add = mode === 'lib' ? `<div class="row ls-add" style="gap:8px;flex-wrap:nowrap;margin-top:10px"><input id="ls_in_${lv.level}" list="lsSongList" maxlength="160" placeholder="Song suchen" aria-label="Abschlusslied für Level ${lv.level}" style="flex:1;min-width:0"><button class="btn small" data-act="lsAdd" data-level="${lv.level}">Hinzufügen</button></div>` : '';
+  return `<section class="card ls-card"><div class="row between" style="gap:8px"><b>Abschlusslieder</b>${mode !== 'lib' && sg.length ? `<span class="small muted">${done} von ${sg.length} geschafft</span>` : ''}</div>
+    <div class="list">${levelSongRows(c, lv, mode) || '<p class="small muted">Noch kein Lied. Jedes Level endet mit Liedern als Anwendung.</p>'}</div>${add}</section>`;
+}
+function lsSongDatalist() { return S.songs ? `<datalist id="lsSongList">${S.songs.songs.map((x) => `<option value="${esc(x.title)}"></option>`).join('')}</datalist>` : ''; }
+function lvProgressText(lv) { return lv.done + ' von ' + lv.total + ' Lektionen' + (lv.songs_total ? ' · ' + lv.songs_done + ' von ' + lv.songs_total + ' Liedern' : ''); }
 function courseView() {
   const c = courseOf(); if (!c) return '';
   const teacher = S.role === 'teacher';
@@ -1614,7 +1634,9 @@ function courseView() {
     ${courseSwitch(c)}
     ${c.levels.length ? c.levels.map((lv) => { const ls = c.lessons.filter((l) => l.level === lv.level); return `<section class="col"><h2 class="lv-head"><span class="lv-badge small-badge">${lv.level}</span>${esc(lv.name)}</h2>
       <section class="card"><div class="list">${ls.map((l) => `<div class="item"><span class="lesson-dot ${st(l) || ''}" aria-label="${st(l) === 'fertig' ? 'geschafft' : st(l) === 'offen' ? 'aufgegeben' : 'noch nicht dran'}">${st(l) === 'fertig' ? '✓' : l.num}</span><button class="t song-open" data-act="courseLesson" data-id="${l.id}"><b>${esc(l.title)}</b><span class="small muted">${lessonSummary(l)}${st(l) === 'offen' ? ' · Hausaufgabe' : ''}</span></button>
-        ${teacher && S.fileCourseOpen ? `<button class="btn small" data-act="lessonState" data-id="${l.id}">${st(l) === 'fertig' ? 'Zurücksetzen' : st(l) === 'offen' ? 'Geschafft' : 'Aufgeben'}</button>` : ''}</div>`).join('')}${!ls.length ? '<div class="item"><span class="small muted">Noch keine Lektion</span></div>' : ''}</div>${teacher && !S.fileCourseOpen ? `<button class="btn small" data-act="clAdd" data-level="${lv.level}" style="margin-top:10px">Lektion hinzufügen</button>` : ''}</section></section>`; }).join('') : '<div class="empty">Der Kurs ist noch leer.</div>'}
+        ${teacher && S.fileCourseOpen ? `<button class="btn small" data-act="lessonState" data-id="${l.id}">${st(l) === 'fertig' ? 'Zurücksetzen' : st(l) === 'offen' ? 'Geschafft' : 'Aufgeben'}</button>` : ''}</div>`).join('')}${!ls.length ? '<div class="item"><span class="small muted">Noch keine Lektion</span></div>' : ''}</div>${teacher && !S.fileCourseOpen ? `<button class="btn small" data-act="clAdd" data-level="${lv.level}" style="margin-top:10px">Lektion hinzufügen</button>` : ''}</section>
+      ${levelSongsCard(c, lv, teacher && !S.fileCourseOpen ? 'lib' : teacher ? 'file' : 'student')}</section>`; }).join('') : '<div class="empty">Der Kurs ist noch leer.</div>'}
+    ${c.levels.some((lv) => (lv.songs || []).length) || (teacher && !S.fileCourseOpen) ? `<p class="small muted">${LS_RULE}</p>` : ''}${teacher && !S.fileCourseOpen ? lsSongDatalist() : ''}
     ${teacher && !S.fileCourseOpen ? `<form id="levelAddForm" class="card row" style="gap:8px;align-items:flex-end"><div class="field" style="flex:1;min-width:180px"><label for="lv_name">Neues Level</label><input id="lv_name" maxlength="80" placeholder="z. B. Fortgeschritten"></div><button class="btn small" type="submit">Level anlegen</button></form>` : ''}
   </div>`;
 }
@@ -1663,7 +1685,7 @@ function fileCourseCard(f) {
   const c = f.course; if (!c || !c.lessons.length) return '';
   const open = c.lessons.filter((l) => c.progress[l.id] && c.progress[l.id].status === 'offen');
   return `<section class="card"><div class="row between"><h3>Kurs · Level ${c.level ? c.level.level + ' ' + esc(c.level.name) : ''}</h3><button class="btn small primary" data-act="fileCourse">Lektionen</button></div>
-    <span class="small muted">${c.level ? c.level.done + ' von ' + c.level.total + ' Lektionen im Level geschafft' : ''}${open.length ? ' · Aufgegeben: ' + open.map((l) => 'L' + l.num).join(', ') : ''}</span></section>`;
+    <span class="small muted">${c.level ? lvProgressText(c.level) + ' im Level geschafft' : ''}${open.length ? ' · Aufgegeben: ' + open.map((l) => 'L' + l.num).join(', ') : ''}</span></section>`;
 }
 async function reloadCourse() {
   if (S.fileCourseOpen && S.file) S.file.course = await api('/api/course', { student_id: S.file.student.id });
@@ -2575,7 +2597,7 @@ function pauseRun(r, reason, upTo) {
   r.accumulated += end - r.runningSince; r.runningSince = null; r.paused = reason; store.set('run', r); releaseWake();
   syncDraft(r, true);
 }
-// ---------- Zwischenstand (ph-v144, Otis Wunsch 30.11.2026) ----------
+// ---------- Zwischenstand (ph-v145, Otis Wunsch 30.11.2026) ----------
 // Die Sitzung liegt nicht mehr nur auf dem Handy: jede Minute und bei jeder Pause geht der Stand unter derselben client_id an den Server.
 // Wer mittendrin rausgeht, verliert nichts. Speichern ergänzt Gefühl, Tempo und Notiz. Liegt eine pausierte Sitzung über 30 Minuten, wird sie abgeschlossen.
 const DRAFT_EVERY = 60000, ORPHAN_AFTER = 30 * 60000;
@@ -2672,7 +2694,7 @@ window.addEventListener('message', (e) => {
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
   const st = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
   if (typeof st === 'number') { GUARD.yt.set(e.source, st); if (st === 1) GUARD.last = Date.now(); }
-  // Restlaufzeit des Videos (ph-v144): begrenzt die automatisch gezählte Zeit im Vollbild
+  // Restlaufzeit des Videos (ph-v145): begrenzt die automatisch gezählte Zeit im Vollbild
   const inf = d && d.info; if (inf && typeof inf.duration === 'number' && inf.duration > 0 && typeof inf.currentTime === 'number') GUARD.ytRemain = Math.max(0, (inf.duration - inf.currentTime) * 1000);
 });
 function closeAskEnd() { const m = document.getElementById('askEnd'); if (m) m.remove(); }
@@ -3092,7 +3114,9 @@ document.addEventListener('click', async (ev) => {
       case 'course': {
         S.fileCourseOpen = false;
         if (S.role === 'teacher' && (el.dataset.course || 'drums') !== (S.courseKey || 'drums')) { S.courseKey = el.dataset.course || 'drums'; S.course = await api('/api/course', { course: S.courseKey }); }
-        openOverlay(courseView); break;
+        openOverlay(courseView);
+        if (S.role === 'teacher' && !S.songs) { try { S.songs = await api('/api/songs'); if (S.overlay === courseView) openOverlay(courseView); } catch (e) {} } // Liste für Abschlusslieder
+        break;
       }
       case 'exPlay': {
         if (S.exPlaying === id) { DrumNotation.stop(); S.exPlaying = null; setPlay(el, false); break; }
@@ -3163,6 +3187,30 @@ document.addEventListener('click', async (ev) => {
         await refreshCourseState();
         const nl = r.next && S.file.course.lessons.find((l) => l.id === r.next);
         render(); toast(k ? COURSE_NAMES[k] + ' als Weg aufgegeben' + (nl ? ': ' + nl.title + ' ist dran' : '') : 'Weg beendet, aufgegebene Lektionen bleiben'); break;
+      }
+      case 'lsAdd': case 'lsDel': {
+        const c = S.course, lv = c.levels.find((x) => x.level === Number(el.dataset.level)); if (!lv) break;
+        if (!S.songs) S.songs = await api('/api/songs');
+        let ids = (lv.songs || []).map((x) => x.song_id);
+        if (act === 'lsDel') ids = ids.filter((x) => x !== id);
+        else {
+          const v = ($('#ls_in_' + lv.level) || {}).value || '', q = slugify(v);
+          const hit = S.songs.songs.find((x) => slugify(x.title) === q) || S.songs.songs.filter((x) => slugify(x.title).includes(q))[0];
+          if (!q || !hit) { toast('Song nicht gefunden'); break; }
+          if (ids.includes(hit.id)) { toast('Steht schon da'); break; }
+          ids.push(hit.id);
+        }
+        await api('/api/t/course/levelsongs', { course: c.course, level: lv.level, song_ids: ids });
+        await reloadCourse(); openOverlay(courseView); toast(act === 'lsDel' ? 'Entfernt' : 'Abschlusslied hinzugefügt'); break;
+      }
+      case 'lsAssign': {
+        const c = S.file.course;
+        const r = await api('/api/t/course/levelsong/assign', { student_id: S.file.student.id, course: c.course, level: Number(el.dataset.level), song_id: id });
+        if (!r.ids.length) { toast('Schon aufgegeben'); break; }
+        if (S.lesson) { S.lesson.attach = (S.lesson.attach || []).concat(r.ids); saveDraft(); }
+        S.file = Object.assign(await api('/api/t/student', { id: S.file.student.id }), { course: S.file.course });
+        if (S.fileCourseOpen && S.overlay === courseView) { await reloadCourse(); openOverlay(courseView); } else { await refreshCourseState(); S.overlay ? openOverlay(S.overlay) : render(); }
+        toast('Abschlusslied aufgegeben'); break;
       }
       case 'lessonState': {
         const c = S.file.course, cur = c.progress[id] ? c.progress[id].status : null;

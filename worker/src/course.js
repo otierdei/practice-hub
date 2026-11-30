@@ -62,6 +62,14 @@ CREATE TABLE IF NOT EXISTS student_course_path (
   course TEXT NOT NULL,
   set_at TEXT NOT NULL
 );
+-- Abschlusslieder pro Level (ph-v145, Otis Wunsch 30.11.2026): Level erst geschafft, wenn alle Lektionen und alle Abschlusslieder geschafft sind
+CREATE TABLE IF NOT EXISTS course_level_songs (
+  course TEXT NOT NULL,
+  level INTEGER NOT NULL,
+  song_id TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (course, level, song_id)
+);
 CREATE INDEX IF NOT EXISTS i_course_lessons ON course_lessons(course, num);
 CREATE INDEX IF NOT EXISTS i_lesson_items ON lesson_items(lesson_id, sort);
 `;
@@ -69,13 +77,32 @@ CREATE INDEX IF NOT EXISTS i_lesson_items ON lesson_items(lesson_id, sort);
 const KINDS = ['video', 'song', 'text', 'material', 'exercise'];
 const s200 = (v, max = 200) => (v == null ? null : String(v).trim().slice(0, max) || null);
 
+// Easy zählt in Level 1 bis 3, ab Level 4 nur Original (Otis Entscheidung 30.11.2026). Andere Versionen (Original, Playthrough, Reel) zählen immer.
+export const EASY_MAX_LEVEL = 3;
+export const versionCounts = (version, level) => String(version || '').trim().toLowerCase() !== 'easy' || level <= EASY_MAX_LEVEL;
+// Abschlusslieder eines Kurses, für einen Schüler mit Stand: done (abgeschlossen in passender Version oder bei der Einstufung gekonnt), open (als Hausaufgabe offen)
+export async function levelSongs(s, course, studentId) {
+  const rows = await s.all('SELECT c.level, c.song_id, c.sort, sg.title FROM course_level_songs c LEFT JOIN songs sg ON sg.id = c.song_id WHERE c.course = ? ORDER BY c.level, c.sort, sg.title', course);
+  if (!studentId || !rows.length) return rows.map((r) => ({ level: r.level, song_id: r.song_id, title: r.title || r.song_id }));
+  const [asg, known] = await Promise.all([
+    s.all(`SELECT x.song_id, x.version, a.status FROM assignments a JOIN assignment_songs x ON x.assignment_id = a.id LEFT JOIN assignment_parts ap ON ap.assignment_id = a.id WHERE a.student_id = ? AND ap.part_id IS NULL`, studentId),
+    s.all('SELECT song_id, version FROM student_known_songs WHERE student_id = ?', studentId),
+  ]);
+  return rows.map((r) => {
+    const done = asg.some((a) => a.song_id === r.song_id && a.status === 'erledigt' && versionCounts(a.version, r.level)) || known.some((k) => k.song_id === r.song_id && versionCounts(k.version, r.level));
+    const open = !done && asg.some((a) => a.song_id === r.song_id && a.status === 'offen');
+    return { level: r.level, song_id: r.song_id, title: r.title || r.song_id, done, open };
+  });
+}
+
 export async function courseData(s, course, studentId, teacher = false) {
-  const [levels, lessons, items, songs, mine] = await Promise.all([
+  const [levels, lessons, items, songs, mine, lvSongs] = await Promise.all([
     s.all('SELECT level, name FROM course_levels WHERE course = ? ORDER BY level', course),
     s.all('SELECT id, level, num, title, body FROM course_lessons WHERE course = ? ORDER BY num', course),
     s.all('SELECT i.id, i.lesson_id, i.kind, i.title, i.url, i.song_title, i.notes, i.sort FROM lesson_items i JOIN course_lessons l ON l.id = i.lesson_id WHERE l.course = ? ORDER BY i.sort, i.id', course),
     s.all('SELECT id, title FROM songs'),
     studentId ? s.all('SELECT lesson_id, status, assigned_at, done_at FROM student_lessons WHERE student_id = ?', studentId) : [],
+    levelSongs(s, course, studentId),
   ]);
   const bySlug = {}; for (const x of songs) bySlug[slug(x.title)] = bySlug[slug(x.title)] || x.id;
   const exIds = [...new Set(items.filter((i) => i.kind === 'exercise' && i.url).map((i) => i.url))];
@@ -88,16 +115,17 @@ export async function courseData(s, course, studentId, teacher = false) {
   for (const it of items) { if (it.kind === 'material' && !teacher) continue; if (it.kind === 'exercise') { it.exercise = exById[it.url] || null; if (!it.exercise) continue; } if (it.kind === 'song') it.song_id = bySlug[slug(it.song_title || it.title)] || null; (byLesson[it.lesson_id] = byLesson[it.lesson_id] || []).push(it); }
   for (const l of lessons) l.items = byLesson[l.id] || [];
   const progress = {}; for (const m of mine) progress[m.lesson_id] = m;
+  for (const lv of levels) lv.songs = lvSongs.filter((x) => x.level === lv.level);
   return { course, levels, lessons, progress, level: studentId ? currentLevel(levels, lessons, progress) : null };
 }
 
-// Aktuelles Level: das niedrigste mit einer noch nicht fertigen Lektion
+// Aktuelles Level: das niedrigste mit einer noch nicht fertigen Lektion oder einem noch nicht geschafften Abschlusslied (lv.songs mit done)
 export function currentLevel(levels, lessons, progress) {
   for (const lv of levels) {
-    const ls = lessons.filter((l) => l.level === lv.level);
-    if (!ls.length) continue; // leere Level überspringen
-    const done = ls.filter((l) => progress[l.id] && progress[l.id].status === 'fertig').length;
-    if (done < ls.length) return { level: lv.level, name: lv.name, done, total: ls.length };
+    const ls = lessons.filter((l) => l.level === lv.level), sg = lv.songs || [];
+    if (!ls.length && !sg.length) continue; // leere Level überspringen
+    const done = ls.filter((l) => progress[l.id] && progress[l.id].status === 'fertig').length, sdone = sg.filter((x) => x.done).length;
+    if (done < ls.length || sdone < sg.length) return { level: lv.level, name: lv.name, done, total: ls.length, songs_done: sdone, songs_total: sg.length };
   }
   const last = levels[levels.length - 1];
   return last ? { level: last.level, name: last.name, done: 1, total: 1, complete: true } : null;
@@ -128,9 +156,13 @@ export async function courseImport(s, b, now, uid) {
   return { lessons: n };
 }
 
-// Kurs als Weg (ph-v137): die erste noch nicht geschaffte Lektion in Kursreihenfolge aufgeben (falls sie nicht schon offen ist)
+// Kurs als Weg (ph-v137): die erste noch nicht geschaffte Lektion in Kursreihenfolge aufgeben (falls sie nicht schon offen ist).
+// ph-v145: Ein Level ist erst nach seinen Abschlussliedern fertig. Sind alle Lektionen eines Levels geschafft, die Lieder aber nicht,
+// kommt keine Lektion des nächsten Levels, sondern die fehlenden Abschlusslieder ({ songs: [...] }, der Aufrufer gibt sie als Hausaufgabe auf).
 export async function pathAdvance(s, sid, course, now) {
-  const next = await s.first(`SELECT cl.id, sl.status FROM course_lessons cl LEFT JOIN student_lessons sl ON sl.lesson_id = cl.id AND sl.student_id = ? WHERE cl.course = ? AND (sl.status IS NULL OR sl.status != 'fertig') ORDER BY cl.level, cl.num LIMIT 1`, sid, course);
+  const next = await s.first(`SELECT cl.id, cl.level, sl.status FROM course_lessons cl LEFT JOIN student_lessons sl ON sl.lesson_id = cl.id AND sl.student_id = ? WHERE cl.course = ? AND (sl.status IS NULL OR sl.status != 'fertig') ORDER BY cl.level, cl.num LIMIT 1`, sid, course);
+  const songs = (await levelSongs(s, course, sid)).filter((x) => !x.done && (!next || x.level < next.level));
+  if (songs.length) { const lv = Math.min(...songs.map((x) => x.level)); return { songs: songs.filter((x) => x.level === lv && !x.open), level: lv }; }
   if (!next || next.status === 'offen') return null;
   await s.run(`INSERT INTO student_lessons (student_id, lesson_id, status, assigned_at, done_at) VALUES (?, ?, 'offen', ?, NULL)
     ON CONFLICT(student_id, lesson_id) DO UPDATE SET status = 'offen', done_at = NULL`, sid, next.id, now);
