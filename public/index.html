@@ -89,7 +89,7 @@ body.kid{--bg:#fbf3e4;--surface:#ffffff;--sunk:#f6ead3;--ink:#23241f;--muted:#4a
 .card.sunday{background:#3b2a20;color:#fcf6ef}.card.sunday .item{border-color:rgba(252,246,239,.18)}.card.sunday .btn{color:#fcf6ef;border-color:rgba(252,246,239,.5)}
 .song-open{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:6px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;flex:1;min-width:0}
 .card.sunday .song-open .small{opacity:.85}
-.setq{gap:10px}details.card.setlist{padding-top:14px;padding-bottom:14px}details.setlist>summary .small{font-family:var(--body,inherit);font-size:.85rem}details.setlist .list{margin-top:8px}details.setlist>button{margin-top:8px}
+.setq{gap:10px}.lvl-group{font-family:var(--body,inherit);font-size:.95rem;margin:14px 0 4px}.lvl-group:first-child{margin-top:0}details.card.setlist{padding-top:14px;padding-bottom:14px}details.setlist>summary .small{font-family:var(--body,inherit);font-size:.85rem}details.setlist .list{margin-top:8px}details.setlist>button{margin-top:8px}
 .num{width:22px;flex:none;font-weight:700;opacity:.8}
 .iconbtn.add{font-size:1.3rem;font-weight:700}.iconbtn.add.on{background:var(--accent);color:var(--accent-ink)}
 .kid .sunday-card{border:3px solid #23241f}
@@ -311,11 +311,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=145"></script>
-<script src="guitar.js?v=145"></script>
-<script src="roadmap.js?v=145"></script>
-<script src="progress.js?v=145"></script>
-<script src="transpose.js?v=145"></script>
+<script src="notation.js?v=146"></script>
+<script src="guitar.js?v=146"></script>
+<script src="roadmap.js?v=146"></script>
+<script src="progress.js?v=146"></script>
+<script src="transpose.js?v=146"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -1604,7 +1604,7 @@ function courseSwitch(c) {
   }).join('');
 }
 function courseOf() { return S.role === 'teacher' && S.fileCourseOpen && S.file ? S.file.course : S.course; }
-// ---------- Abschlusslieder (ph-v145, Otis Wunsch 30.11.2026): jedes Level endet mit Liedern, erst dann ist es geschafft ----------
+// ---------- Abschlusslieder (ph-v146, Otis Wunsch 30.11.2026): jedes Level endet mit Liedern, erst dann ist es geschafft ----------
 const LS_RULE = 'Erst wenn alle Lektionen und Lieder geschafft sind, ist das Level fertig. Easy reicht bis Level 3, ab Level 4 die Original Version.';
 function levelSongRows(c, lv, mode) {
   return (lv.songs || []).map((x) => {
@@ -1823,7 +1823,7 @@ document.addEventListener('input', (ev) => { if (ev.target.id !== 'ms_song') ret
 const ICON_NOTE = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>';
 function fmtSunday(d) { return new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }); }
 function driveUrl(id) { return 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view'; }
-function songMeta(x) { return [x.keys && x.keys.length ? x.keys.join(' / ') : '', x.bpm ? x.bpm + ' BPM' : '', x.parts ? x.parts + ' Video' + (x.parts > 1 ? 's' : '') : '', x.rm ? 'Roadmap' : ''].filter(Boolean).join(' · '); }
+function songMeta(x) { return [x.level ? 'Level ' + x.level : '', x.keys && x.keys.length ? x.keys.join(' / ') : '', x.bpm ? x.bpm + ' BPM' : '', x.parts ? x.parts + ' Video' + (x.parts > 1 ? 's' : '') : '', x.rm ? 'Roadmap' : ''].filter(Boolean).join(' · '); }
 // Farbmarken für Gitarrenschüler (Otis Wunsch 19.11.2026): A nur Gitarrenvideo, B nur Schlagzeugvideo, C beides
 const VID_MARK = { g: ['vm-g', 'Gitarrenvideo'], d: ['vm-d', 'Nur Schlagzeugvideo'], b: ['vm-b', 'Gitarren und Schlagzeugvideo'] };
 const vidKind = (x) => (x.gv && x.dv ? 'b' : x.gv ? 'g' : x.dv ? 'd' : '');
@@ -1839,7 +1839,14 @@ function songResults() {
   // Reiter Unterricht: Songs, die Oti wirklich unterrichtet (eingetragen, aufgegeben oder selbst angelegt), unterteilt in Worship und Andere
   let list = sg.songs.filter((x) => (lang === 'unterricht' ? x.teach && (!S.songKind || x.kind === S.songKind) : !lang || x.lang === lang) && (!q || slugify(x.title).includes(q)));
   if (S.songVideos) list = list.filter((x) => x.parts);
-  const max = lang === 'unterricht' ? 300 : 40; const more = list.length > max; list = list.slice(0, max);
+  // Songs nach Level (ph-v146, Otis Wunsch 30.11.2026): ein Level filtern oder alle nach Level gruppiert
+  const lv = S.songLvl || '';
+  if (lv === 'sort') {
+    const groups = LVL.map((l) => [l, list.filter((x) => x.level === l)]).filter(([, g]) => g.length);
+    return groups.length ? groups.map(([l, g]) => `<h3 class="lvl-group">${esc(lvlLabel(l))} <span class="muted small">(${g.length})</span></h3>` + g.map((x) => songRow(x, sg.mine.includes(x.id))).join('')).join('') : '<p class="muted">Kein Song mit Level gefunden.</p>';
+  }
+  if (lv) list = list.filter((x) => x.level === lv);
+  const max = lang === 'unterricht' || lv ? 300 : 40; const more = list.length > max; list = list.slice(0, max);
   return list.length ? list.map((x) => songRow(x, sg.mine.includes(x.id))).join('') + (more ? '<p class="small muted">Mehr Treffer: Suche genauer.</p>' : '') : '<p class="muted">Kein Song gefunden.</p>';
 }
 function slugify(t) { return String(t).toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
@@ -1856,6 +1863,7 @@ function songsTab(teacher) {
     <section class="col"><h2>Alle Songs <span class="muted small">(${sg.songs.length})</span></h2>${vidLegend()}
       <input id="songQ" type="search" placeholder="Song suchen" value="${esc(S.songQ || '')}" autocomplete="off">
       <div class="row" style="gap:6px">${[['', 'Alle'], ['de', 'Deutsch'], ['en', 'Englisch'], ['unterricht', 'Unterricht']].map(([v, l]) => `<button class="chip" data-act="songLang" data-v="${v}" aria-pressed="${(S.songLang || '') === v}">${l}</button>`).join('')}<button class="chip" data-act="songVideos" aria-pressed="${!!S.songVideos}">Mit Videos</button></div>
+      <div class="row" style="gap:6px" role="group" aria-label="Level">${[['', 'Alle Level'], ['sort', 'Nach Level']].concat(LVL.filter((l) => sg.songs.some((x) => x.level === l)).map((l) => [l, 'Level ' + l])).map(([v, l]) => `<button class="chip" data-act="songLvl" data-v="${v}" aria-pressed="${(S.songLvl || '') === v}">${l}${v && v !== 'sort' ? ` <span class="muted">(${sg.songs.filter((x) => x.level === v).length})</span>` : ''}</button>`).join('')}</div>
       ${S.songLang === 'unterricht' ? `<div class="row" style="gap:6px">${[['', 'Alle Unterrichtssongs'], ['worship', 'Worship'], ['jazz', 'Jazz Einstieg'], ['andere', 'Andere']].map(([v, l]) => `<button class="chip" data-act="songKind" data-v="${v}" aria-pressed="${(S.songKind || '') === v}">${l} <span class="muted">${sg.songs.filter((x) => x.teach && (!v || x.kind === v)).length}</span></button>`).join('')}</div>` : ''}
       <section class="card"><div class="list" id="songList">${songResults()}</div></section>
       ${teacher && S.songLang === 'unterricht' ? songSuggestBox() + rmPlaylistBox() : ''}</section>`;
@@ -2597,7 +2605,7 @@ function pauseRun(r, reason, upTo) {
   r.accumulated += end - r.runningSince; r.runningSince = null; r.paused = reason; store.set('run', r); releaseWake();
   syncDraft(r, true);
 }
-// ---------- Zwischenstand (ph-v145, Otis Wunsch 30.11.2026) ----------
+// ---------- Zwischenstand (ph-v146, Otis Wunsch 30.11.2026) ----------
 // Die Sitzung liegt nicht mehr nur auf dem Handy: jede Minute und bei jeder Pause geht der Stand unter derselben client_id an den Server.
 // Wer mittendrin rausgeht, verliert nichts. Speichern ergänzt Gefühl, Tempo und Notiz. Liegt eine pausierte Sitzung über 30 Minuten, wird sie abgeschlossen.
 const DRAFT_EVERY = 60000, ORPHAN_AFTER = 30 * 60000;
@@ -2694,7 +2702,7 @@ window.addEventListener('message', (e) => {
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
   const st = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
   if (typeof st === 'number') { GUARD.yt.set(e.source, st); if (st === 1) GUARD.last = Date.now(); }
-  // Restlaufzeit des Videos (ph-v145): begrenzt die automatisch gezählte Zeit im Vollbild
+  // Restlaufzeit des Videos (ph-v146): begrenzt die automatisch gezählte Zeit im Vollbild
   const inf = d && d.info; if (inf && typeof inf.duration === 'number' && inf.duration > 0 && typeof inf.currentTime === 'number') GUARD.ytRemain = Math.max(0, (inf.duration - inf.currentTime) * 1000);
 });
 function closeAskEnd() { const m = document.getElementById('askEnd'); if (m) m.remove(); }
@@ -3318,6 +3326,7 @@ document.addEventListener('click', async (ev) => {
         await api('/api/t/session/delete', { id }); S.file.sessions = S.file.sessions.filter((x) => x.id !== id); render(); toast('Sitzung gelöscht'); break; }
       case 'songLang': S.songLang = el.dataset.v; render(); break;
       case 'songVideos': S.songVideos = !S.songVideos; render(); break;
+      case 'songLvl': S.songLvl = el.dataset.v; render(); break;
       case 'setAns': {
         const w = S.songs.weekend, v = el.dataset.v;
         await api('/api/my/setlist', { weekend: w.key, answer: v });
