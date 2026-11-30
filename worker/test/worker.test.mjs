@@ -235,7 +235,9 @@ const DRIVE = {
   [LIEDER_ROOT]: entry('de', 'Deutsch', 1) + entry('en', 'English', 1) + entry('sets', 'Lieder sets', 1) + entry('x', 'Vorlage.docx'),
   de: entry('f1', 'Der Sieg gehört dir allein - A - 81.pdf') + entry('f2', 'Der Sieg gehört dir allein - G.pdf') + entry('f3', 'Gott der Wunder - E.pdf') + entry('sub', 'Weihnachten', 1),
   en: entry('f4', 'All Day-B 122.pdf') + entry('f5', 'Alive - C.pdf'),
-  sets: entry('s1', 'Sonntag, 08.11.2099', 1),
+  sets: entry('s1', 'Sonntag, 08.11.2099', 1) + entry('s0', 'Samstag, 07.11.2099', 1) + entry('s2', 'Sonntag, 15.11.2099', 1),
+  s0: entry('q1', '1. Alive - C.pdf'),
+  s2: entry('q2', '1. All Day-B 122.pdf'),
   s1: entry('p1', '2. Gott der Wunder - E.pdf') + entry('p2', '1. Der Sieg gehört dir allein - A - 81.pdf') + entry('p3', '5. Tempel-A.pdf'),
 };
 function stubDrive() {
@@ -254,17 +256,29 @@ test('Abgleich, Bibliothek, Sonntag nur für Lobpreis, Meine Setlist, Bausteine'
   const w = await world(); const restore = stubDrive();
   try {
     const r = await w.call('/api/t/songs/sync', {}, w.t);
-    assert.equal(r.status, 200); assert.equal(r.data.files, 5); assert.equal(r.data.sundays, 1);
+    assert.equal(r.status, 200); assert.equal(r.data.files, 5); assert.equal(r.data.sundays, 3);
     let home = (await w.call('/api/songs', {}, w.ta)).data;
     assert.equal(home.songs.length, 4, 'zwei Tonarten = ein Song');
-    assert.equal(home.sunday, null, 'Anna spielt nicht im Lobpreis');
+    assert.equal(home.weekend, null, 'Anna spielt nicht im Lobpreis');
     assert.deepEqual(home.songs.find((x) => x.title === 'Der Sieg gehört dir allein').keys.sort(), ['A', 'G']);
     await w.call('/api/t/student/worship', { id: w.a, on: true }, w.t);
     home = (await w.call('/api/songs', {}, w.ta)).data;
-    assert.equal(home.sunday.date, '2099-11-08');
-    assert.deepEqual(home.sunday.items.map((i) => i.title), ['Der Sieg gehört dir allein', 'Gott der Wunder', 'Tempel']);
-    assert.ok(home.sunday.items[0].song_id, 'Sonntagssong ist mit der Bibliothek verknüpft');
-    assert.equal((await w.call('/api/songs', {}, w.tb)).data.sunday, null, 'Ben sieht keinen Sonntag');
+    assert.equal(home.weekend.key, '2099-11-08');
+    assert.equal(home.weekend.sat.date, '2099-11-07', 'Samstag ist eine eigene Setlist');
+    assert.deepEqual(home.weekend.sat.items.map((i) => i.title), ['Alive']);
+    assert.equal(home.weekend.sun.date, '2099-11-08');
+    assert.deepEqual(home.weekend.sun.items.map((i) => i.title), ['Der Sieg gehört dir allein', 'Gott der Wunder', 'Tempel']);
+    assert.ok(home.weekend.sun.items[0].song_id, 'Sonntagssong ist mit der Bibliothek verknüpft');
+    assert.equal(home.weekend.answer, null, 'Anna muss erst antworten');
+    assert.equal((await w.call('/api/songs', {}, w.tb)).data.weekend, null, 'Ben sieht keine Setlist');
+    // Frage: spielst du am Samstag, Sonntag oder nicht (Otis Wunsch 30.11.2026)
+    assert.equal((await w.call('/api/my/setlist', { weekend: '2099-11-08', answer: 'sat' }, w.tb)).status, 403, 'Ben ist nicht im Lobpreis');
+    assert.equal((await w.call('/api/my/setlist', { weekend: '2099-11-08', answer: 'vielleicht' }, w.ta)).status, 400);
+    assert.equal((await w.call('/api/my/setlist', { weekend: '2099-11-08', answer: 'no' }, w.ta)).status, 200);
+    assert.equal((await w.call('/api/songs', {}, w.ta)).data.weekend.answer, 'no');
+    await w.call('/api/my/setlist', { weekend: '2099-11-08', answer: 'sun' }, w.ta);
+    assert.equal((await w.call('/api/songs', {}, w.ta)).data.weekend.answer, 'sun', 'Antwort lässt sich ändern');
+    assert.equal((await w.call('/api/songs', {}, w.t)).data.weekend.sat.items.length, 1, 'Lehrer sieht beide Setlists');
     const sid = home.songs[0].id;
     assert.equal((await w.call('/api/my/song', { song_id: sid, on: true }, w.ta)).status, 200);
     assert.deepEqual((await w.call('/api/songs', {}, w.ta)).data.mine, [sid]);
