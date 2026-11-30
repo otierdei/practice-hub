@@ -1,6 +1,6 @@
 import { COURSE_SCHEMA, courseData, courseImport, pathAdvance } from './course.js';
 import { transcribeImage } from './transcribe.js';
-import { SONG_SCHEMA, syncSongs, songsHome, songDetail, parseLinkLines, slug, songSuggestions } from './songs.js';
+import { SONG_SCHEMA, syncSongs, songsHome, setlistAnswer, songDetail, parseLinkLines, slug, songSuggestions } from './songs.js';
 // Practice Hub Worker v1 (04.11.2026)
 // Rechte werden bei jeder Anfrage aus dem Gerätetoken abgeleitet, nie aus der Anfrage.
 
@@ -411,6 +411,7 @@ function deleteStudentStatements(id) {
     ['DELETE FROM student_course_path WHERE student_id = ?', [id]],
     ['DELETE FROM cancellations WHERE student_id = ?', [id]],
     ['DELETE FROM worship_students WHERE student_id = ?', [id]],
+    ['DELETE FROM student_setlist_answer WHERE student_id = ?', [id]],
     ['DELETE FROM students WHERE id = ?', [id]],
     ['UPDATE log SET summary = NULL WHERE entity_id = ?', [id]],
   ];
@@ -848,6 +849,13 @@ async function route(env, req, path, body) {
     if (!(await s.first('SELECT id FROM songs WHERE id = ?', sid))) throw new HttpError(404, 'Song nicht gefunden.');
     if (body.on) await s.run('INSERT OR IGNORE INTO student_songs (student_id, song_id, added_at) VALUES (?, ?, ?)', who.studentId, sid, now());
     else await s.run('DELETE FROM student_songs WHERE student_id = ? AND song_id = ?', who.studentId, sid);
+    return { ok: true };
+  }
+  if (path === '/api/my/setlist') {
+    if (who.role !== 'student') throw new HttpError(403, 'Nur Schüler beantworten die Setlist Frage.');
+    if (!(await s.first('SELECT 1 AS w FROM worship_students WHERE student_id = ?', who.studentId))) throw new HttpError(403, 'Nur für Lobpreis Schüler.');
+    const wk = String(body.weekend || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(wk)) throw new HttpError(400, 'Wochenende fehlt.');
+    if (!(await setlistAnswer(s, who.studentId, wk, String(body.answer || '')))) throw new HttpError(400, 'Antwort ungültig.');
     return { ok: true };
   }
   if (path.startsWith('/api/my/push/')) {

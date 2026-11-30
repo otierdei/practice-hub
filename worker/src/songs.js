@@ -46,6 +46,13 @@ CREATE TABLE IF NOT EXISTS student_songs (
   PRIMARY KEY (student_id, song_id)
 );
 CREATE TABLE IF NOT EXISTS worship_students (student_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS student_setlist_answer (
+  student_id TEXT NOT NULL,
+  weekend TEXT NOT NULL,      -- Sonntag des Wochenendes (YYYY-MM-DD)
+  answer TEXT NOT NULL,       -- 'sat', 'sun', 'both', 'no'
+  at TEXT NOT NULL,
+  PRIMARY KEY (student_id, weekend)
+);
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS song_links (
   id TEXT PRIMARY KEY,
@@ -222,16 +229,30 @@ export async function syncSongs(env, fetcher = fetch) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-async function sundaySetlist(s) {
-  const row = await s.first('SELECT date, items FROM setlists WHERE date >= ? ORDER BY date LIMIT 1', today());
-  if (!row) return null;
-  const items = JSON.parse(row.items);
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+// Wochenende der nächsten Setlist: Samstag und Sonntag sind in Drive getrennte Ordner (Otis Wunsch 30.11.2026)
+export function weekendKey(date) { const wd = new Date(date + 'T12:00:00Z').getUTCDay(); return wd === 0 ? date : addDays(date, 7 - wd); }
+async function weekendSets(s) {
+  const first = await s.first('SELECT date FROM setlists WHERE date >= ? ORDER BY date LIMIT 1', today());
+  if (!first) return null;
+  const key = weekendKey(first.date), sat = addDays(key, -1);
+  const rows = await s.all('SELECT date, items FROM setlists WHERE date IN (?, ?) AND date >= ?', sat, key, today());
   const songs = await s.all('SELECT id, title FROM songs WHERE id NOT IN (SELECT song_id FROM song_hidden)');
   const bySlug = {}; for (const x of songs) bySlug[slug(x.title)] = bySlug[slug(x.title)] || x.id;
   // Umbenannte Songs: der ursprüngliche Titel steckt in der ID (Sprache:Titel), damit Setlists weiter passen
   for (const x of songs) { const k = x.id.split(':').slice(1).join(':'); if (k && !bySlug[k]) bySlug[k] = x.id; }
-  for (const it of items) it.song_id = bySlug[it.slug] || null;
-  return { date: row.date, items };
+  const out = { key, sat: null, sun: null };
+  for (const r of rows) {
+    const items = JSON.parse(r.items); for (const it of items) it.song_id = bySlug[it.slug] || null;
+    out[r.date === key ? 'sun' : 'sat'] = { date: r.date, items };
+  }
+  if (!out.sat && !out.sun) return null;
+  return out;
+}
+export async function setlistAnswer(s, studentId, weekend, answer) {
+  if (!['sat', 'sun', 'both', 'no'].includes(answer)) return false;
+  await s.run('INSERT INTO student_setlist_answer (student_id, weekend, answer, at) VALUES (?, ?, ?, ?) ON CONFLICT(student_id, weekend) DO UPDATE SET answer = excluded.answer, at = excluded.at', studentId, weekend, answer, new Date().toISOString());
+  return true;
 }
 
 // Für Schüler und Lehrer: Bibliothek, Meine Setlist, Sonntagsliste (nur Lobpreis Schüler)
@@ -254,7 +275,10 @@ export async function songsHome(s, who) {
   const vid = {}; for (const v of vids) (vid[v.song_id] = vid[v.song_id] || {})[v.instr === 'guitar' ? 'g' : 'd'] = 1;
   const songs = lib.map((x) => ({ id: x.id, title: x.title, lang: x.lang, keys: (x.keys || '').split(',').filter(Boolean), bpm: x.bpm, parts: pn[x.id] || 0,
     teach: x.t_state === 'on' || x.lang === 'unterricht' || !!x.assigned, pinned: x.t_state === 'on', kind: songKind(x), gv: !!(vid[x.id] || {}).g, dv: !!(vid[x.id] || {}).d, rm: !!x.rm, level: x.lvl || null }));
-  return { songs, mine: mine.map((m) => m.song_id), sunday: worship ? await sundaySetlist(s) : null, worship: !!worship, synced: meta ? JSON.parse(meta.v) : null };
+  // Setlists: Lehrer sieht beide, Lobpreis Schüler antworten pro Wochenende, ob sie spielen
+  const weekend = worship ? await weekendSets(s) : null;
+  if (weekend && studentId) { const a = await s.first('SELECT answer FROM student_setlist_answer WHERE student_id = ? AND weekend = ?', studentId, weekend.key); weekend.answer = a ? a.answer : null; }
+  return { songs, mine: mine.map((m) => m.song_id), weekend, worship: !!worship, synced: meta ? JSON.parse(meta.v) : null };
 }
 
 export async function songDetail(s, id, teacher = false) {

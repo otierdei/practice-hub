@@ -6,11 +6,14 @@ const en = ['A Thousand Hallelujahs', 'Alive - C', 'All Day-B 122', 'All For Lov
 const sun = ['1. Der Sieg gehört dir allein - A - 81', '2. Gott der Wunder - E', '3. Gott der Erweckung - A', '4. Ewig treuer Gott - A 100', '5. Schaffe Raum-A', '6. Dir gehört mein Lob - A'];
 const next = new Date(); next.setDate(next.getDate() + ((7 - next.getDay()) % 7 || 7));
 const dn = `${String(next.getDate()).padStart(2, '0')}.${String(next.getMonth() + 1).padStart(2, '0')}.${next.getFullYear()}`;
+const sat = new Date(next); sat.setDate(next.getDate() - 1);
+const ds = `${String(sat.getDate()).padStart(2, '0')}.${String(sat.getMonth() + 1).padStart(2, '0')}.${sat.getFullYear()}`;
 const D = {
   [LIEDER_ROOT]: e('de', 'Deutsch', 1) + e('en', 'English', 1) + e('sets', 'Lieder sets', 1),
   de: de.map((n, i) => e('d' + i, n + '.pdf')).join(''),
   en: en.map((n, i) => e('e' + i, n + '.pdf')).join(''),
-  sets: e('s1', 'Sonntag, ' + dn, 1),
+  sets: e('s1', 'Sonntag, ' + dn, 1) + (sat > new Date() ? e('s0', 'Samstag, ' + ds, 1) : ''),
+  s0: ['1. Tempel-A', '2. Alive - C'].map((n, i) => e('s0f' + i, n + '.pdf')).join(''),
   s1: sun.map((n, i) => e('s1f' + i, n + '.pdf')).join(''),
 };
 const real = globalThis.fetch;
