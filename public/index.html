@@ -311,11 +311,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=143"></script>
-<script src="guitar.js?v=143"></script>
-<script src="roadmap.js?v=143"></script>
-<script src="progress.js?v=143"></script>
-<script src="transpose.js?v=143"></script>
+<script src="notation.js?v=144"></script>
+<script src="guitar.js?v=144"></script>
+<script src="roadmap.js?v=144"></script>
+<script src="progress.js?v=144"></script>
+<script src="transpose.js?v=144"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -2553,6 +2553,10 @@ function goalReached(r) {
 // 5. (ph-v124) Roadmap Player zählt als Üben. Pad Übungen (Rudiments, Technik) haben 10 statt 5 stille Minuten.
 //    Nach Pause wegen Hintergrund, App weg oder Stille läuft die Uhr von selbst weiter, sobald wieder Ton läuft oder der Bildschirm angetippt wird.
 const GUARD = { last: Date.now(), yt: new Map(), first: true };
+// Video im Vollbild oder App kurz weg, während ein Video läuft (Otis Wunsch 30.11.2026): Zeit zählt automatisch, ohne Frage,
+// höchstens die Restlaufzeit des Videos plus 30 Sekunden (unbekannt: 15 Minuten).
+const vidMax = () => (GUARD.ytRemain != null ? GUARD.ytRemain + 30000 : 15 * 60000);
+function vidCredit(r) { const add = Math.max(0, Math.min(Date.now() - (r.vidSince || Date.now()), r.vidMax || 0)); r.accumulated += add; r.vidSince = null; r.vidMax = null; return add; }
 const EXT_MAX = 15 * 60000, extMs = (r) => Math.min(EXT_MAX, Math.max(0, Date.now() - (r.extSince || Date.now())));
 const IDLE_WARN = 4 * 60000, IDLE_STOP = 5 * 60000, HB_GAP = 20000;
 const PAD_CATS = /^(Rudiments|Technik)$/;
@@ -2571,7 +2575,7 @@ function pauseRun(r, reason, upTo) {
   r.accumulated += end - r.runningSince; r.runningSince = null; r.paused = reason; store.set('run', r); releaseWake();
   syncDraft(r, true);
 }
-// ---------- Zwischenstand (ph-v143, Otis Wunsch 30.11.2026) ----------
+// ---------- Zwischenstand (ph-v144, Otis Wunsch 30.11.2026) ----------
 // Die Sitzung liegt nicht mehr nur auf dem Handy: jede Minute und bei jeder Pause geht der Stand unter derselben client_id an den Server.
 // Wer mittendrin rausgeht, verliert nichts. Speichern ergänzt Gefühl, Tempo und Notiz. Liegt eine pausierte Sitzung über 30 Minuten, wird sie abgeschlossen.
 const DRAFT_EVERY = 60000, ORPHAN_AFTER = 30 * 60000;
@@ -2614,9 +2618,8 @@ function guardTick() {
     // Herzschlag: große Lücke heißt, die App lief nicht
     if (!r.hb || now - r.hb > HB_GAP) { if (r.hb || GUARD.first) {
       // Lief zuletzt ein Video (z. B. Vollbild am iPhone, Fall Yannick 30.11.2026): fragen statt verwerfen
-      if (GUARD.ytAtHb && !isWarmup(r)) { const at = r.hb || r.runningSince; pauseRun(r, 'ext', at); r.extSince = at; store.set('run', r); }
-      else pauseRun(r, 'away', r.hb || r.runningSince);
-      stopSound(); changed = true; } }
+      if (GUARD.ytAtHb && !isWarmup(r)) { const at = r.hb || r.runningSince; pauseRun(r, 'vid', at); r.vidSince = at; r.vidMax = vidMax(); vidCredit(r); r.paused = null; r.runningSince = now; r.hb = now; GUARD.last = now; store.set('run', r); requestWake(); changed = true; }
+      else { pauseRun(r, 'away', r.hb || r.runningSince); stopSound(); changed = true; } } }
     if (r.runningSince) r.hb = now;
   }
   GUARD.first = false;
@@ -2629,7 +2632,8 @@ function guardTick() {
     const idle = now - GUARD.last;
     if (idle >= idleStop(r)) { pauseRun(r, 'idle', GUARD.last); stopSound(); changed = true; }
     else if (idle >= idleWarn(r) && !document.getElementById('idleWarn')) changed = true;
-  } else if (play && AUTO_RESUME[r.paused] && document.visibilityState === 'visible') { resumeRun(r); changed = true; }
+  } else if (r.paused === 'vid' && document.visibilityState === 'visible') { vidCredit(r); resumeRun(r); GUARD.last = now; changed = true; }
+  else if (play && AUTO_RESUME[r.paused] && document.visibilityState === 'visible') { resumeRun(r); changed = true; }
   if (r.runningSince) { GUARD.ytAtHb = ytPlaying(); store.set('run', r); if (now - (r.syncedAt || 0) >= DRAFT_EVERY) syncDraft(r); }
   else if (S.role === 'student' && !r.writeOnly && now - (r.hb || Date.parse(r.startedAt) || now) > ORPHAN_AFTER && !(S.overlay === finishForm && document.visibilityState === 'visible')) { finishOrphan(r); return; }
   if (r.writeOnly && S.overlay !== myBeatView) { endWriteRun(); return; }
@@ -2640,7 +2644,7 @@ function guardHide() {
   const r = store.get('run', null); if (!r) return;
   if (r.runningSince) {
     // Video läuft beim Verlassen (Vollbild, YouTube App): später fragen, ob mitgespielt wurde
-    if (!isWarmup(r) && ytPlaying()) { pauseRun(r, 'ext'); r.extSince = Date.now(); store.set('run', r); }
+    if (!isWarmup(r) && ytPlaying()) { pauseRun(r, 'vid'); r.vidSince = Date.now(); r.vidMax = vidMax(); store.set('run', r); }
     else pauseRun(r, isWarmup(r) ? null : 'hidden');
     stopSound();
   } else syncDraft(r, true);
@@ -2668,6 +2672,8 @@ window.addEventListener('message', (e) => {
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
   const st = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
   if (typeof st === 'number') { GUARD.yt.set(e.source, st); if (st === 1) GUARD.last = Date.now(); }
+  // Restlaufzeit des Videos (ph-v144): begrenzt die automatisch gezählte Zeit im Vollbild
+  const inf = d && d.info; if (inf && typeof inf.duration === 'number' && inf.duration > 0 && typeof inf.currentTime === 'number') GUARD.ytRemain = Math.max(0, (inf.duration - inf.currentTime) * 1000);
 });
 function closeAskEnd() { const m = document.getElementById('askEnd'); if (m) m.remove(); }
 function updateClock() {
@@ -3325,7 +3331,8 @@ document.addEventListener('click', async (ev) => {
       case 'beatClick': { const s = metSet(); s.beatClick = !s.beatClick; saveMetSet(s); document.querySelectorAll('[data-act=beatClick]').forEach((b) => { b.setAttribute('aria-pressed', String(s.beatClick)); b.setAttribute('aria-label', 'Metronom im Beat ' + (s.beatClick ? 'an' : 'aus')); b.title = b.getAttribute('aria-label'); }); syncMetIcons(); toast('Metronom im Beat ' + (s.beatClick ? 'an' : 'aus')); break; }
       case 'metronome': if (MET.playing) metStop(); else { DrumNotation.stop(); S.prevPlaying = null; resetPlays('[data-act="partPlay"],[data-act="beatPlay"],[data-act="asgPlay"]'); metStart(); } el.setAttribute('aria-pressed', String(MET.playing)); el.setAttribute('aria-label', MET.playing ? 'Metronom stoppen' : 'Metronom starten'); { const ms = $('#metState'); if (ms) ms.textContent = MET.playing ? 'Läuft, tippen zum Stoppen' : 'Tippen zum Starten'; } syncMetIcons(); break;
       case 'endPractice': { closeAskEnd(); const r = store.get('run');
-        if (r && r.paused === 'ext' && r.extSince && !r.runningSince) { openOverlay(practiceView); toast('Erst kurz antworten: Hast du beim Video mitgespielt?'); break; } if (r.runningSince) { r.accumulated += Date.now() - r.runningSince; r.runningSince = null; store.set('run', r); } metStop(); clearInterval(tickTimer); S.feeling = null; openOverlay(finishForm); break; }
+        if (r && r.paused === 'ext' && r.extSince && !r.runningSince) { openOverlay(practiceView); toast('Erst kurz antworten: Hast du beim Video mitgespielt?'); break; }
+        if (r && r.paused === 'vid' && r.vidSince) { vidCredit(r); r.paused = null; store.set('run', r); } if (r.runningSince) { r.accumulated += Date.now() - r.runningSince; r.runningSince = null; store.set('run', r); } metStop(); clearInterval(tickTimer); S.feeling = null; openOverlay(finishForm); break; }
       case 'backToPractice': { const r0 = store.get('run'); if (r0 && r0.next) { delete r0.next; store.set('run', r0); } } openOverlay(practiceView); tickTimer = setInterval(updateClock, 250); break;
       case 'feel': S.feeling = Number(el.dataset.v); document.querySelectorAll('[data-act="feel"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); break;
       case 'toggleDone': {

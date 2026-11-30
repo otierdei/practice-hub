@@ -36,23 +36,34 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(!(await p.getByText('Erst die laufende Sitzung beenden').count()), 'Neue Aufgabe ist nicht blockiert');
   await p.evaluate(() => { store.del('run'); stopTick(); S.overlay = null; render(); });
 
-  // 4. Video im Vollbild (App im Hintergrund, während Video läuft): Frage statt 4 Sekunden
-  await p.evaluate(() => { startPractice(null); openOverlay(practiceView); GUARD.yt.set(window, 1); });
+  // 4. Video im Vollbild (App im Hintergrund, während Video läuft): Zeit zählt automatisch, ohne Frage (ph-v144)
+  await p.evaluate(() => { startPractice(null); openOverlay(practiceView); GUARD.yt.set(window, 1); GUARD.ytRemain = null; });
   await wait(1200);
-  await p.evaluate(() => { guardHide(); const r = store.get('run'); r.extSince = Date.now() - 5 * 60000; store.set('run', r); GUARD.yt.clear(); openOverlay(practiceView); });
-  await p.waitForSelector('#extAsk'); ok(/Ja, 5 min zählen/.test(await p.textContent('#extAsk')), 'Frage nach dem Video: Ja, 5 min zählen');
-  if (shots) await p.screenshot({ path: shots + '-video-frage-390.png' });
-  await p.evaluate(() => { document.querySelector('[data-act=endPractice]') ? 0 : 0; });
-  await p.evaluate(async () => { const b = document.createElement('button'); b.dataset.act = 'endPractice'; document.body.appendChild(b); b.click(); b.remove(); });
-  await p.getByText(/Erst kurz antworten/).waitFor(); ok(await p.locator('#extAsk').count() === 1, 'Beenden zeigt erst die Video Frage');
-  await p.click('#extAsk [data-act=extYes]'); await wait(300);
-  const el = await p.evaluate(() => runElapsed(store.get('run'))); ok(el >= 5 * 60000, 'Video Zeit zählt: ' + Math.round(el / 1000) + ' s');
-
-  // 5. App eingefroren während Video (kein Herzschlag): ebenfalls Frage
-  await p.evaluate(() => { const r = store.get('run'); GUARD.ytAtHb = true; r.hb = Date.now() - 30000; store.set('run', r); GUARD.yt.set(window, 1); });
+  await p.evaluate(() => { guardHide(); const r = store.get('run'); r.vidSince = Date.now() - 5 * 60000; store.set('run', r); GUARD.yt.clear(); });
+  ok(await p.evaluate(() => store.get('run').paused) === 'vid', 'Verlassen mit laufendem Video: Video Pause');
   await wait(1300);
+  let r4 = await p.evaluate(() => ({ el: runElapsed(store.get('run')), on: !!store.get('run').runningSince, ask: !!document.getElementById('extAsk') }));
+  ok(r4.el >= 5 * 60000 && r4.on && !r4.ask, 'Zurück: 5 min automatisch gezählt, Uhr läuft weiter, keine Frage (' + Math.round(r4.el / 1000) + ' s)');
+  if (shots) await p.screenshot({ path: shots + '-video-auto-390.png' });
+
+  // 5. Höchstens die Restlaufzeit des Videos
+  await p.evaluate(() => { const r = store.get('run'); r.accumulated = 0; r.runningSince = Date.now(); store.set('run', r); GUARD.yt.set(window, 1); GUARD.ytRemain = 90000; });
+  await wait(1100);
+  await p.evaluate(() => { guardHide(); const r = store.get('run'); r.vidSince = Date.now() - 10 * 60000; store.set('run', r); GUARD.yt.clear(); });
+  await wait(1300);
+  r4 = await p.evaluate(() => runElapsed(store.get('run')));
+  ok(r4 >= 120000 && r4 < 135000, 'Begrenzt auf Restlaufzeit plus 30 s: ' + Math.round(r4 / 1000) + ' s');
+
+  // 6. App eingefroren während Video (kein Herzschlag): Uhr zählt durch
+  await p.evaluate(() => { const r = store.get('run'); r.accumulated = 0; r.runningSince = Date.now() - 40000; r.hb = Date.now() - 30000; store.set('run', r); GUARD.ytAtHb = true; GUARD.ytRemain = null; GUARD.yt.set(window, 1); });
+  await wait(1300);
+  r4 = await p.evaluate(() => ({ el: runElapsed(store.get('run')), on: !!store.get('run').runningSince }));
+  ok(r4.on && r4.el >= 40000, 'Herzschlag Lücke mit Video: läuft weiter, Lücke zählt (' + Math.round(r4.el / 1000) + ' s)');
   await p.evaluate(() => GUARD.yt.clear());
-  ok(await p.evaluate(() => store.get('run').paused) === 'ext', 'Herzschlag Lücke mit Video: Frage statt Verwerfen');
+
+  // 7. Link nach außen fragt weiterhin
+  await p.evaluate(() => { const r = store.get('run'); pauseRun(r, 'ext'); r.extSince = Date.now() - 3 * 60000; store.set('run', r); openOverlay(practiceView); });
+  await p.waitForSelector('#extAsk'); ok(/Ja, 3 min zählen/.test(await p.textContent('#extAsk')), 'Externer Link: Frage bleibt');
   ok(!errs.length, 'Keine JavaScript Fehler ' + errs.join(' | '));
-  console.log('ALLE ' + n + ' SCHRITTE GRÜN (v143)'); await b.close();
+  console.log('ALLE ' + n + ' SCHRITTE GRÜN (v143/v144)'); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
