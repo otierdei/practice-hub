@@ -269,24 +269,34 @@ async function addSession(s, who, b) {
     secs = Math.min(seconds, Math.floor((Date.parse(w.started_at) - Date.parse(started)) / 1000));
     if (secs < 1) return { ok: true, in_lesson: true };
   }
-  const dup = await s.first('SELECT id, student_id FROM practice_sessions WHERE client_id = ?', clientId);
+  // Zwischenstand (ph-v143, Otis Wunsch 30.11.2026): die App schickt jede Minute und beim Verlassen den Stand unter derselben client_id.
+  // Gleiche client_id aktualisiert: Sekunden wachsen nur, Gefühl, Tempo und Notiz kommen mit dem Speichern.
+  const draft = !!b.draft;
+  const dup = await s.first('SELECT id, student_id, seconds, note FROM practice_sessions WHERE client_id = ?', clientId);
   if (dup) {
     if (dup.student_id !== who.studentId) throw new HttpError(409, 'Konflikt.');
-    return { id: dup.id, duplicate: true };
+    const grow = secs > dup.seconds;
+    if (draft) { if (grow) await s.run('UPDATE practice_sessions SET seconds = ?, ended_at = ? WHERE id = ?', secs, ended, dup.id); return { id: dup.id, duplicate: true, updated: grow }; }
+    const note = str(b.note, 500);
+    await s.run('UPDATE practice_sessions SET seconds = MAX(seconds, ?), ended_at = ?, bpm_reached = COALESCE(?, bpm_reached), feeling = COALESCE(?, feeling), note = COALESCE(?, note) WHERE id = ?',
+      secs, ended, int(b.bpm_reached, 20, 400), int(b.feeling, 1, 5), note, dup.id);
+    if (note && note.trim() && note !== dup.note) await notifySessionNote(s, who, exerciseId, assignmentId, note);
+    return { id: dup.id, duplicate: true, updated: true };
   }
   const id = uid();
   await s.batch([
     [`INSERT INTO practice_sessions (id, client_id, student_id, assignment_id, exercise_id, started_at, ended_at, local_date, seconds, bpm_reached, feeling, note, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [id, clientId, who.studentId, assignmentId, exerciseId, started, ended, b.local_date, secs, int(b.bpm_reached, 20, 400), int(b.feeling, 1, 5), str(b.note, 500), now()]],
+      [id, clientId, who.studentId, assignmentId, exerciseId, started, ended, b.local_date, secs, draft ? null : int(b.bpm_reached, 20, 400), draft ? null : int(b.feeling, 1, 5), draft ? null : str(b.note, 500), now()]],
     logRow(who, 'session', 'practice_sessions', id, `${Math.round(secs / 60)} min geübt`),
   ]);
-  const note = str(b.note, 500);
-  if (note && note.trim()) {
-    const ex = exerciseId ? await s.first('SELECT title FROM exercises WHERE id = ?', exerciseId) : assignmentId ? await s.first('SELECT COALESCE(e.title, a.free_text) AS title FROM assignments a LEFT JOIN exercises e ON e.id = a.exercise_id WHERE a.id = ?', assignmentId) : null;
-    await notifyTeacher(s, who.studentId, 'Notiz' + (ex && ex.title ? ' zu ' + ex.title : '') + ': ' + note.trim().slice(0, 140));
-  }
+  const note = draft ? null : str(b.note, 500);
+  if (note && note.trim()) await notifySessionNote(s, who, exerciseId, assignmentId, note);
   return secs < seconds ? { id, trimmed: seconds - secs } : { id };
+}
+async function notifySessionNote(s, who, exerciseId, assignmentId, note) {
+  const ex = exerciseId ? await s.first('SELECT title FROM exercises WHERE id = ?', exerciseId) : assignmentId ? await s.first('SELECT COALESCE(e.title, a.free_text) AS title FROM assignments a LEFT JOIN exercises e ON e.id = a.exercise_id WHERE a.id = ?', assignmentId) : null;
+  await notifyTeacher(s, who.studentId, 'Notiz' + (ex && ex.title ? ' zu ' + ex.title : '') + ': ' + note.trim().slice(0, 140));
 }
 
 // ---------- Lehrer ----------
@@ -1370,6 +1380,14 @@ async function route(env, req, path, body) {
       ops.push(p.notation ? ['INSERT INTO song_part_notation (part_id, notation) VALUES (?, ?) ON CONFLICT(part_id) DO UPDATE SET notation = excluded.notation', [tid, p.notation]] : ['DELETE FROM song_part_notation WHERE part_id = ?', [tid]]);
       ops.push(logRow(who, 'update', 'song_parts', tid, 'Übernommen nach ' + ver)); await s.batch(ops);
       return { id: tid, created: !twin };
+    }
+    case '/api/t/session/seconds': {
+      // Übezeit einer Sitzung von Hand korrigieren (Otis Wunsch 30.11.2026, Fall Yannick)
+      const x = await s.first('SELECT id, seconds FROM practice_sessions WHERE id = ?', String(body.id || ''));
+      if (!x) throw new HttpError(404, 'Sitzung nicht gefunden.');
+      const sec = int(body.seconds, 1, 6 * 3600); if (!sec) throw new HttpError(400, 'Sekunden fehlen.');
+      await s.batch([['UPDATE practice_sessions SET seconds = ? WHERE id = ?', [sec, x.id]], logRow(who, 'update', 'practice_sessions', x.id, Math.round(x.seconds / 60) + ' min auf ' + Math.round(sec / 60) + ' min')]);
+      return { ok: true };
     }
     case '/api/t/session/delete': {
       // Einzelne Übungssitzung löschen, z. B. vergessene Stoppuhr (Otis Wunsch 18.11.2026)

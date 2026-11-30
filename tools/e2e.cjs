@@ -161,6 +161,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
     const el = () => s.evaluate(() => runElapsed(JSON.parse(localStorage.getItem('ph_run'))));
     const run = () => s.evaluate(() => JSON.parse(localStorage.getItem('ph_run')));
     const hide = (h) => s.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => h ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); }, h);
+    await s.evaluate(() => localStorage.setItem('ph_noDraft', '1')); // Pausen Tests manipulieren die Uhr, keine Zwischenstände senden
     await s.click('.card:has-text("Paradiddle Groove") [data-act=practice]'); await s.waitForTimeout(300);
     assert.ok((await run()).runningSince, 'läuft');
     await hide(true); assert.equal((await run()).runningSince, null); assert.equal((await run()).paused, 'hidden');
@@ -224,7 +225,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
     await s.click('[data-act=extNo]'); assert.equal(await s.evaluate(() => JSON.parse(localStorage.getItem('ph_run')).accumulated), acc0, 'Nein zählt nichts');
     ok('Video außerhalb: Uhr pausiert, Ja zählt die Zeit draußen (höchstens 15 min), Nein zählt nichts');
     await s.evaluate(() => { clearInterval(tickTimer); localStorage.removeItem('ph_run'); }); await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
-    await s.evaluate(() => { clearInterval(tickTimer); localStorage.removeItem('ph_run'); }); await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
+    await s.evaluate(() => { clearInterval(tickTimer); localStorage.removeItem('ph_run'); localStorage.removeItem('ph_noDraft'); }); await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
   }
 
   // Unterrichtsmodus: nur Oti schaltet, im Modus zählt Üben nicht
