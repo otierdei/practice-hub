@@ -1,0 +1,1332 @@
+[
+ {
+  "habit": 3,
+  "lesson_title": "Habit 3: Kleiner Blues Lick",
+  "title": "Brewster Habit 3: Kleiner Blues Lick",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 100,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=111s",
+  "notes": "Ziel: Habit 3 (Kleiner Blues Lick) im Originaltempo 100 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Pull off von 7 auf 5 auf der G Saite, am Ende Slide von 7 auf 5 auf der D Saite, dann die 3 klingen lassen.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 60,
+   "capo": 0,
+   "key": "F",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 1,
+    "notes": [
+     [
+      3,
+      0,
+      7
+     ],
+     [
+      3,
+      1,
+      5
+     ],
+     [
+      4,
+      2,
+      6
+     ],
+     [
+      3,
+      3,
+      7
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      2,
+      5,
+      7
+     ],
+     [
+      2,
+      6,
+      5
+     ],
+     [
+      2,
+      7,
+      3
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "habit": 7,
+  "lesson_title": "Habit 7: Melodischer Bending Lick",
+  "title": "Brewster Habit 7: Melodischer Bending Lick",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 95,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=294s",
+  "notes": "Ziel: Habit 7 (Melodischer Bending Lick) im Originaltempo 95 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Bendings: 15 auf der hohen e Saite einen Ganzton ziehen (full), 15 auf der H Saite einen Halbton (½), 14 auf der H Saite einen Halbton (½). Ringfinger zieht, Mittel und Zeigefinger helfen.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 60,
+   "capo": 0,
+   "key": "C",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 1,
+    "notes": [
+     [
+      5,
+      4,
+      15
+     ],
+     [
+      5,
+      7,
+      13
+     ],
+     [
+      4,
+      8,
+      15
+     ],
+     [
+      5,
+      9,
+      13
+     ],
+     [
+      5,
+      10,
+      15
+     ],
+     [
+      4,
+      11,
+      14
+     ],
+     [
+      4,
+      12,
+      12
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "habit": 1,
+  "lesson_title": "Habit 1: Slide Lick abwärts",
+  "title": "Brewster Habit 1: Slide Lick abwärts",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 100,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=44s",
+  "notes": "Ziel: Habit 1 (Slide Lick abwärts) im Originaltempo 100 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Slides von 7 auf 6 (H Saite, G Saite, D Saite) und von 7 auf 5 (A Saite), Pull offs von 9 auf 7. Alles in 16teln, eine Hand Position um den 7. Bund.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 60,
+   "capo": 0,
+   "key": "D",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 1,
+    "notes": [
+     [
+      4,
+      0,
+      7
+     ],
+     [
+      4,
+      1,
+      6
+     ],
+     [
+      3,
+      2,
+      9
+     ],
+     [
+      3,
+      3,
+      7
+     ],
+     [
+      4,
+      4,
+      7
+     ],
+     [
+      3,
+      5,
+      7
+     ],
+     [
+      3,
+      6,
+      6
+     ],
+     [
+      2,
+      7,
+      9
+     ],
+     [
+      2,
+      8,
+      7
+     ],
+     [
+      3,
+      9,
+      7
+     ],
+     [
+      2,
+      10,
+      7
+     ],
+     [
+      2,
+      11,
+      6
+     ],
+     [
+      1,
+      12,
+      7
+     ],
+     [
+      1,
+      13,
+      5
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "habit": 2,
+  "lesson_title": "Habit 2: Schneller Pull off Lick",
+  "title": "Brewster Habit 2: Schneller Pull off Lick",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 120,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=65s",
+  "notes": "Ziel: Habit 2 (Schneller Pull off Lick) im Originaltempo 120 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Nur hohe e und H Saite. Hammer on von 12 auf 17 und Pull off zurück auf 12 auf der hohen e Saite. Zeigefinger bleibt im 12. Bund, kleiner Finger greift die 17.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 70,
+   "capo": 0,
+   "key": "D",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 2,
+    "notes": [
+     [
+      5,
+      0,
+      17
+     ],
+     [
+      5,
+      1,
+      12
+     ],
+     [
+      4,
+      2,
+      15
+     ],
+     [
+      4,
+      3,
+      14
+     ],
+     [
+      4,
+      4,
+      15
+     ],
+     [
+      5,
+      5,
+      12
+     ],
+     [
+      5,
+      6,
+      17
+     ],
+     [
+      5,
+      7,
+      12
+     ],
+     [
+      4,
+      8,
+      15
+     ],
+     [
+      4,
+      9,
+      14
+     ],
+     [
+      4,
+      10,
+      15
+     ],
+     [
+      5,
+      11,
+      12
+     ],
+     [
+      5,
+      12,
+      17
+     ],
+     [
+      5,
+      13,
+      12
+     ],
+     [
+      4,
+      14,
+      15
+     ],
+     [
+      4,
+      15,
+      14
+     ],
+     [
+      4,
+      16,
+      15
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "habit": 4,
+  "lesson_title": "Habit 4: Up Tempo Lick auf zwei Saiten",
+  "title": "Brewster Habit 4: Up Tempo Lick auf zwei Saiten",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 100,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=159s",
+  "notes": "Ziel: Habit 4 (Up Tempo Lick auf zwei Saiten) im Originaltempo 100 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Zeigefinger liegt im 7. Bund auf hoher e und H Saite. Pull offs von 9, 11 und 12 auf 7. Die schnellen Vierergruppen 9 11 9 7 sind 32tel: einmal anschlagen, dann Hammer on, Pull off, Pull off.\nRaster: 32tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 60,
+   "capo": 0,
+   "key": "B",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 4,
+    "notes": [
+     [
+      4,
+      28,
+      7
+     ],
+     [
+      4,
+      30,
+      7
+     ],
+     [
+      5,
+      32,
+      9
+     ],
+     [
+      5,
+      34,
+      7
+     ],
+     [
+      4,
+      36,
+      7
+     ],
+     [
+      5,
+      38,
+      11
+     ],
+     [
+      5,
+      40,
+      7
+     ],
+     [
+      4,
+      42,
+      7
+     ],
+     [
+      4,
+      44,
+      7
+     ],
+     [
+      4,
+      46,
+      7
+     ],
+     [
+      5,
+      48,
+      9
+     ],
+     [
+      5,
+      50,
+      7
+     ],
+     [
+      5,
+      52,
+      11
+     ],
+     [
+      5,
+      54,
+      7
+     ],
+     [
+      4,
+      56,
+      7
+     ],
+     [
+      5,
+      58,
+      12
+     ],
+     [
+      5,
+      60,
+      7
+     ],
+     [
+      4,
+      62,
+      7
+     ],
+     [
+      5,
+      64,
+      11
+     ],
+     [
+      5,
+      66,
+      7
+     ],
+     [
+      4,
+      68,
+      7
+     ],
+     [
+      5,
+      70,
+      9
+     ],
+     [
+      5,
+      72,
+      7
+     ],
+     [
+      4,
+      74,
+      7
+     ],
+     [
+      5,
+      76,
+      9
+     ],
+     [
+      5,
+      77,
+      11
+     ],
+     [
+      5,
+      78,
+      9
+     ],
+     [
+      5,
+      79,
+      7
+     ],
+     [
+      4,
+      80,
+      7
+     ],
+     [
+      5,
+      82,
+      9
+     ],
+     [
+      5,
+      84,
+      7
+     ],
+     [
+      4,
+      86,
+      7
+     ],
+     [
+      5,
+      88,
+      9
+     ],
+     [
+      5,
+      89,
+      11
+     ],
+     [
+      5,
+      90,
+      9
+     ],
+     [
+      5,
+      91,
+      7
+     ],
+     [
+      4,
+      92,
+      7
+     ],
+     [
+      5,
+      94,
+      9
+     ],
+     [
+      5,
+      96,
+      7
+     ],
+     [
+      4,
+      98,
+      7
+     ]
+    ],
+    "sub": 32
+   }
+  }
+ },
+ {
+  "habit": 6,
+  "lesson_title": "Habit 6: Outro Lick",
+  "title": "Brewster Habit 6: Outro Lick",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 100,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=259s",
+  "notes": "Ziel: Habit 6 (Outro Lick) im Originaltempo 100 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Ein Muster wandert Saite für Saite nach unten: Finger 2, 1, 3 im 15. bis 17. Bund. Auf der tiefen E Saite Slide von 15 auf 17, dann aufwärts 18 und 19.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 60,
+   "capo": 0,
+   "key": "D",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 1,
+    "notes": [
+     [
+      5,
+      0,
+      17
+     ],
+     [
+      4,
+      1,
+      16
+     ],
+     [
+      3,
+      2,
+      15
+     ],
+     [
+      4,
+      3,
+      17
+     ],
+     [
+      3,
+      4,
+      16
+     ],
+     [
+      2,
+      5,
+      15
+     ],
+     [
+      3,
+      6,
+      17
+     ],
+     [
+      2,
+      7,
+      16
+     ],
+     [
+      1,
+      8,
+      15
+     ],
+     [
+      2,
+      9,
+      17
+     ],
+     [
+      1,
+      10,
+      16
+     ],
+     [
+      0,
+      11,
+      15
+     ],
+     [
+      0,
+      12,
+      17
+     ],
+     [
+      1,
+      13,
+      18
+     ],
+     [
+      2,
+      14,
+      19
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "habit": 5,
+  "lesson_title": "Habit 5: Blues Arpeggio",
+  "title": "Brewster Habit 5: Blues Arpeggio",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 120,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=218s",
+  "notes": "Ziel: Habit 5 (Blues Arpeggio) im Originaltempo 120 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Hohe Lage zwischen 15. und 20. Bund. Jede Gruppe springt über eine Saite. Am Schluss Slide von 18 auf 20 auf der hohen e Saite und den Ton lange klingen lassen (Takt 2).\nRaster: 32tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 70,
+   "capo": 0,
+   "key": "Bb",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 2,
+    "notes": [
+     [
+      1,
+      0,
+      17
+     ],
+     [
+      2,
+      2,
+      15
+     ],
+     [
+      3,
+      4,
+      17
+     ],
+     [
+      2,
+      6,
+      17
+     ],
+     [
+      3,
+      8,
+      15
+     ],
+     [
+      4,
+      10,
+      18
+     ],
+     [
+      3,
+      12,
+      17
+     ],
+     [
+      4,
+      14,
+      15
+     ],
+     [
+      5,
+      16,
+      15
+     ],
+     [
+      4,
+      18,
+      15
+     ],
+     [
+      5,
+      20,
+      17
+     ],
+     [
+      4,
+      22,
+      15
+     ],
+     [
+      5,
+      24,
+      18
+     ],
+     [
+      4,
+      26,
+      15
+     ],
+     [
+      5,
+      28,
+      18
+     ],
+     [
+      5,
+      29,
+      20
+     ]
+    ],
+    "sub": 32
+   }
+  }
+ },
+ {
+  "habit": 8,
+  "lesson_title": "Habit 8: Flatter Lick mit Slides",
+  "title": "Brewster Habit 8: Flatter Lick mit Slides",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 110,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=318s",
+  "notes": "Ziel: Habit 8 (Flatter Lick mit Slides) im Originaltempo 110 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Hammer on von 4 auf 6, dann 6 kurz auf 7 sliden und zurück auf 6. Fast alles auf der G Saite, die 6 auf der D Saite ist der Anker. Die Gruppen sind 32tel.\nRaster: 32tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 60,
+   "capo": 0,
+   "key": "B",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 1,
+    "notes": [
+     [
+      2,
+      0,
+      4
+     ],
+     [
+      2,
+      2,
+      6
+     ],
+     [
+      3,
+      4,
+      4
+     ],
+     [
+      3,
+      5,
+      6
+     ],
+     [
+      3,
+      6,
+      6
+     ],
+     [
+      3,
+      7,
+      7
+     ],
+     [
+      3,
+      8,
+      6
+     ],
+     [
+      3,
+      9,
+      4
+     ],
+     [
+      2,
+      10,
+      6
+     ],
+     [
+      3,
+      11,
+      4
+     ],
+     [
+      3,
+      12,
+      6
+     ],
+     [
+      3,
+      13,
+      6
+     ],
+     [
+      3,
+      14,
+      7
+     ],
+     [
+      3,
+      15,
+      6
+     ],
+     [
+      3,
+      16,
+      4
+     ],
+     [
+      2,
+      17,
+      6
+     ],
+     [
+      3,
+      18,
+      4
+     ],
+     [
+      3,
+      19,
+      6
+     ],
+     [
+      3,
+      20,
+      6
+     ],
+     [
+      3,
+      21,
+      7
+     ],
+     [
+      3,
+      22,
+      6
+     ],
+     [
+      3,
+      23,
+      4
+     ],
+     [
+      2,
+      24,
+      6
+     ]
+    ],
+    "sub": 32
+   }
+  }
+ },
+ {
+  "habit": 9,
+  "lesson_title": "Habit 9: Ikonischer Triolen Lick",
+  "title": "Brewster Habit 9: Ikonischer Triolen Lick",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 80,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=348s",
+  "notes": "Ziel: Habit 9 (Ikonischer Triolen Lick) im Originaltempo 80 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: 21 auf der hohen e Saite einen Halbton ziehen und zurücklassen, 18 auf der G Saite einen Halbton ziehen. Die Mitte sind 16tel Triolen (6 Töne pro Schlag). Am Ende Slide von 19 auf 16 auf der A Saite.\nRaster: 16tel und Triolen.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 50,
+   "capo": 0,
+   "key": "D",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 1,
+    "notes": [
+     [
+      5,
+      6,
+      22
+     ],
+     [
+      5,
+      9,
+      21
+     ],
+     [
+      4,
+      12,
+      22
+     ],
+     [
+      3,
+      14,
+      21
+     ],
+     [
+      4,
+      16,
+      19
+     ],
+     [
+      4,
+      18,
+      22
+     ],
+     [
+      3,
+      20,
+      21
+     ],
+     [
+      3,
+      22,
+      19
+     ],
+     [
+      3,
+      24,
+      18
+     ],
+     [
+      2,
+      30,
+      19
+     ],
+     [
+      1,
+      32,
+      19
+     ],
+     [
+      1,
+      34,
+      16
+     ]
+    ],
+    "sub": 48
+   }
+  }
+ },
+ {
+  "habit": 10,
+  "lesson_title": "Habit 10: Tonleiter Run",
+  "title": "Brewster Habit 10: Tonleiter Run",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 95,
+  "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=387s",
+  "notes": "Ziel: Habit 10 (Tonleiter Run) im Originaltempo 95 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Die As Dur Tonleiter einmal hoch und wieder runter, mit wiederholten Tönen (Tremolo) am Anfang jeder Saite. Alles 32tel, Wechselschlag.\nRaster: 32tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 50,
+   "capo": 0,
+   "key": "Ab",
+   "chords": [],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 3,
+    "notes": [
+     [
+      1,
+      28,
+      11
+     ],
+     [
+      1,
+      29,
+      13
+     ],
+     [
+      1,
+      30,
+      15
+     ],
+     [
+      2,
+      31,
+      11
+     ],
+     [
+      2,
+      32,
+      11
+     ],
+     [
+      2,
+      33,
+      11
+     ],
+     [
+      2,
+      34,
+      11
+     ],
+     [
+      2,
+      35,
+      13
+     ],
+     [
+      2,
+      36,
+      15
+     ],
+     [
+      3,
+      37,
+      12
+     ],
+     [
+      3,
+      38,
+      12
+     ],
+     [
+      3,
+      39,
+      12
+     ],
+     [
+      3,
+      40,
+      12
+     ],
+     [
+      3,
+      41,
+      13
+     ],
+     [
+      3,
+      42,
+      15
+     ],
+     [
+      4,
+      43,
+      13
+     ],
+     [
+      4,
+      44,
+      13
+     ],
+     [
+      4,
+      45,
+      13
+     ],
+     [
+      4,
+      46,
+      13
+     ],
+     [
+      4,
+      47,
+      14
+     ],
+     [
+      4,
+      48,
+      16
+     ],
+     [
+      5,
+      49,
+      13
+     ],
+     [
+      5,
+      50,
+      15
+     ],
+     [
+      5,
+      51,
+      16
+     ],
+     [
+      5,
+      52,
+      15
+     ],
+     [
+      5,
+      53,
+      13
+     ],
+     [
+      4,
+      54,
+      16
+     ],
+     [
+      4,
+      55,
+      14
+     ],
+     [
+      4,
+      56,
+      13
+     ],
+     [
+      3,
+      57,
+      15
+     ],
+     [
+      3,
+      58,
+      13
+     ],
+     [
+      3,
+      59,
+      12
+     ],
+     [
+      2,
+      60,
+      15
+     ],
+     [
+      2,
+      61,
+      13
+     ],
+     [
+      2,
+      62,
+      11
+     ],
+     [
+      1,
+      63,
+      15
+     ],
+     [
+      1,
+      64,
+      13
+     ],
+     [
+      1,
+      65,
+      11
+     ],
+     [
+      1,
+      66,
+      10
+     ]
+    ],
+    "sub": 32
+   }
+  }
+ }
+]

@@ -14,7 +14,7 @@ const DAY = 86400000;
 const TOKEN_DAYS = 180;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CONSENT_VERSION = 'v1 04.11.2026';
-const COURSES = ['drums', 'guitar', 'indie', 'funk'];
+const COURSES = ['drums', 'guitar', 'indie', 'funk', 'brewster'];
 
 // ---------- kleine Helfer ----------
 const now = () => new Date().toISOString();
@@ -625,14 +625,15 @@ function cleanGuitar(o) {
   const sbars = int(o.strum && o.strum.bars, 1, 4) || 1;
   const cells = Array.from({ length: sub * sbars }, (_, i) => { const v = o.strum && Array.isArray(o.strum.cells) ? o.strum.cells[i] : ''; return ['D', 'U', 'X'].includes(v) ? v : ''; });
   const tbars = int(o.tab && o.tab.bars, 1, 8) || 1;
+  const tsub = o.tab && [24, 32, 48].includes(Number(o.tab.sub)) ? Number(o.tab.sub) : 16; // Tab Raster (ph-v148)
   const seen = new Set();
   const notes = (o.tab && Array.isArray(o.tab.notes) ? o.tab.notes : []).slice(0, 2000).map((x) => (Array.isArray(x) ? x.map((y) => Math.round(Number(y))) : []))
-    .filter(([st, step, fret]) => st >= 0 && st <= 5 && step >= 0 && step < tbars * 16 && fret >= 0 && fret <= 24 && !seen.has(st + ':' + step) && seen.add(st + ':' + step));
+    .filter(([st, step, fret]) => st >= 0 && st <= 5 && step >= 0 && step < tbars * tsub && fret >= 0 && fret <= 24 && !seen.has(st + ':' + step) && seen.add(st + ':' + step));
   // Tonleiter: Grundton 0 bis 11 (C bis H), Art aus der festen Liste in guitar.js, Lage 1 bis 12
   const SCALE_TYPES = ['pent_moll', 'pent_dur', 'blues', 'dur', 'moll', 'harm_moll', 'dorisch', 'mixo', 'phryg', 'lyd', 'chrom'];
   const scale = o.scale && SCALE_TYPES.includes(o.scale.type) ? { root: int(o.scale.root, 0, 11) || 0, type: o.scale.type, pos: int(o.scale.pos, 1, 12) || 1, ...(['e', 'a', '3nps'].includes(o.scale.sys) ? { sys: o.scale.sys } : {}) } : null;
   return JSON.stringify({ kind: 'guitar', v: 1, bpm: int(o.bpm, 30, 300) || 80, capo: int(o.capo, 0, 12) || 0, key: str(o.key, 6), chords,
-    strum: { sub, bars: sbars, cells }, tab: { bars: tbars, notes }, ...(scale ? { scale } : {}) });
+    strum: { sub, bars: sbars, cells }, tab: { bars: tbars, notes, ...(tsub !== 16 ? { sub: tsub } : {}) }, ...(scale ? { scale } : {}) });
 }
 
 // Import alter Stunden aus Otis Notizen: viele Stunden auf einmal, ohne Protokollflut
@@ -865,8 +866,8 @@ async function route(env, req, path, body) {
       const st = await s.first('SELECT instrument FROM students WHERE id = ?', sid); course = st && /^Gitarre$/.test(st.instrument || '') ? 'guitar' : 'drums';
       // Gitarrenschüler ohne Lektionen im Gitarren Kurs starten im Zusatzkurs mit den meisten Lektionen (Indie oder Funk, z. B. Otis eigenes Profil)
       if (course === 'guitar') {
-        const r = await s.first(`SELECT SUM(cl.course = 'indie') AS i, SUM(cl.course = 'funk') AS f, SUM(cl.course = 'guitar') AS g FROM student_lessons sl JOIN course_lessons cl ON cl.id = sl.lesson_id WHERE sl.student_id = ?`, sid);
-        if (r && !r.g && (r.i || r.f)) course = (r.f || 0) > (r.i || 0) ? 'funk' : 'indie';
+        const r = await s.first(`SELECT SUM(cl.course = 'indie') AS i, SUM(cl.course = 'funk') AS f, SUM(cl.course = 'brewster') AS b, SUM(cl.course = 'guitar') AS g FROM student_lessons sl JOIN course_lessons cl ON cl.id = sl.lesson_id WHERE sl.student_id = ?`, sid);
+        if (r && !r.g && (r.i || r.f || r.b)) course = [['indie', r.i || 0], ['funk', r.f || 0], ['brewster', r.b || 0]].sort((x, y) => y[1] - x[1])[0][0];
       }
     }
     return { ...(await courseData(s, course || 'drums', sid, who.role === 'teacher')), path: path ? path.course : null };
