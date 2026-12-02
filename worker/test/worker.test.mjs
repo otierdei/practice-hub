@@ -1651,3 +1651,72 @@ test('Abschlusslieder: Level erst mit Liedern geschafft, Weg gibt Lieder auf, Ea
   // Gerade so von Hand aufgeben
   assert.equal((await w.call('/api/t/course/levelsong/assign', { student_id: w.b, course: 'drums', level: 1, song_id: yellow }, w.t)).data.ids.length, 1);
 });
+
+test('Freigabe pro Song: Schüler bearbeitet und ergänzt Bausteine, löscht nichts, Oti setzt zurück', async () => {
+  const w = await world();
+  const sid = (await w.call('/api/t/song/create', { title: 'Freigabe Song' }, w.t)).data.id;
+  const other = (await w.call('/api/t/song/create', { title: 'Anderer Song' }, w.t)).data.id;
+  const nt = { sig: '4/4', bars: 1, tracks: { bd: [0, 8], sn: [4, 12] } };
+  const nt2 = { sig: '4/4', bars: 1, tracks: { bd: [0], sn: [4] } };
+  const pid = (await w.call('/api/t/song/part/save', { song_id: sid, title: 'Groove Vers', notes: 'locker', notation: nt }, w.t)).data.id;
+  const opid = (await w.call('/api/t/song/part/save', { song_id: other, title: 'Fremd', notation: nt }, w.t)).data.id;
+  // ohne Freigabe nichts
+  assert.equal((await w.call('/api/song', { id: sid }, w.tb)).data.can_edit, false);
+  assert.equal((await w.call('/api/my/song/part/update', { id: pid, title: 'X', notation: nt2 }, w.tb)).status, 403);
+  assert.equal((await w.call('/api/my/song/part/save', { song_id: sid, title: 'X', notation: nt2 }, w.tb)).status, 403);
+  // Nur Oti schaltet frei
+  assert.equal((await w.call('/api/t/song/editor', { song_id: sid, student_id: w.b, on: true }, w.tb)).status, 403);
+  await w.call('/api/t/song/editor', { song_id: sid, student_id: w.b, on: true }, w.t);
+  const td = (await w.call('/api/song', { id: sid }, w.t)).data; assert.deepEqual(td.editors.map((e) => e.first_name), ['Ben']);
+  assert.equal((await w.call('/api/song', { id: sid }, w.tb)).data.can_edit, true);
+  assert.equal((await w.call('/api/song', { id: sid }, w.ta)).data.can_edit, false, 'Anna nicht');
+  // Bearbeiten: Noten und Titel ändern, alter Stand im Verlauf
+  assert.equal((await w.call('/api/my/song/part/update', { id: pid, title: 'Groove Vers neu', notes: 'mit Ghost Notes', notation: nt2 }, w.tb)).status, 200);
+  let p = (await w.call('/api/song', { id: sid }, w.ta)).data.parts.find((x) => x.id === pid);
+  assert.equal(p.title, 'Groove Vers neu'); assert.deepEqual(JSON.parse(p.notation).tracks.bd, [0]);
+  // Noten leeren geht nicht (zählt als Löschen): ohne Noten bleibt der Beat
+  await w.call('/api/my/song/part/update', { id: pid, title: 'Groove Vers neu', notation: null }, w.tb);
+  p = (await w.call('/api/song', { id: sid }, w.t)).data.parts.find((x) => x.id === pid); assert.ok(p.notation, 'Noten bleiben');
+  // Hinzufügen, auch in andere Songs nicht
+  const nid = (await w.call('/api/my/song/part/save', { song_id: sid, title: 'Fill Chorus', notation: nt }, w.tb)).data.id; assert.ok(nid);
+  assert.equal((await w.call('/api/my/song/part/save', { song_id: sid, title: 'Ohne Noten' }, w.tb)).status, 400);
+  assert.equal((await w.call('/api/my/song/part/update', { id: opid, title: 'Hack', notation: nt2 }, w.tb)).status, 403, 'anderer Song');
+  // Löschen, Reihenfolge, Lehrer Bearbeiten bleiben verboten
+  assert.equal((await w.call('/api/t/song/part/delete', { id: pid }, w.tb)).status, 403);
+  assert.equal((await w.call('/api/t/song/parts/reorder', { song_id: sid, ids: [nid, pid] }, w.tb)).status, 403);
+  assert.equal((await w.call('/api/t/song/part/update', { id: pid, title: 'Y' }, w.tb)).status, 403);
+  // Oti sieht es unter Neu
+  const news = (await w.call('/api/t/news', {}, w.t)).data.news.find((g) => g.student_id === w.b);
+  assert.ok(news.items.some((i) => i.kind === 'part_edit' && i.song === 'Freigabe Song'));
+  assert.ok(news.items.some((i) => i.kind === 'part_add' && i.text === 'Fill Chorus'));
+  // Verlauf und Zurücksetzen
+  const hist = (await w.call('/api/t/song/part/history', { id: pid }, w.t)).data.history;
+  assert.equal(hist.length, 2); assert.equal(hist[1].title, 'Groove Vers'); assert.equal(hist[1].first_name, 'Ben');
+  assert.equal((await w.call('/api/t/song/part/history', { id: pid }, w.tb)).status, 403);
+  await w.call('/api/t/song/part/restore', { id: hist[1].id }, w.t);
+  p = (await w.call('/api/song', { id: sid }, w.t)).data.parts.find((x) => x.id === pid);
+  assert.equal(p.title, 'Groove Vers'); assert.equal(p.notes, 'locker'); assert.deepEqual(JSON.parse(p.notation).tracks.bd, [0, 8]);
+  // Entziehen
+  await w.call('/api/t/song/editor', { song_id: sid, student_id: w.b, on: false }, w.t);
+  assert.equal((await w.call('/api/my/song/part/update', { id: pid, title: 'Z', notation: nt2 }, w.tb)).status, 403);
+  // Löschkonzept: Freigabe weg, Verlauf ohne Namen
+  await w.call('/api/t/song/editor', { song_id: sid, student_id: w.b, on: true }, w.t);
+  await w.call('/api/t/student/delete', { id: w.b }, w.t);
+  assert.equal((await w.env.DB.prepare('SELECT COUNT(*) AS n FROM song_editors').first()).n, 0);
+  assert.equal((await w.env.DB.prepare('SELECT COUNT(*) AS n FROM song_part_history WHERE student_id IS NOT NULL').first()).n, 0);
+});
+
+test('Einmalige Freigabe Effi für Antiteza, entzogen bleibt entzogen', async () => {
+  const w = setup();
+  const t = (await w.call('/api/login', { code: 'lehrer2345xy' })).data.token;
+  const e = (await w.call('/api/t/student/save', { first_name: 'Effi', birth_year: 2012, weekday: 2, lesson_time: '15:00' }, t)).data.id;
+  const sid = (await w.call('/api/t/song/create', { title: 'Antiteza' }, t)).data.id;
+  const { ensureSchema } = await import('../src/index.js');
+  const reseed = async () => { const { SONG_SCHEMA } = await import('../src/songs.js'); const q = SONG_SCHEMA.replace(/--[^\n]*/g, '').split(';').map((x) => x.trim()).filter((x) => /seed_effi_antiteza/.test(x)); for (const x of q) await w.env.DB.prepare(x).run(); };
+  assert.ok(ensureSchema);
+  await reseed();
+  let d = (await w.call('/api/song', { id: sid }, t)).data; assert.deepEqual(d.editors.map((x) => x.id), [e]);
+  await w.call('/api/t/song/editor', { song_id: sid, student_id: e, on: false }, t);
+  await reseed();
+  d = (await w.call('/api/song', { id: sid }, t)).data; assert.equal(d.editors.length, 0, 'bleibt entzogen');
+});
