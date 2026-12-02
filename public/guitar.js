@@ -24,6 +24,10 @@
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function empty() { return { kind: 'guitar', v: 1, bpm: 80, capo: 0, key: '', chords: ['G', 'D', 'Em', 'C'], strum: { sub: 8, bars: 1, cells: ['', '', '', '', '', '', '', ''] }, tab: { bars: 1, notes: [] } }; }
+  // Tab Raster (ph-v148, Brewster Kurs): Schritte pro Takt. 16 = 16tel, 24 = 16tel Triolen, 32 = 32tel, 48 = 16tel und Triolen gemischt
+  const TSUBS = [16, 24, 32, 48];
+  const tsub = (g) => (g && g.tab && TSUBS.includes(Number(g.tab.sub)) ? Number(g.tab.sub) : 16);
+  const TCW = { 16: 22, 24: 18, 32: 16, 48: 11 };
   function parse(s) {
     if (!s) return null;
     try { const o = typeof s === 'string' ? JSON.parse(s) : s; if (o.kind !== 'guitar') return null; const e = empty(); const sc = o.scale && SC[o.scale.type] ? { root: ((Number(o.scale.root) || 0) % 12 + 12) % 12, type: o.scale.type, pos: Math.max(1, Number(o.scale.pos) || 1), ...(['e', 'a', '3nps'].includes(o.scale.sys) ? { sys: o.scale.sys } : {}) } : null; return { ...e, ...o, scale: sc, strum: { ...e.strum, ...(o.strum || {}) }, tab: { ...e.tab, ...(o.tab || {}) }, chords: o.chords || [] }; } catch (e) { return null; }
@@ -177,13 +181,13 @@
 
   // ---------- Tabs ----------
   function tabSVG(g, opt = {}) {
-    const steps = g.tab.bars * 16, cw = 22, W = 44 + steps * cw + 10, H = 120, ink = 'currentColor', out = [];
+    const spb = tsub(g), steps = g.tab.bars * spb, cw = TCW[spb], W = 44 + steps * cw + 10, H = 120, ink = 'currentColor', out = [], fs = spb > 16 ? 12 : 13;
     const yS = (s) => 18 + (5 - s) * 16; // hohe e Saite oben
     for (let s = 0; s < 6; s++) out.push(`<line x1="28" x2="${W - 6}" y1="${yS(s)}" y2="${yS(s)}" stroke="${ink}" opacity=".5"/><text x="10" y="${yS(s) + 4}" font-size="10" fill="${ink}" opacity=".7">${STRING_NAMES[s]}</text>`);
-    for (let b = 1; b <= g.tab.bars; b++) { const x = 44 + b * 16 * cw - 4; out.push(`<line x1="${x}" x2="${x}" y1="${yS(5)}" y2="${yS(0)}" stroke="${ink}" stroke-width="${b === g.tab.bars ? 2.5 : 1}"/>`); }
+    for (let b = 1; b <= g.tab.bars; b++) { const x = 44 + b * spb * cw - 4; out.push(`<line x1="${x}" x2="${x}" y1="${yS(5)}" y2="${yS(0)}" stroke="${ink}" stroke-width="${b === g.tab.bars ? 2.5 : 1}"/>`); }
     for (const [s, step, fret] of g.tab.notes) {
       const x = 44 + step * cw + cw / 2 - 4;
-      out.push(`<rect x="${x - 8}" y="${yS(s) - 8}" width="16" height="16" fill="var(--sunk, #fff)"/><text x="${x}" y="${yS(s) + 4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="${ink}">${fret}</text>`);
+      out.push(`<rect x="${x - 8}" y="${yS(s) - 8}" width="16" height="16" fill="var(--sunk, #fff)"/><text x="${x}" y="${yS(s) + 4.5}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${ink}">${fret}</text>`);
     }
     if (opt.cursor) out.push(`<rect class="gt-cursor" x="0" y="6" width="${cw}" height="${H - 18}" rx="5" fill="var(--ring, #b0502b)" opacity="0"/>`);
     return `<svg class="gt-tab" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Tabulatur" data-x0="44" data-cw="${cw}">${out.join('')}</svg>`;
@@ -243,7 +247,7 @@
     for (let k = 0; k < n; k++) { click(P.next, k === 0); P.queue.push({ t: P.next, i: -2 - (n - k), chord: null }); P.next += beat; }
     P.timer = setInterval(schedule, 25); requestAnimationFrame(draw);
   }
-  const stepsPerBeat = () => (P.mode === 'tab' ? 4 : P.mode === 'scale' ? 2 : (P.g.strum.sub || 8) / 4);
+  const stepsPerBeat = () => (P.mode === 'tab' ? tsub(P.g) / 4 : P.mode === 'scale' ? 2 : (P.g.strum.sub || 8) / 4);
   function stop() { P.playing = false; clearInterval(P.timer); P.timer = null; if (P.onStep) P.onStep(-1); }
   function setTempo(b) { P.bpm = b; }
   function schedule() {
@@ -260,9 +264,9 @@
         i = P.step % P.sOrd.length; const x = P.sNotes[P.sOrd[i]];
         pluck(fretFreq(x.s, x.f, 0), P.next, 0.8, 0.2); dur = 60 / P.bpm / 2;
       } else {
-        const n = g.tab.bars * 16; i = P.step % n;
+        const spb = tsub(g), n = g.tab.bars * spb; i = P.step % n;
         for (const [s, step, fret] of g.tab.notes) if (step === i) pluck(fretFreq(s, fret, g.capo || 0), P.next, 0.9, 0.2);
-        dur = 60 / P.bpm / 4;
+        dur = 60 / P.bpm / (spb / 4);
       }
       if (P.click && P.step % stepsPerBeat() === 0) click(P.next, (P.step / stepsPerBeat()) % 4 === 0);
       P.queue.push({ t: P.next, i, chord }); P.next += dur; P.step++;
@@ -376,10 +380,10 @@
   function editorHTML(g, id, sel) {
     const chordOpts = Object.keys(CHORDS).map((c) => `<option value="${esc(c)}">${esc(label(c))}</option>`).join('');
     const sCells = g.strum.cells.map((c, i) => `<button type="button" class="gt-scell" data-gt="${id}" data-gt-s="${i}" aria-label="Schlag ${i + 1}: ${c === 'D' ? 'ab' : c === 'U' ? 'auf' : c === 'X' ? 'gedämpft' : 'Pause'}">${c === 'D' ? '↓' : c === 'U' ? '↑' : c === 'X' ? '×' : '·'}</button>`).join('');
-    const tSteps = g.tab.bars * 16;
+    const spb = tsub(g), tSteps = g.tab.bars * spb;
     const tRows = [5, 4, 3, 2, 1, 0].map((s) => `<tr><th scope="row">${STRING_NAMES[s]}</th>${Array.from({ length: tSteps }, (_, i) => {
       const note = g.tab.notes.find((x) => x[0] === s && x[1] === i); const isSel = sel && sel[0] === s && sel[1] === i;
-      return `<td class="${Math.floor(i / 4) % 2 ? 'nt-alt' : ''}"><button type="button" class="gt-tcell" data-gt="${id}" data-gt-t="${s},${i}" aria-pressed="${isSel}" aria-label="Saite ${STRING_NAMES[s]}, Schritt ${i + 1}${note ? ', Bund ' + note[2] : ''}">${note ? note[2] : ''}</button></td>`;
+      return `<td class="${Math.floor(i / (spb / 4)) % 2 ? 'nt-alt' : ''}"><button type="button" class="gt-tcell" data-gt="${id}" data-gt-t="${s},${i}" aria-pressed="${isSel}" aria-label="Saite ${STRING_NAMES[s]}, Schritt ${i + 1}${note ? ', Bund ' + note[2] : ''}">${note ? note[2] : ''}</button></td>`;
     }).join('')}</tr>`).join('');
     return `<div class="gt-editor" id="${id}">
       <div class="row" style="gap:10px">
@@ -411,7 +415,7 @@
       ${scaleBlock(g, id, true)}
       <div class="row" style="gap:8px"><button type="button" class="btn small primary" data-gt-act="playScale" data-gt-id="${id}">Tonleiter abspielen</button><button type="button" class="btn small" data-gt-act="scaleTab" data-gt-id="${id}">Als Tabs übernehmen</button><button type="button" class="btn small" data-gt-act="scaleOff" data-gt-id="${id}">Tonleiter entfernen</button></div>`}
       <h4 class="gt-h">Tabs</h4>
-      <div class="row" style="gap:10px"><div class="field" style="flex:1;max-width:160px"><label for="${id}-tbars">Takte</label><select id="${id}-tbars" data-gt-ctl="tbars">${[1, 2, 3, 4, 5, 6, 7, 8].map((b) => `<option ${g.tab.bars === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div></div>
+      <div class="row" style="gap:10px"><div class="field" style="flex:1;max-width:160px"><label for="${id}-tbars">Takte</label><select id="${id}-tbars" data-gt-ctl="tbars">${[1, 2, 3, 4, 5, 6, 7, 8].map((b) => `<option ${g.tab.bars === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div><div class="field" style="flex:1;max-width:220px"><label for="${id}-tsub">Raster</label><select id="${id}-tsub" data-gt-ctl="tsub">${[[16, '16tel'], [24, '16tel Triolen'], [32, '32tel'], [48, '16tel und Triolen']].map(([v, n]) => `<option value="${v}" ${spb === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
       <div class="gt-tabwrap">${tabSVG(g, { cursor: true })}</div>
       <div class="nt-grid-wrap"><table class="nt-grid gt-tgrid">${tRows}</table></div>
       ${sel ? `<div class="gt-pad" role="group" aria-label="Bund wählen für Saite ${STRING_NAMES[sel[0]]}">${Array.from({ length: 16 }, (_, f) => `<button type="button" class="chip" data-gt-act="fret" data-gt-id="${id}" data-f="${f}">${f}</button>`).join('')}<button type="button" class="chip" data-gt-act="fret" data-gt-id="${id}" data-f="-1">Löschen</button></div>` : '<p class="small muted">Feld antippen, dann Bund wählen.</p>'}
@@ -431,5 +435,5 @@
   }
   const cycle = (c) => ({ '': 'D', D: 'U', U: 'X', X: '' }[c || '']);
 
-  window.Guitar = { pitch: autoCorrelate, samplesLoaded: () => Object.keys(BUF).length, SYS, SCALES, scalePattern, scaleOrder, scaleSVG, scaleName, scaleToTab, scaleCursor, scalePositions, CHORDS, empty, parse, chordSVG, strumSVG, tabSVG, editorHTML, viewHTML, tunerHTML, tunerStart, tunerStop, play, stop, setTempo, cursorFor, capoTable, soundingKey, cycle, isPlaying: () => P.playing, NOTES_INT, label, strum: (n, d) => { audio(); strum(n, d, ctx.currentTime + 0.01, 0); } };
+  window.Guitar = { pitch: autoCorrelate, samplesLoaded: () => Object.keys(BUF).length, SYS, SCALES, scalePattern, scaleOrder, scaleSVG, scaleName, scaleToTab, scaleCursor, scalePositions, CHORDS, empty, parse, chordSVG, strumSVG, tabSVG, editorHTML, viewHTML, tunerHTML, tunerStart, tunerStop, play, stop, setTempo, cursorFor, capoTable, soundingKey, cycle, isPlaying: () => P.playing, NOTES_INT, label, tsub, strum: (n, d) => { audio(); strum(n, d, ctx.currentTime + 0.01, 0); } };
 })();

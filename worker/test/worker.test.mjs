@@ -1409,6 +1409,38 @@ test('Kurs Funk Gitarre: Import, vierter Kurs, Gitarrenschüler mit Funk Lektion
   assert.equal((await w.call('/api/course', {}, g.token)).data.course, 'funk', 'mehr Funk als Indie Lektionen');
 });
 
+test('ph-v148 Kurs 10 Habits of Lincoln Brewster: Import, fünfter Kurs, Tab Übungen mit Raster 16, 32 und 48', async () => {
+  const fs = await import('node:fs');
+  const w = await world();
+  const kurs = JSON.parse(fs.readFileSync(new URL('../../tools/kurse/brewster-gitarre.json', import.meta.url)));
+  const ex = JSON.parse(fs.readFileSync(new URL('../../tools/kurse/brewster-uebungen.json', import.meta.url)));
+  assert.equal(kurs.course, 'brewster');
+  assert.equal((await w.call('/api/t/course/import', kurs, w.t)).status, 200);
+  const c = (await w.call('/api/course', { course: 'brewster' }, w.t)).data;
+  assert.equal(c.course, 'brewster'); assert.equal(c.levels.length, 3); assert.equal(c.lessons.length, 10);
+  assert.deepEqual(c.lessons.map((l) => Number(l.title.match(/^Habit (\d+):/)[1])).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (const l of kurs.lessons) for (const it of l.items) assert.match(it.url, /^https:\/\/www\.youtube\.com\/watch\?v=37woSeVit-s&t=\d+s$/);
+  assert.ok(!JSON.stringify(kurs).match(/[–—]/) && !JSON.stringify(ex).match(/[–—]/), 'keine Gedankenstriche');
+  assert.equal((await w.call('/api/t/course/lesson/add', { course: 'brewster', level: 1, title: 'Test' }, w.t)).status, 200, 'Lektion im Brewster Kurs anlegen');
+  // Alle 10 Übungen speichern: Raster bleibt, keine Note geht verloren
+  for (const e of ex) {
+    const r = await w.call('/api/t/exercise/save', e, w.t); assert.equal(r.status, 200, e.title);
+    const saved = (await w.call('/api/t/exercises', {}, w.t)).data.exercises.find((x) => x.id === r.data.id);
+    const n = JSON.parse(saved.notation);
+    assert.equal(n.tab.notes.length, e.notation.tab.notes.length, 'alle Noten ' + e.title);
+    assert.equal(n.tab.sub, e.notation.tab.sub, 'Raster ' + e.title);
+    assert.equal(n.tab.bars, e.notation.tab.bars);
+  }
+  // Raster: unbekannt fällt auf 16, Schritte außerhalb des Rasters fliegen raus
+  const r2 = await w.call('/api/t/exercise/save', { title: 'Raster Test V148', category: 'Gitarre', notation: { kind: 'guitar', tab: { bars: 1, sub: 20, notes: [[5, 3, 5], [5, 20, 5]] } } }, w.t);
+  const n2 = JSON.parse((await w.call('/api/t/exercises', {}, w.t)).data.exercises.find((x) => x.id === r2.data.id).notation);
+  assert.equal(n2.tab.sub, undefined); assert.deepEqual(n2.tab.notes, [[5, 3, 5]]);
+  // Gitarrenprofil mit nur Brewster Lektionen startet im Brewster Kurs
+  const g = (await w.call('/api/t/self/open', { instrument: 'guitar' }, w.t)).data;
+  assert.equal((await w.call('/api/t/course/assign', { student_id: 'self-guitar', lesson_id: c.lessons[0].id, status: 'offen' }, w.t)).status, 200);
+  assert.equal((await w.call('/api/course', {}, g.token)).data.course, 'brewster');
+});
+
 test('Kurs als Weg: ganzen Kurs aufgeben, nach Geschafft kommt die nächste Lektion', async () => {
   const fs = await import('node:fs');
   const w = await world();
