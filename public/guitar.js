@@ -11,9 +11,11 @@
     'G': [3, 2, 0, 0, 0, 3], 'G (Worship)': [3, 2, 0, 0, 3, 3], 'G/B': [-1, 2, 0, 0, 3, 3],
     'A': [-1, 0, 2, 2, 2, 0], 'Asus2': [-1, 0, 2, 2, 0, 0], 'Asus4': [-1, 0, 2, 2, 3, 0], 'A7': [-1, 0, 2, 0, 2, 0], 'Am': [-1, 0, 2, 2, 1, 0], 'Am7': [-1, 0, 2, 0, 1, 0],
     'Bm': [-1, 2, 4, 4, 3, 2], 'B7': [-1, 2, 1, 2, 0, 2], 'Bb': [-1, 1, 3, 3, 3, 1],
+    // Barré Griffe für das Zahlensystem (Otis Wunsch 02.12.2026): 6m in A und E, 5 in E
+    'F#m': [2, 4, 4, 2, 2, 2], 'C#m': [-1, 4, 6, 6, 5, 4], 'B': [-1, 2, 4, 4, 4, 2],
   };
-  const BARRE = { 'F': 1, 'Bm': 2, 'Bb': 1 };
-  const GERMAN = { 'Bm': 'Hm', 'B7': 'H7', 'Bb': 'B' };
+  const BARRE = { 'F': 1, 'Bm': 2, 'Bb': 1, 'F#m': 2, 'C#m': 4, 'B': 2 };
+  const GERMAN = { 'Bm': 'Hm', 'B7': 'H7', 'Bb': 'B', 'B': 'H', 'F#m': 'Fism', 'C#m': 'Cism' };
   const label = (c) => (GERMAN[c] ? `${c} (${GERMAN[c]})` : c);
   const OPEN = [82.41, 110.0, 146.83, 196.0, 246.94, 329.63];
   const STRING_NAMES = ['E', 'A', 'D', 'G', 'H', 'e'];
