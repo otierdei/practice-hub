@@ -140,6 +140,38 @@ CREATE TABLE IF NOT EXISTS assignment_parts (
 INSERT OR IGNORE INTO assignment_parts (assignment_id, part_id)
   SELECT a.id, p.id FROM assignments a JOIN exercises e ON e.id = a.exercise_id AND e.archived = 1 JOIN assignment_songs x ON x.assignment_id = a.id
   JOIN song_parts p ON p.song_id = x.song_id JOIN songs sg ON sg.id = p.song_id WHERE e.title = sg.title || ': ' || p.title;
+-- Freigabe (Oti 02.12.2026): einzelne Schüler dürfen Bausteine eines Songs bearbeiten und hinzufügen, nicht löschen
+CREATE TABLE IF NOT EXISTS song_editors (
+  student_id TEXT NOT NULL,
+  song_id TEXT NOT NULL,
+  granted_at TEXT NOT NULL,
+  PRIMARY KEY (student_id, song_id)
+);
+CREATE INDEX IF NOT EXISTS i_song_editors_song ON song_editors(song_id);
+-- Verlauf: Stand eines Bausteins vor jeder Schüler Änderung (update), neu angelegt (create) oder von Oti zurückgesetzt (restore)
+CREATE TABLE IF NOT EXISTS song_part_history (
+  id TEXT PRIMARY KEY,
+  part_id TEXT NOT NULL,
+  song_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  student_id TEXT,
+  title TEXT,
+  url TEXT,
+  notes TEXT,
+  notation TEXT,
+  version TEXT,
+  at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS i_part_history ON song_part_history(part_id, at);
+CREATE INDEX IF NOT EXISTS i_part_history_at ON song_part_history(at);
+-- Einmalig: Effi bekommt die Freigabe für Antiteza. Merker erst, wenn die Freigabe da ist; danach greift Otis Schalter (Entziehen bleibt entzogen).
+INSERT OR IGNORE INTO song_editors (student_id, song_id, granted_at)
+  SELECT st.id, sg.id, strftime('%Y-%m-%dT%H:%M:%fZ', 'now') FROM students st, songs sg
+  WHERE NOT EXISTS (SELECT 1 FROM meta WHERE k = 'seed_effi_antiteza')
+    AND st.id = (SELECT id FROM students WHERE LOWER(TRIM(first_name)) LIKE 'effi%' AND status NOT IN ('archiviert', 'selbst') GROUP BY 1 = 1 HAVING COUNT(*) = 1)
+    AND sg.id = (SELECT id FROM songs WHERE LOWER(TRIM(title)) = 'antiteza' AND id NOT IN (SELECT song_id FROM song_hidden) GROUP BY 1 = 1 HAVING COUNT(*) = 1);
+INSERT OR IGNORE INTO meta (k, v) SELECT 'seed_effi_antiteza', strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE EXISTS (
+  SELECT 1 FROM song_editors e JOIN students st ON st.id = e.student_id JOIN songs sg ON sg.id = e.song_id WHERE LOWER(TRIM(st.first_name)) LIKE 'effi%' AND LOWER(TRIM(sg.title)) = 'antiteza');
 -- Song Hausaufgaben haben keinen Tempobereich, nur das Original Tempo des Songs
 UPDATE assignments SET start_bpm = NULL WHERE start_bpm IS NOT NULL AND id IN (SELECT assignment_id FROM assignment_songs) AND id NOT IN (SELECT assignment_id FROM assignment_parts);
 `;

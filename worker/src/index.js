@@ -180,6 +180,10 @@ export async function teacherNews(s) {
   const beats = await s.all(`SELECT b.id, b.student_id, b.title, b.created_at, b.updated_at, sg.title AS song FROM student_beats b LEFT JOIN songs sg ON sg.id = b.song_id
     WHERE b.updated_at > ? ORDER BY b.updated_at DESC LIMIT 300`, floor);
   for (const b of beats) items.push({ kind: b.updated_at > b.created_at ? 'beat_edit' : 'beat', id: b.id, student_id: b.student_id, at: b.updated_at, text: b.title, song: b.song || '' });
+  // Freigegebene Songs (02.12.2026): Bausteine, die Schüler direkt im Song geändert oder hinzugefügt haben
+  const parts = await s.all(`SELECT h.id, h.student_id, h.action, h.at, h.song_id, COALESCE(p.title, h.title) AS title, sg.title AS song FROM song_part_history h
+    LEFT JOIN song_parts p ON p.id = h.part_id LEFT JOIN songs sg ON sg.id = h.song_id WHERE h.at > ? AND h.student_id IS NOT NULL AND h.action IN ('create', 'update') ORDER BY h.at DESC LIMIT 300`, floor);
+  for (const h of parts) items.push({ kind: h.action === 'create' ? 'part_add' : 'part_edit', id: h.id, student_id: h.student_id, at: h.at, text: h.title || '', song: h.song || '', song_id: h.song_id });
   const groups = new Map();
   for (const it of items.sort((a, b) => (a.at < b.at ? 1 : -1))) {
     const st = ok.get(it.student_id); if (!st || it.at <= since(it.student_id)) continue;
@@ -200,6 +204,17 @@ async function lessonLive(s, studentId) {
   const t = now(); const w = await s.first('SELECT until FROM lesson_windows WHERE student_id = ? AND started_at <= ? AND until > ? ORDER BY until DESC LIMIT 1', studentId, t, t);
   return w ? w.until : null;
 }
+// Freigabe (02.12.2026): darf dieser Schüler die Bausteine des Songs bearbeiten und ergänzen?
+async function canEditSong(s, studentId, songId) {
+  return !!(studentId && songId && await s.first('SELECT 1 AS x FROM song_editors WHERE student_id = ? AND song_id = ?', studentId, songId));
+}
+// Versionen eines Songs aus Videos und Bausteinen (wie in der App)
+async function songVersionList(s, songId) {
+  const r = await s.all('SELECT version FROM song_links WHERE song_id = ? UNION SELECT v.version FROM song_part_version v JOIN song_parts p ON p.id = v.part_id WHERE p.song_id = ?', songId, songId);
+  return r.map((x) => x.version).filter(Boolean);
+}
+// Verlauf je Baustein auf die letzten 20 Stände begrenzen
+const pruneHistory = (partId) => [["DELETE FROM song_part_history WHERE part_id = ? AND action != 'create' AND id NOT IN (SELECT id FROM song_part_history WHERE part_id = ? AND action != 'create' ORDER BY at DESC LIMIT 20)", [partId, partId]]];
 // Eigene Beats eines Schülers, mit Songtitel
 function myBeats(s, studentId) {
   return s.all('SELECT b.id, b.song_id, b.title, b.notation, b.created_at, b.updated_at, sg.title AS song_title, o.part_id, o.exercise_id, o.approved_at FROM student_beats b LEFT JOIN songs sg ON sg.id = b.song_id LEFT JOIN student_beat_official o ON o.beat_id = b.id WHERE b.student_id = ? ORDER BY b.updated_at DESC LIMIT 100', studentId);
@@ -421,6 +436,8 @@ function deleteStudentStatements(id) {
   return [
     ...missionDeleteStudentStatements(id),
     ['DELETE FROM news_seen WHERE student_id = ?', [id]],
+    ['DELETE FROM song_editors WHERE student_id = ?', [id]],
+    ['UPDATE song_part_history SET student_id = NULL WHERE student_id = ?', [id]],
     ['DELETE FROM assignment_songs WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_review WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_checks WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
@@ -879,7 +896,14 @@ async function route(env, req, path, body) {
       WHERE n.notation IS NOT NULL ORDER BY sg.title, p.sort, p.created_at LIMIT 400`);
     return { parts: rows };
   }
-  if (path === '/api/song') { const d = await songDetail(s, body.id, who.role === 'teacher'); if (!d) throw new HttpError(404, 'Song nicht gefunden.'); return d; }
+  if (path === '/api/song') {
+    const d = await songDetail(s, body.id, who.role === 'teacher'); if (!d) throw new HttpError(404, 'Song nicht gefunden.');
+    if (who.role === 'teacher') {
+      d.editors = await s.all('SELECT st.id, st.first_name FROM song_editors e JOIN students st ON st.id = e.student_id WHERE e.song_id = ? ORDER BY st.first_name', d.song.id);
+      d.part_changes = await s.all(`SELECT h.part_id, COUNT(*) AS n, MAX(h.at) AS at FROM song_part_history h WHERE h.song_id = ? AND h.action = 'update' GROUP BY h.part_id`, d.song.id);
+    } else d.can_edit = who.role === 'student' && await canEditSong(s, who.studentId, d.song.id);
+    return d;
+  }
   if (path === '/api/my/song') {
     if (who.role !== 'student') throw new HttpError(403, 'Nur Schüler haben eine eigene Setlist.');
     const sid = String(body.song_id || '');
@@ -963,6 +987,41 @@ async function route(env, req, path, body) {
     const sg = songId ? await s.first('SELECT title FROM songs WHERE id = ?', songId) : null;
     await notifyTeacher(s, who.studentId, 'Neuer Beat Vorschlag: ' + title + (sg ? ' (Baustein zu ' + sg.title + ')' : ''));
     return { id };
+  }
+  if (path === '/api/my/song/part/save' || path === '/api/my/song/part/update') {
+    // Freigabe (Oti 02.12.2026): Schüler mit Freigabe bearbeiten Bausteine des Songs und fügen neue hinzu. Löschen, Reihenfolge, Videos und Versionen bleiben bei Oti.
+    if (who.role !== 'student') throw new HttpError(403, 'Nur Schüler mit Freigabe.');
+    const title = str(body.title, 120); if (!title) throw new HttpError(400, 'Titel fehlt.');
+    const nt = cleanNotation(body.notation), t = now();
+    if (path === '/api/my/song/part/save') {
+      const song = await s.first('SELECT id, title FROM songs WHERE id = ?', String(body.song_id || ''));
+      if (!song) throw new HttpError(404, 'Song nicht gefunden.');
+      if (!(await canEditSong(s, who.studentId, song.id))) throw new HttpError(403, 'Für diesen Song hast du keine Freigabe.');
+      if (!nt) throw new HttpError(400, 'Schreib zuerst ein paar Noten.');
+      const n = (await s.first('SELECT COUNT(*) AS n, COALESCE(MAX(sort) + 1, 0) AS next FROM song_parts WHERE song_id = ?', song.id));
+      if (n.n >= 60) throw new HttpError(400, 'Dieser Song hat schon 60 Bausteine.');
+      const ver = str(body.version, 40), vers = ver ? await songVersionList(s, song.id) : [];
+      const id = uid();
+      const ops = [['INSERT INTO song_parts (id, song_id, title, url, notes, sort, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, song.id, title, null, str(body.notes, 500), n.next, t]],
+        ['INSERT INTO song_part_notation (part_id, notation) VALUES (?, ?)', [id, nt]],
+        ['INSERT INTO song_part_history (id, part_id, song_id, action, student_id, at) VALUES (?, ?, ?, ?, ?, ?)', [uid(), id, song.id, 'create', who.studentId, t]],
+        logRow(who, 'create', 'song_parts', id, 'Schüler Baustein: ' + title)];
+      if (ver && vers.includes(ver)) ops.push(['INSERT INTO song_part_version (part_id, version) VALUES (?, ?)', [id, ver]]);
+      await s.batch(ops);
+      await notifyTeacher(s, who.studentId, 'Neuer Baustein in ' + song.title + ': ' + title);
+      return { id };
+    }
+    const p = await s.first('SELECT p.id, p.song_id, p.title, p.url, p.notes, n.notation, v.version, sg.title AS song FROM song_parts p JOIN songs sg ON sg.id = p.song_id LEFT JOIN song_part_notation n ON n.part_id = p.id LEFT JOIN song_part_version v ON v.part_id = p.id WHERE p.id = ?', String(body.id || ''));
+    if (!p) throw new HttpError(404, 'Baustein nicht gefunden.');
+    if (!(await canEditSong(s, who.studentId, p.song_id))) throw new HttpError(403, 'Für diesen Song hast du keine Freigabe.');
+    // Alter Stand zuerst in den Verlauf, damit Oti mit einem Klick zurück kann. Noten leeren zählt als Löschen und ist nicht erlaubt.
+    const ops = [['INSERT INTO song_part_history (id, part_id, song_id, action, student_id, title, url, notes, notation, version, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [uid(), p.id, p.song_id, 'update', who.studentId, p.title, p.url, p.notes, p.notation, p.version, t]],
+      ['UPDATE song_parts SET title = ?, notes = ? WHERE id = ?', [title, str(body.notes, 500), p.id]]];
+    if (nt) ops.push(['INSERT INTO song_part_notation (part_id, notation) VALUES (?, ?) ON CONFLICT(part_id) DO UPDATE SET notation = excluded.notation', [p.id, nt]]);
+    ops.push(...pruneHistory(p.id), logRow(who, 'update', 'song_parts', p.id, 'Schüler Änderung: ' + title));
+    await s.batch(ops);
+    await notifyTeacher(s, who.studentId, 'Baustein geändert in ' + p.song + ': ' + title);
+    return { ok: true };
   }
   if (path === '/api/goal/add' || path === '/api/goal/toggle') {
     if (who.role !== 'student') throw new HttpError(403, 'Nur Schüler tragen eigene Ziele ein.');
@@ -1112,6 +1171,8 @@ async function route(env, req, path, body) {
         ['UPDATE assignment_songs SET song_id = ? WHERE song_id = ?', [i, f]],
         ['UPDATE song_links SET song_id = ? WHERE song_id = ?', [i, f]],
         ['UPDATE song_parts SET song_id = ? WHERE song_id = ?', [i, f]],
+        ['UPDATE song_part_history SET song_id = ? WHERE song_id = ?', [i, f]],
+        ['UPDATE OR IGNORE song_editors SET song_id = ? WHERE song_id = ?', [i, f]], ['DELETE FROM song_editors WHERE song_id = ?', [f]],
         ['UPDATE OR IGNORE course_level_songs SET song_id = ? WHERE song_id = ?', [i, f]], ['DELETE FROM course_level_songs WHERE song_id = ?', [f]],
         ['UPDATE student_beats SET song_id = ? WHERE song_id = ?', [i, f]],
         ['INSERT OR IGNORE INTO student_songs (student_id, song_id, added_at) SELECT student_id, ?, added_at FROM student_songs WHERE song_id = ?', [i, f]],
@@ -1381,6 +1442,33 @@ async function route(env, req, path, body) {
       ops.push(['INSERT INTO student_beat_official (beat_id, part_id, exercise_id, approved_at) VALUES (?, ?, ?, ?)', [b.id, partId, exId, t]], logRow(who, 'create', partId ? 'song_parts' : 'exercises', partId || exId, 'Schüler Beat übernommen: ' + title));
       await s.batch(ops); return { part_id: partId, exercise_id: exId };
     }
+    case '/api/t/song/editor': {
+      // Freigabe pro Song und Schüler an oder aus (02.12.2026)
+      const sg = await s.first('SELECT id, title FROM songs WHERE id = ?', String(body.song_id || ''));
+      const st = await s.first('SELECT id, first_name FROM students WHERE id = ?', String(body.student_id || ''));
+      if (!sg || !st) throw new HttpError(404, 'Song oder Schüler nicht gefunden.');
+      await s.batch([body.on ? ['INSERT OR IGNORE INTO song_editors (student_id, song_id, granted_at) VALUES (?, ?, ?)', [st.id, sg.id, now()]] : ['DELETE FROM song_editors WHERE student_id = ? AND song_id = ?', [st.id, sg.id]],
+        logRow(who, body.on ? 'grant' : 'revoke', 'song_editors', sg.id, st.first_name + (body.on ? ' darf ' : ' darf nicht mehr ') + sg.title + ' bearbeiten')]);
+      return { ok: true };
+    }
+    case '/api/t/song/part/history': {
+      const rows = await s.all(`SELECT h.id, h.action, h.at, h.title, h.notes, h.notation, h.version, st.first_name FROM song_part_history h LEFT JOIN students st ON st.id = h.student_id WHERE h.part_id = ? ORDER BY h.at DESC LIMIT 20`, String(body.id || ''));
+      return { history: rows };
+    }
+    case '/api/t/song/part/restore': {
+      // Stand aus dem Verlauf zurückholen. Der Stand davor wandert selbst in den Verlauf, also ist auch das umkehrbar.
+      const h = await s.first("SELECT * FROM song_part_history WHERE id = ? AND action IN ('update', 'restore')", String(body.id || ''));
+      if (!h) throw new HttpError(404, 'Stand nicht gefunden.');
+      const p = await s.first('SELECT p.id, p.song_id, p.title, p.url, p.notes, n.notation, v.version FROM song_parts p LEFT JOIN song_part_notation n ON n.part_id = p.id LEFT JOIN song_part_version v ON v.part_id = p.id WHERE p.id = ?', h.part_id);
+      if (!p) throw new HttpError(404, 'Baustein gibt es nicht mehr.');
+      const t = now();
+      const ops = [['INSERT INTO song_part_history (id, part_id, song_id, action, student_id, title, url, notes, notation, version, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [uid(), p.id, p.song_id, 'restore', null, p.title, p.url, p.notes, p.notation, p.version, t]],
+        ['UPDATE song_parts SET title = ?, url = ?, notes = ? WHERE id = ?', [h.title || p.title, h.url, h.notes, p.id]],
+        h.notation ? ['INSERT INTO song_part_notation (part_id, notation) VALUES (?, ?) ON CONFLICT(part_id) DO UPDATE SET notation = excluded.notation', [p.id, h.notation]] : ['DELETE FROM song_part_notation WHERE part_id = ?', [p.id]],
+        h.version ? ['INSERT INTO song_part_version (part_id, version) VALUES (?, ?) ON CONFLICT(part_id) DO UPDATE SET version = excluded.version', [p.id, h.version]] : ['DELETE FROM song_part_version WHERE part_id = ?', [p.id]],
+        ...pruneHistory(p.id), logRow(who, 'update', 'song_parts', p.id, 'Zurückgesetzt auf Stand ' + h.at)];
+      await s.batch(ops); return { ok: true };
+    }
     case '/api/t/song/part/update': {
       const p = await s.first('SELECT id FROM song_parts WHERE id = ?', String(body.id || ''));
       if (!p) throw new HttpError(404, 'Baustein nicht gefunden.');
@@ -1433,7 +1521,7 @@ async function route(env, req, path, body) {
       await s.batch(ids.concat(rest).map((x, i) => ['UPDATE song_parts SET sort = ? WHERE id = ?', [i, x]]));
       return { ok: true };
     }
-    case '/api/t/song/part/delete': await s.batch([['DELETE FROM song_parts WHERE id = ?', [String(body.id || '')]], ['DELETE FROM song_part_notation WHERE part_id = ?', [String(body.id || '')]], ['DELETE FROM song_part_version WHERE part_id = ?', [String(body.id || '')]]]); return { ok: true };
+    case '/api/t/song/part/delete': await s.batch([['DELETE FROM song_part_history WHERE part_id = ?', [String(body.id || '')]], ['DELETE FROM song_parts WHERE id = ?', [String(body.id || '')]], ['DELETE FROM song_part_notation WHERE part_id = ?', [String(body.id || '')]], ['DELETE FROM song_part_version WHERE part_id = ?', [String(body.id || '')]]]); return { ok: true };
     case '/api/t/transcribe': return transcribeImage(env, body, cleanNotation, HttpError);
     case '/api/t/preview': return studentView(s, String(body.id || ''), 'student');
     case '/api/t/assignment/link': return linkAssignment(s, who, body);
