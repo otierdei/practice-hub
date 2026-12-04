@@ -250,6 +250,7 @@
   const stepsPerBeat = () => (P.mode === 'tab' ? tsub(P.g) / 4 : P.mode === 'scale' ? 2 : (P.g.strum.sub || 8) / 4);
   function stop() { P.playing = false; clearInterval(P.timer); P.timer = null; if (P.onStep) P.onStep(-1); }
   function setTempo(b) { P.bpm = b; }
+  function setClick(on) { P.click = !!on; }
   function schedule() {
     const g = P.g;
     while (P.next < ctx.currentTime + 0.12) {
@@ -435,5 +436,5 @@
   }
   const cycle = (c) => ({ '': 'D', D: 'U', U: 'X', X: '' }[c || '']);
 
-  window.Guitar = { pitch: autoCorrelate, samplesLoaded: () => Object.keys(BUF).length, SYS, SCALES, scalePattern, scaleOrder, scaleSVG, scaleName, scaleToTab, scaleCursor, scalePositions, CHORDS, empty, parse, chordSVG, strumSVG, tabSVG, editorHTML, viewHTML, tunerHTML, tunerStart, tunerStop, play, stop, setTempo, cursorFor, capoTable, soundingKey, cycle, isPlaying: () => P.playing, NOTES_INT, label, tsub, strum: (n, d) => { audio(); strum(n, d, ctx.currentTime + 0.01, 0); } };
+  window.Guitar = { pitch: autoCorrelate, samplesLoaded: () => Object.keys(BUF).length, SYS, SCALES, scalePattern, scaleOrder, scaleSVG, scaleName, scaleToTab, scaleCursor, scalePositions, CHORDS, empty, parse, chordSVG, strumSVG, tabSVG, editorHTML, viewHTML, tunerHTML, tunerStart, tunerStop, play, stop, setTempo, setClick, cursorFor, capoTable, soundingKey, cycle, isPlaying: () => P.playing, NOTES_INT, label, tsub, strum: (n, d) => { audio(); strum(n, d, ctx.currentTime + 0.01, 0); } };
 })();

@@ -571,6 +571,24 @@ test('Song Bausteine sortieren: nur Lehrer, nur eigene Bausteine, neue landen hi
   assert.deepEqual((await w.call('/api/song', { id: sid }, w.t)).data.parts.map((p) => p.id), [ids[2], ids[1], neu], 'neuer Baustein hinten, auch nach Löschen');
 });
 
+test('Lektion als Pfad: Elemente sortieren nur Lehrer, fremde IDs ignoriert, Übung mit Kategorie (ph-v150)', async () => {
+  const w = await world();
+  await w.call('/api/t/course/level/add', { course: 'drums', name: 'Pfad' }, w.t);
+  const lid = (await w.call('/api/t/course/lesson/add', { course: 'drums', level: 1, title: 'Pfad Lektion' }, w.t)).data.id;
+  const ex = (await w.call('/api/t/exercise/save', { title: 'Pfad Beat', category: 'Grooves', notation: { v: 1, sig: '4/4', bars: 1, bpm: 70, steps: { hh: [0, 2, 4, 6, 8, 10, 12, 14], sn: [4, 12], bd: [0, 8] } } }, w.t)).data.id;
+  const ids = [];
+  ids.push((await w.call('/api/t/course/item/save', { lesson_id: lid, kind: 'text', title: 'Erst lesen' }, w.t)).data.id);
+  ids.push((await w.call('/api/t/course/item/save', { lesson_id: lid, kind: 'exercise', exercise_id: ex, title: 'Pfad Beat' }, w.t)).data.id);
+  ids.push((await w.call('/api/t/course/item/save', { lesson_id: lid, kind: 'video', title: 'Video', url: 'https://youtu.be/abcdefghijk' }, w.t)).data.id);
+  const order = [ids[2], ids[0], ids[1]];
+  assert.equal((await w.call('/api/t/course/items/reorder', { lesson_id: lid, ids: order }, w.tb)).status, 403, 'Schüler darf nicht sortieren');
+  assert.equal((await w.call('/api/t/course/items/reorder', { lesson_id: 'gibtsnicht', ids: order }, w.t)).status, 404);
+  assert.equal((await w.call('/api/t/course/items/reorder', { lesson_id: lid, ids: ['fremd', ids[2], ids[0]] }, w.t)).status, 200);
+  const l = (await w.call('/api/course', { course: 'drums' }, w.t)).data.lessons.find((x) => x.id === lid);
+  assert.deepEqual(l.items.map((i) => i.id), order, 'fehlende ID hinten, fremde ignoriert');
+  assert.equal(l.items[2].exercise.category, 'Grooves', 'Übung trägt Kategorie');
+});
+
 test('Hausaufgaben Reihenfolge per Ziehen, Schüler sieht sie gleich', async () => {
   const w = await world();
   for (const t of ['A', 'B', 'C']) await w.call('/api/t/assignment/add', { student_id: w.b, free_text: 'Reihe ' + t }, w.t);

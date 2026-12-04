@@ -1307,6 +1307,15 @@ async function route(env, req, path, body) {
       return { ok: true };
     }
     case '/api/t/course/item/delete': await s.run('DELETE FROM lesson_items WHERE id = ?', String(body.id || '')); return { ok: true };
+    case '/api/t/course/items/reorder': {
+      // Elemente einer Lektion frei sortieren (Pfad), nur IDs dieser Lektion
+      const lid = String(body.lesson_id || ''), ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 200) : [];
+      const have = new Set((await s.all('SELECT id FROM lesson_items WHERE lesson_id = ?', lid)).map((x) => x.id));
+      if (!have.size) throw new HttpError(404, 'Lektion nicht gefunden.');
+      const list = ids.filter((x) => have.has(x)); for (const x of have) if (!list.includes(x)) list.push(x);
+      await s.batch(list.map((x, i) => ['UPDATE lesson_items SET sort = ? WHERE id = ?', [i, x]]));
+      return { ok: true };
+    }
     case '/api/t/course/assign': {
       const sid = String(body.student_id || ''), lid = String(body.lesson_id || '');
       if (!(await s.first('SELECT id FROM students WHERE id = ?', sid)) || !(await s.first('SELECT id FROM course_lessons WHERE id = ?', lid))) throw new HttpError(404, 'Schüler oder Lektion nicht gefunden.');

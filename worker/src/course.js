@@ -109,7 +109,7 @@ export async function courseData(s, course, studentId, teacher = false) {
   const exById = {};
   for (let k = 0; k < exIds.length; k += 50) {
     const part = exIds.slice(k, k + 50);
-    for (const e of await s.all(`SELECT id, title, notation, target_bpm, notes, url, source_type FROM exercises WHERE id IN (${part.map(() => '?').join(',')})`, ...part)) exById[e.id] = e;
+    for (const e of await s.all(`SELECT id, title, category, notation, target_bpm, notes, url, source_type FROM exercises WHERE id IN (${part.map(() => '?').join(',')})`, ...part)) exById[e.id] = e;
   }
   const byLesson = {};
   for (const it of items) { if (it.kind === 'material' && !teacher) continue; if (it.kind === 'exercise') { it.exercise = exById[it.url] || null; if (!it.exercise) continue; } if (it.kind === 'song') it.song_id = bySlug[slug(it.song_title || it.title)] || null; (byLesson[it.lesson_id] = byLesson[it.lesson_id] || []).push(it); }
