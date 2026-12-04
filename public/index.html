@@ -53,7 +53,7 @@ a{color:var(--accent)}
 .play-btn{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .play-btn.sm,.met-btn.sm{width:44px;height:44px}
 .play-btn.lg,.met-btn.lg{width:76px;height:76px}.play-btn.lg svg,.met-btn.lg svg{width:36px;height:36px}
-.ctl-row{display:flex;justify-content:center;align-items:center;gap:24px;padding:6px 0}
+.ctl-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 18px;padding:6px 0}
 .play-btn svg,.met-btn svg{width:24px;height:24px;display:block}
 .met-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .met-btn .met-off{opacity:0}.met-btn[aria-pressed="false"] .met-off{opacity:1}.met-btn[aria-pressed="false"] svg{color:var(--muted)}
@@ -311,11 +311,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=149"></script>
-<script src="guitar.js?v=149"></script>
-<script src="roadmap.js?v=149"></script>
-<script src="progress.js?v=149"></script>
-<script src="transpose.js?v=149"></script>
+<script src="notation.js?v=150"></script>
+<script src="guitar.js?v=150"></script>
+<script src="roadmap.js?v=150"></script>
+<script src="progress.js?v=150"></script>
+<script src="transpose.js?v=150"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -710,9 +710,12 @@ const linkTarget = (u) => (isGame(u) ? '' : 'target="_blank" rel="noopener"');
 function linkLabel(a) { if (isGame(a.url)) return 'Spiel starten'; return a.source_type === 'drive' ? 'Noten öffnen' : a.source_type === 'musora' ? 'In Musora öffnen' : a.source_type === 'youtube' || a.source_type === 'instagram' ? 'Video öffnen' : 'Link öffnen'; }
 // Mitspielen bei Gitarrenübungen überall, wo sie angezeigt werden (Otis Wunsch 19.11.2026), Klang: Akustikgitarre Samples
 const GT_PREV = {};
-function gtPrevButtons(g, id) {
+// Gitarre: Metronom Klick beim Mitspielen an oder aus (ph-v150, Standard an wie bisher), gilt für alle Tab Übungen
+const gtClickOn = () => store.get('gtclick', true) !== false;
+function gtClickChip(small) { const on = gtClickOn(); return `<button type="button" class="met-btn${small ? ' sm' : ' lg'}" data-act="gtClick" aria-pressed="${on}" aria-label="Metronom beim Mitspielen ${on ? 'an' : 'aus'}" title="Metronom beim Mitspielen ${on ? 'an' : 'aus'}">${ICON_MET}</button>`; }
+function gtPrevButtons(g, id, extra) {
   const modes = [[g.scale, 'scale', 'Tonleiter'], [g.strum.cells.some(Boolean), 'strum', 'Schlagmuster'], [g.tab.notes.length, 'tab', 'Tabs']].filter((m) => m[0]);
-  return modes.length ? `<div class="row" style="gap:6px;align-items:center">${modes.map(([, m, l]) => `<button type="button" class="btn small" data-act="gtPrev" data-pv="${id}" data-mode="${m}">Mitspielen: ${l}</button>`).join('')}<span class="small muted">${g.bpm || 80} BPM, 4 Klicks vorweg</span></div>` : '';
+  return modes.length ? `<div class="row" style="gap:6px;align-items:center">${modes.map(([, m, l]) => `<button type="button" class="btn small" data-act="gtPrev" data-pv="${id}" data-mode="${m}">Mitspielen: ${l}</button>`).join('')}${gtClickChip(true)}${extra || ''}<span class="small muted">${g.bpm || 80} BPM, 4 Klicks vorweg</span></div>` : (extra ? `<div class="row" style="gap:6px;align-items:center">${extra}</div>` : '');
 }
 function notationPreview(raw, title) {
   if (!raw) return '';
@@ -1199,6 +1202,7 @@ document.addEventListener('pointerdown', (ev) => {
     list.querySelectorAll(':scope > [data-sort-id] .asg-num').forEach((x, i) => { x.textContent = i + 1; });
     if (ids.join() === before.join()) return;
     if (list.dataset.sortKind === 'parts') return savePartOrder(ids);
+    if (list.dataset.sortKind === 'lessonItems') { try { await api('/api/t/course/items/reorder', { lesson_id: S.lessonId, ids }); await reloadCourse(); openOverlay(courseLessonView); toast('Reihenfolge gespeichert'); } catch (e) { toast(e.message); openOverlay(courseLessonView); } return; }
     if (list.dataset.sortKind === 'mission') { try { await api('/api/t/mission/steps/reorder', { mission_id: S.msEditId, ids }); await reloadMissions(); openOverlay(missionEditView); toast('Reihenfolge gespeichert'); } catch (e) { toast(e.message); openOverlay(missionEditView); } return; }
     if (!S.file) return;
     // Entwürfe in der Stunde (draft:i) nur lokal umsortieren, gespeicherte Hausaufgaben auf dem Server
@@ -1653,33 +1657,44 @@ function courseLessonForm() {
 function courseLessonView() {
   const c = courseOf(); const l = c && c.lessons.find((x) => x.id === S.lessonId); if (!l) return '';
   const teacher = S.role === 'teacher' && !S.preview;
+  const sid = (it) => (teacher ? ` data-sort-id="${it.id}"` : '');
+  const hd = (it, i, all, inner) => (teacher ? `<div class="row" style="flex-wrap:nowrap;gap:8px">${grip(i + 1, all.length > 1)}${inner}</div>` : inner);
   return `<div class="wrap" style="max-width:720px;align-items:stretch">
     <div class="row between"><button class="btn small" data-act="backToCourse">Zurück</button><span class="pill">Level ${l.level} · Lektion ${l.num}</span></div>
     <h1>${esc(l.title)}</h1>${teacher && !S.fileCourseOpen ? `<button class="btn small" data-act="clEdit" data-id="${l.id}" style="align-self:flex-start">Lektion bearbeiten</button>` : ''}
     ${l.body ? `<p style="white-space:pre-line">${esc(l.body)}</p>` : ''}
     ${teacher && l.items.some((it) => it.kind === 'material') ? `<section class="card material"><b>Deine Unterlagen (nur du siehst das)</b><div class="list">${l.items.filter((it) => it.kind === 'material').map((it) => `<div class="item"><span class="t col" style="gap:0"><span>${esc(it.title)}</span>${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}</span><button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button></div>`).join('')}</div></section>` : ''}
-    ${l.items.filter((it) => it.kind !== 'material').map((it) => it.kind === 'exercise' ? exerciseItem(it, teacher)
-      : it.kind === 'video' ? `<section class="card col"><b>${esc(it.title)}</b>${ytEmbed(it.url) || `<a class="btn small" href="${esc(it.url)}" target="_blank" rel="noopener">Link öffnen</a>`}${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</section>`
-      : it.kind === 'song' ? `<section class="card"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:center"><span class="task-icon" aria-hidden="true">${ICON_NOTE}</span><div class="col" style="gap:0;flex:1;min-width:0"><span class="small muted">Song</span><b>${esc(it.title)}</b>${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}</div>${it.song_id ? `<button class="btn small" data-act="song" data-id="${esc(it.song_id)}">Öffnen</button>` : ''}${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</div></section>`
-      : `<section class="card"><div class="row between" style="flex-wrap:nowrap"><span style="white-space:pre-line">${esc(it.title)}${it.notes ? '\n' + esc(it.notes) : ''}</span>${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</div></section>`).join('')}
+    ${teacher && l.items.filter((it) => it.kind !== 'material').length > 1 ? '<span class="small muted">Reihenfolge: Griff ⋮⋮ ziehen. So sehen die Schüler den Pfad.</span>' : ''}
+    <div class="col" style="gap:12px" data-sort-kind="lessonItems">${l.items.filter((it) => it.kind !== 'material').map((it, i, all) => it.kind === 'exercise' ? exerciseItem(it, teacher, i, all.length)
+      : it.kind === 'video' ? `<section class="card col"${sid(it)}>${hd(it, i, all, `<b>${esc(it.title)}</b>`)}${ytEmbed(it.url) || `<a class="btn small" href="${esc(it.url)}" target="_blank" rel="noopener">Link öffnen</a>`}${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</section>`
+      : it.kind === 'song' ? `<section class="card"${sid(it)}><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:center">${teacher ? grip(i + 1, all.length > 1) : ''}<span class="task-icon" aria-hidden="true">${ICON_NOTE}</span><div class="col" style="gap:0;flex:1;min-width:0"><span class="small muted">Song</span><b>${esc(it.title)}</b>${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}</div>${it.song_id ? `<button class="btn small" data-act="song" data-id="${esc(it.song_id)}">Öffnen</button>` : ''}${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</div></section>`
+      : `<section class="card"${sid(it)}><div class="row between" style="flex-wrap:nowrap;gap:8px">${teacher ? grip(i + 1, all.length > 1) : ''}<span style="white-space:pre-line;flex:1">${esc(it.title)}${it.notes ? '\n' + esc(it.notes) : ''}</span>${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</div></section>`).join('')}</div>
     ${!l.items.filter((it) => it.kind !== 'material').length ? `<div class="empty">${teacher ? 'Noch kein Inhalt. Füg unten Videos, Songs oder Text hinzu.' : 'Diese Lektion machst du mit Oti in der Stunde.'}</div>` : ''}
     ${S.role === 'student' ? '<button class="btn primary block" data-act="practiceFree">Jetzt üben</button>' : ''}
     ${teacher ? `<form id="itemForm" class="card col"><b>Inhalt hinzufügen</b>
       <div class="row" style="gap:6px">${[['video', 'Video'], ['exercise', 'Übung mit Noten'], ['song', 'Song'], ['text', 'Text'], ['material', 'Meine Unterlage']].map(([k, n]) => `<button type="button" class="chip" data-act="itemKind" data-v="${k}" aria-pressed="${(S.itemKind || 'video') === k}">${n}</button>`).join('')}</div>
-      ${(S.itemKind || 'video') === 'exercise' ? `<div class="field"><label for="it_ex">Übung aus der Bibliothek</label><select id="it_ex">${(S.exercises || []).map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>` : ''}
+      ${(S.itemKind || 'video') === 'exercise' ? `<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="exNewLesson" data-v="drums">Neuen Beat schreiben</button><button type="button" class="btn small" data-act="exNewLesson" data-v="guitar">Neue Gitarren Tabs</button></div><div class="field"><label for="it_ex">Oder Übung aus der Bibliothek</label><select id="it_ex">${(S.exercises || []).map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>` : ''}
       <div class="field" ${(S.itemKind || 'video') === 'exercise' ? 'hidden' : ''}><label for="it_title">${(S.itemKind || 'video') === 'song' ? 'Songtitel (wie im Lieder Ordner)' : (S.itemKind || 'video') === 'text' ? 'Text' : (S.itemKind || 'video') === 'material' ? 'Datei oder Buch (nur für dich sichtbar)' : 'Titel'}</label><input id="it_title" maxlength="160"></div>
       ${(S.itemKind || 'video') === 'video' ? '<div class="field"><label for="it_url">YouTube Link</label><input id="it_url" type="url" inputmode="url" placeholder="Link einfügen"></div>' : ''}
       <div class="field"><label for="it_notes">Hinweis (optional)</label><input id="it_notes" maxlength="500"></div>
       <button class="btn primary" type="submit">Hinzufügen</button></form>` : ''}
   </div>`;
 }
-function exerciseItem(it, teacher) {
-  const e = it.exercise, n = DrumNotation.parse(e.notation);
-  return `<section class="card col ex-item"><div class="row between" style="flex-wrap:nowrap"><b>${esc(e.title)}</b>${n ? `<span class="pill">${n.bpm} BPM</span>` : ''}</div>
+// Übung in einer Kurslektion (ph-v150): gleiche Steuerung wie Song Bausteine (Abspielen, Metronom, Vorlauf, Üben), Lehrer kann bearbeiten
+function exerciseItem(it, teacher, i, total) {
+  const e = it.exercise, g = window.Guitar && Guitar.parse(e.notation), n = !g && DrumNotation.parse(e.notation);
+  const prac = S.role === 'student' && (g || n) ? `<button class="btn small primary" data-act="exPractice" data-id="${it.id}">Üben</button>` : '';
+  const vid = e.url && ytId(e.url) ? `<a class="btn small" href="${esc(e.url)}" target="_blank" rel="noopener">Video</a>` : '';
+  const bpm = g ? g.bpm : n ? n.bpm : null;
+  let body;
+  if (n) body = `<div class="nt-staff" id="exs_${it.id}">${DrumNotation.render(n, { cursor: true, label: 'Noten: ' + e.title, barsPerLine: 1, stepWidth: Math.max(12, Math.min(22, Math.floor(270 / DrumNotation.perBar(n.sig)))) })}</div><div class="ctl-row">${playBtn('exPlay', `data-id="${it.id}"`, S.exPlaying === it.id, false, true)}${beatClickChip(false, true)}${countInChip()}${prac}${vid}</div>`;
+  else if (g) { const gid = 'exg_' + it.id; GT_PREV[gid] = g; body = `<div class="gt-view">${Guitar.viewHTML(g, gid)}${gtPrevButtons(g, gid, prac + vid)}</div>`; }
+  else body = notationPreview(e.notation, e.title);
+  return `<section class="card col ex-item"${teacher ? ` data-sort-id="${it.id}"` : ''}><div class="row between" style="flex-wrap:nowrap;gap:8px">${teacher ? grip(i + 1, total > 1) : ''}<b style="flex:1;min-width:0">${esc(e.title)}</b>${bpm ? `<span class="pill">${bpm} BPM${e.target_bpm && e.target_bpm !== bpm ? ' · Ziel ' + e.target_bpm : ''}</span>` : ''}</div>
     ${e.notes ? `<span class="small muted" style="white-space:pre-line">${esc(e.notes)}</span>` : ''}
     ${e.url && !ytId(e.url) ? `<a class="btn ${isGame(e.url) ? 'primary' : 'small'}" href="${esc(e.url)}" ${linkTarget(e.url)}>${linkLabel(e)}</a>` : ''}
-    ${n ? `<div class="nt-staff" id="exs_${it.id}">${DrumNotation.render(n, { cursor: true, label: 'Noten: ' + e.title, barsPerLine: 1, stepWidth: Math.max(12, Math.min(22, Math.floor(270 / DrumNotation.perBar(n.sig)))) })}</div><div class="row">${playBtn('exPlay', `data-id="${it.id}"`, S.exPlaying === it.id, true)}${e.url ? `<a class="btn small" href="${esc(e.url)}" target="_blank" rel="noopener">Video</a>` : ''}</div>` : notationPreview(e.notation, e.title)}
-    ${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</section>`;
+    ${body}
+    ${teacher ? `<div class="row" style="gap:6px"><button class="btn small" data-act="exEditLesson" data-id="${e.id}">${g || n ? 'Noten bearbeiten' : 'Bearbeiten'}</button><button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button></div>` : ''}</section>`;
 }
 function fileCourseCard(f) {
   const c = f.course; if (!c || !c.lessons.length) return '';
@@ -2361,7 +2376,7 @@ function runElapsed(r) { return r.accumulated + (r.runningSince ? Date.now() - r
 // Was gerade geübt wird: eine Hausaufgabe oder ein Song Baustein (part)
 function runTask(r) {
   if (!r) return null;
-  if (r.part) return { id: null, title: r.part.title, notation: r.part.notation, exercise_notes: r.part.notes, url: r.part.url || null, minutes_per_day: 10, target_bpm: null };
+  if (r.part) return { id: null, title: r.part.title, notation: r.part.notation, exercise_notes: r.part.notes, url: r.part.url || null, minutes_per_day: 10, start_bpm: r.part.start_bpm || null, target_bpm: r.part.target_bpm || null };
   return S.data.assignments.find((x) => x.id === r.assignment_id);
 }
 const runKey = (assignmentId, part) => (part ? 'p:' + part.id : assignmentId || null);
@@ -2421,7 +2436,7 @@ function practiceView() {
       ${gtTempoSteps(a)}
       ${metronomeCard(a)}
       ${Guitar.parse(a.notation).chords.length >= 2 ? `<div id="chgBox">${chgBoxHTML(Guitar.parse(a.notation).chords.join(' '))}</div>` : ''}
-      <div class="gt-count" id="gtCount" aria-live="assertive"></div><p class="small muted">Mitspielen: 4 Klicks zum Einzählen, dann läuft die Übung mit Klick in Schleife, bis du Stopp drückst. Tempo stellst du oben ein.</p><div class="row">${Guitar.parse(a.notation).strum.cells.some(Boolean) ? `<button class="btn" data-act="gtPlay" data-mode="strum" style="flex:1">${Guitar.isPlaying() ? 'Stopp' : 'Mitspielen: Schlagmuster'}</button>` : ''}${Guitar.parse(a.notation).scale ? `<button class="btn" data-act="gtPlay" data-mode="scale" style="flex:1">Mitspielen: Tonleiter</button>` : ''}${Guitar.parse(a.notation).tab.notes.length ? `<button class="btn" data-act="gtPlay" data-mode="tab" style="flex:1">Mitspielen: Tabs</button>` : ''}</div>` : ''}
+      <div class="gt-count" id="gtCount" aria-live="assertive"></div><p class="small muted">Mitspielen: 4 Klicks zum Einzählen, dann läuft die Übung in Schleife, bis du Stopp drückst. Tempo stellst du oben ein, den Klick mit dem Metronom Knopf.</p><div class="row">${Guitar.parse(a.notation).strum.cells.some(Boolean) ? `<button class="btn" data-act="gtPlay" data-mode="strum" style="flex:1">${Guitar.isPlaying() ? 'Stopp' : 'Mitspielen: Schlagmuster'}</button>` : ''}${Guitar.parse(a.notation).scale ? `<button class="btn" data-act="gtPlay" data-mode="scale" style="flex:1">Mitspielen: Tonleiter</button>` : ''}${Guitar.parse(a.notation).tab.notes.length ? `<button class="btn" data-act="gtPlay" data-mode="tab" style="flex:1">Mitspielen: Tabs</button>` : ''}${gtClickChip(true)}</div>` : ''}
     ${a && DrumNotation.parse(a.notation) ? `<div class="nt-staff" id="practiceStaff">${practiceStaffHTML(r, a)}</div>
       <div class="ctl-row">${playBtn('beatPlay', '', DrumNotation.isPlaying(), false, true)}${beatClickChip(false, true)}${loopChip(a)}${a.part_id || (store.get('run', null) || {}).part ? countInChip() : ''}</div>
       <p class="small muted" id="loopNote" aria-live="polite" style="margin:0">${loopNoteText(r)}</p>
@@ -2834,11 +2849,11 @@ function songAfterHTML(d) {
     <span class="small muted">Oder unten einen anderen Baustein üben.</span></section>`;
 }
 function finBpmValue() { const i = $('#fin_bpm'); if (!i) return null; const v = Number(i.value) || null, m = Number(i.dataset.max) || null; return v && m ? Math.min(v, m) : v; }
-function runNote(r, extra) { return [r.titles && r.titles.length > 1 ? 'Bausteine: ' + r.titles.join(', ') : r.part && !r.writeOnly ? 'Baustein: ' + r.part.title : '', r.wrote ? 'Beat geschrieben' : '', extra || ''].filter(Boolean).join(' · ') || null; }
+function runNote(r, extra) { return [r.titles && r.titles.length > 1 ? 'Bausteine: ' + r.titles.join(', ') : r.part && !r.writeOnly ? (r.part.kind === 'exercise' ? 'Übung: ' : 'Baustein: ') + r.part.title : '', r.wrote ? 'Beat geschrieben' : '', extra || ''].filter(Boolean).join(' · ') || null; }
 function saveSession(feeling) {
   const r = store.get('run', null); if (!r) return;
   const el = runElapsed(r);
-  const s = { client_id: r.cid || newCid(), assignment_id: r.assignment_id, started_at: r.startedAt, ended_at: new Date().toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.max(1, Math.round(el / 1000)), bpm_reached: finBpmValue(), feeling: feeling || null, note: [r.titles && r.titles.length > 1 ? 'Bausteine: ' + r.titles.join(', ') : r.part ? 'Baustein: ' + r.part.title : '', r.wrote ? 'Beat geschrieben' : '', $('#fin_note').value.trim()].filter(Boolean).join(' · ') || null };
+  const s = { client_id: r.cid || newCid(), assignment_id: r.assignment_id, started_at: r.startedAt, ended_at: new Date().toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.max(1, Math.round(el / 1000)), bpm_reached: finBpmValue(), feeling: feeling || null, note: [r.titles && r.titles.length > 1 ? 'Bausteine: ' + r.titles.join(', ') : r.part ? (r.part.kind === 'exercise' ? 'Übung: ' : 'Baustein: ') + r.part.title : '', r.wrote ? 'Beat geschrieben' : '', $('#fin_note').value.trim()].filter(Boolean).join(' · ') || null };
   const back = r.next ? null : runSongBack(r), nextId = r.next || null;
   if (inLessonMode() && !S.preview) { store.del('run'); stopTick(); S.overlay = null; render(); toast('Unterricht: zählt nicht als Übungszeit'); if (nextId) goTask(nextId); else if (back) songBack(back); return; }
   const ob = store.get('outbox', []); ob.push(s); store.set('outbox', ob);
@@ -2919,7 +2934,7 @@ document.addEventListener('click', async (ev) => {
       case 'mbLeaveSave': { const f = $('#myBeatForm'); if (f) f.requestSubmit(); break; }
       case 'mbLeaveDrop': { S.mbSnap = null; const b = $('[data-act=close]'); if (b) b.click(); break; }
       case 'mbLeaveStay': { const d = document.getElementById('mbLeave'); if (d) d.remove(); break; }
-      case 'close': if (S.overlay === myBeatView && S.mbSnap && mbState() !== S.mbSnap) { mbAskLeave(); break; } S.mbSnap = null; S.newLink = null; if (S.overlay === myBeatView && S.myBeat && S.myBeat.teacher) { DrumNotation.stop(); openOverlay(studentFileView); break; } if (S.overlay === myBeatView && S.myBeatBack) { DrumNotation.stop(); backToPracticeFromBeat(); break; } closeOverlay(); break;
+      case 'close': if (S.exBack) { const b = S.exBack; S.exBack = null; DrumNotation.stop(); Guitar.stop(); S.lessonId = b.lesson; openOverlay(courseLessonView); break; } if (S.overlay === myBeatView && S.mbSnap && mbState() !== S.mbSnap) { mbAskLeave(); break; } S.mbSnap = null; S.newLink = null; if (S.overlay === myBeatView && S.myBeat && S.myBeat.teacher) { DrumNotation.stop(); openOverlay(studentFileView); break; } if (S.overlay === myBeatView && S.myBeatBack) { DrumNotation.stop(); backToPracticeFromBeat(); break; } closeOverlay(); break;
       case 'student': S.newLink = null; S.allLessons = false; openStudent(id); break;
       case 'newsOpen': newsSeen(id); S.newLink = null; S.allLessons = false; openStudent(id); break;
       case 'newsSeen': await newsSeen(); render(); toast('Alles gesehen'); break;
@@ -2981,7 +2996,7 @@ document.addEventListener('click', async (ev) => {
         const g = GT_PREV[el.dataset.pv], root = document.getElementById(el.dataset.pv); if (!g) break;
         metStop(); try { DrumNotation.stop(); } catch (e) {}
         const cur = el.dataset.mode === 'scale' ? Guitar.scaleCursor(root && root.querySelector('.gt-scale'), g.scale) : Guitar.cursorFor(root && root.querySelector(el.dataset.mode === 'tab' ? '.gt-tab' : '.gt-strum'));
-        Guitar.play(g, el.dataset.mode, $('#bpmVal') ? MET.bpm : g.bpm || 80, cur, null, { countIn: 4, click: true });
+        Guitar.play(g, el.dataset.mode, $('#bpmVal') ? MET.bpm : g.bpm || 80, cur, null, { countIn: 4, click: gtClickOn() });
         S.gtPrev = el.dataset.pv + el.dataset.mode; el.textContent = el.textContent.replace(/^Mitspielen: /, 'Stopp: '); break;
       }
       case 'gtPlay': {
@@ -2992,7 +3007,7 @@ document.addEventListener('click', async (ev) => {
         const cur = el.dataset.mode === 'scale' ? Guitar.scaleCursor(root && root.querySelector('.gt-scale'), g.scale) : Guitar.cursorFor(root && root.querySelector(el.dataset.mode === 'tab' ? '.gt-tab' : '.gt-strum')); let last = -1, loops = 0;
         const onStep = (i) => { cur(i); if (i >= 0 && i < last) { loops++; const m = metAuto(); if (m.on && loops % Math.max(1, m.bars) === 0) setBpm(Math.min(m.max, MET.bpm + m.add)); } if (i >= 0) last = i; };
         const cnt = $('#gtCount'); const onCount = (k) => { if (cnt) { cnt.textContent = k > 0 ? String(5 - k) : ''; cnt.classList.toggle('on', k > 0); } };
-        Guitar.play(g, el.dataset.mode, MET.bpm, (i) => { if (cnt && cnt.textContent) { cnt.textContent = ''; cnt.classList.remove('on'); } onStep(i); }, null, { countIn: 4, click: true, onCount });
+        Guitar.play(g, el.dataset.mode, MET.bpm, (i) => { if (cnt && cnt.textContent) { cnt.textContent = ''; cnt.classList.remove('on'); } onStep(i); }, null, { countIn: 4, click: gtClickOn(), onCount });
         setPlay(el, true); break;
       }
       case 'tuner': {
@@ -3156,7 +3171,31 @@ document.addEventListener('click', async (ev) => {
         if (S.exPlaying === id) { DrumNotation.stop(); S.exPlaying = null; setPlay(el, false); break; }
         const c = courseOf(), it = c.lessons.flatMap((x) => x.items).find((x) => x.id === id); const n = DrumNotation.parse(it.exercise.notation);
         document.querySelectorAll('[data-act=exPlay]').forEach((b) => setPlay(b, false));
-        S.exPlaying = id; setPlay(el, true); DrumNotation.play(n, n.bpm, DrumNotation.cursorFor(document.getElementById('exs_' + id))); break;
+        S.exPlaying = id; setPlay(el, true); S.playFactor = 1; playBeat(n, document.getElementById('exs_' + id), n.bpm, { countIn: countInOpt(1) }); break;
+      }
+      case 'exPractice': {
+        // Übung aus der Lektion üben wie einen Song Baustein: Übe Bildschirm mit Tempo, Metronom und Stoppuhr
+        const it = courseOf().lessons.flatMap((x) => x.items).find((x) => x.id === id); if (!it || !it.exercise) break;
+        const e = it.exercise, g = Guitar.parse(e.notation), n = !g && DrumNotation.parse(e.notation);
+        DrumNotation.stop(); Guitar.stop(); S.exPlaying = null; S.gtPrev = null; S.overlay = null;
+        startPractice(null, { id: 'ex_' + e.id, kind: 'exercise', title: e.title, notation: e.notation, notes: e.notes, url: e.url && ytId(e.url) ? e.url : null, bpm: (g && g.bpm) || (n && n.bpm) || 80, start_bpm: (g && g.bpm) || (n && n.bpm) || null, target_bpm: e.target_bpm || null, lesson_id: S.lessonId });
+        break;
+      }
+      case 'exEditLesson': {
+        if (!S.exercises) S.exercises = (await api('/api/t/exercises')).exercises;
+        const e = S.exercises.find((x) => x.id === id); if (!e) { toast('Übung nicht gefunden'); break; }
+        DrumNotation.stop(); Guitar.stop(); S.exPlaying = null; S.exBack = { lesson: S.lessonId };
+        S.exTpl = e.category === 'Gitarre' || Guitar.parse(e.notation) ? 'guitar' : 'drums'; S.nt = { ex: DrumNotation.parse(e.notation) }; S.gt = { gx: Guitar.parse(e.notation) }; S.gtSel = null; openOverlay(() => exerciseForm(e)); break;
+      }
+      case 'exNewLesson': {
+        // Neuen Beat oder neue Tabs direkt in der Lektion schreiben: landet in der Bibliothek und hängt an dieser Lektion
+        const gt = el.dataset.v === 'guitar'; DrumNotation.stop(); Guitar.stop(); S.exPlaying = null; S.exBack = { lesson: S.lessonId, attach: true };
+        S.nt = {}; S.gt = {}; S.gtSel = null; S.exTpl = gt ? 'guitar' : 'drums'; S.exDraft = { source_type: 'noten', category: gt ? 'Gitarre' : 'Grooves' }; openOverlay(() => exerciseForm(S.exDraft)); break;
+      }
+      case 'gtClick': {
+        const on = !gtClickOn(); store.set('gtclick', on); Guitar.setClick(on);
+        document.querySelectorAll('[data-act=gtClick]').forEach((b) => { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', 'Metronom beim Mitspielen ' + (on ? 'an' : 'aus')); b.title = b.getAttribute('aria-label'); });
+        toast('Metronom beim Mitspielen ' + (on ? 'an' : 'aus')); break;
       }
       case 'courseBack': DrumNotation.stop(); S.exPlaying = null; if (S.fileCourseOpen) { S.fileCourseOpen = false; openOverlay(studentFileView); } else closeOverlay(); break;
       case 'fileCourse': S.fileCourseOpen = true; openOverlay(courseView); break;
@@ -3582,7 +3621,9 @@ document.addEventListener('submit', async (ev) => {
       const data = Object.fromEntries(new FormData(f)); if (!data.id) delete data.id;
       for (const k of Object.keys(data)) if (k.startsWith('nt_')) delete data[k];
       data.notation = S.gt && S.gt.gx ? S.gt.gx : S.nt && S.nt.ex ? S.nt.ex : null; DrumNotation.stop(); Guitar.stop();
-      await api('/api/t/exercise/save', data); S.exercises = (await api('/api/t/exercises')).exercises; S.libOpen = (S.libOpen || []).concat(libMain({ category: data.category })); closeOverlay(); toast('Gespeichert');
+      const saved = await api('/api/t/exercise/save', data); S.exercises = (await api('/api/t/exercises')).exercises; S.libOpen = (S.libOpen || []).concat(libMain({ category: data.category }));
+      if (S.exBack) { const b = S.exBack; S.exBack = null; if (b.attach) await api('/api/t/course/item/save', { lesson_id: b.lesson, kind: 'exercise', exercise_id: saved.id, title: data.title }); await reloadCourse(); S.lessonId = b.lesson; openOverlay(courseLessonView); toast(b.attach ? 'Gespeichert und an die Lektion gehängt' : 'Gespeichert'); }
+      else { closeOverlay(); toast('Gespeichert'); }
     } else if (fid === 'assignForm') {
       const songTitle = $('#a_song') ? $('#a_song').value.trim() : '';
       if (songTitle) {
