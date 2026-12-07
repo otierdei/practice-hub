@@ -1,3 +1,4 @@
+import { INSTR_SCHEMA, tagAssignments, applyMode, normMode, isDualInstr, courseInstr } from './instr.js';
 import { COURSE_SCHEMA, courseData, courseImport, pathAdvance, EASY_MAX_LEVEL } from './course.js';
 import { transcribeImage } from './transcribe.js';
 import { SONG_SCHEMA, syncSongs, songsHome, setlistAnswer, songDetail, parseLinkLines, slug, songSuggestions } from './songs.js';
@@ -227,7 +228,7 @@ function openLessons(s, sid) {
     FROM student_lessons sl JOIN course_lessons cl ON cl.id = sl.lesson_id WHERE sl.student_id = ? AND sl.status = 'offen' ORDER BY sl.assigned_at, cl.level, cl.num`, sid);
 }
 
-async function studentView(s, studentId, role) {
+async function studentView(s, studentId, role, mode) {
   const st = await s.first('SELECT id, first_name, birth_year, is_minor, weekday, lesson_time, lesson_minutes, level, instrument FROM students WHERE id = ?', studentId);
   if (!st) throw new HttpError(404, 'Schüler nicht gefunden.');
   const since = new Date(Date.now() - 370 * DAY).toISOString();
@@ -253,7 +254,8 @@ async function studentView(s, studentId, role) {
   const push = { prefs: pp ? { days: JSON.parse(pp.days), hour: pp.hour } : DEFAULT_PREFS, subs: (await s.first('SELECT COUNT(*) AS n FROM student_push_subs WHERE student_id = ?', st.id)).n };
   const lvRow = await s.first('SELECT level FROM student_level WHERE student_id = ?', studentId);
   const open_lessons = await openLessons(s, studentId);
-  return { open_lessons, level: lvRow ? lvRow.level : null, game_time, streak_days, push, role, app: app || null, icon: instrIcon(st.instrument), changes, missions: mis, student: st, assignments, sessions, goals, lessons, my_beats, lesson_live: live, consent: consent ? consent.given_at : null, consentVersion: CONSENT_VERSION, canGoal: role === 'student' && canSetGoals(st) };
+  await tagAssignments(s, st.id, assignments);
+  return applyMode({ open_lessons, level: lvRow ? lvRow.level : null, game_time, streak_days, push, role, app: app || null, icon: instrIcon(st.instrument), changes, missions: mis, student: st, assignments, sessions, goals, lessons, my_beats, lesson_live: live, consent: consent ? consent.given_at : null, consentVersion: CONSENT_VERSION, canGoal: role === 'student' && canSetGoals(st) }, mode);
 }
 
 // Alle Schüler dürfen eigene Ziele eintragen (Altersgrenze auf Otis Wunsch entfernt)
@@ -365,7 +367,7 @@ async function teacherOverview(s) {
 
 // Liedpfad Level in Reihenfolge (2a = Beat Builder 4/4, 2b = Beat Builder 6/8, 8 = Rockstar)
 const LEVELS = ['1', '2a', '2b', '3', '4', '5', '6', '7', '8'];
-async function teacherStudent(s, id) {
+async function teacherStudent(s, id, mode) {
   const st = await s.first('SELECT * FROM students WHERE id = ?', id);
   if (!st) throw new HttpError(404, 'Schüler nicht gefunden.');
   const [lessons, assignments, sessions, goals, access, consents] = await Promise.all([
@@ -392,7 +394,8 @@ async function teacherStudent(s, id) {
   const lv = await s.first('SELECT level, set_at FROM student_level WHERE student_id = ?', id);
   const assessed = await s.first('SELECT at FROM student_assessment WHERE student_id = ?', id);
   const known_songs = await s.all('SELECT song_id, version, at FROM student_known_songs WHERE student_id = ?', id);
-  return { open_lessons: await openLessons(s, st.id), level_set: lv || null, assessed: assessed ? assessed.at : null, known_songs, student: st, streak_days: await streakDays(s, st.id), lessons, assignments, sessions, goals, access, consents, worship, cancellations, beats, changes, games, game_time, app: app || null, missions: mis };
+  await tagAssignments(s, st.id, assignments);
+  return applyMode({ open_lessons: await openLessons(s, st.id), level_set: lv || null, assessed: assessed ? assessed.at : null, known_songs, student: st, streak_days: await streakDays(s, st.id), lessons, assignments, sessions, goals, access, consents, worship, cancellations, beats, changes, games, game_time, app: app || null, missions: mis }, mode);
 }
 
 async function saveStudent(s, who, b) {
@@ -440,6 +443,7 @@ function deleteStudentStatements(id) {
     ['UPDATE song_part_history SET student_id = NULL WHERE student_id = ?', [id]],
     ['DELETE FROM assignment_songs WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_review WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
+    ['DELETE FROM assignment_instr WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_checks WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_order WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM student_beat_official WHERE beat_id IN (SELECT id FROM student_beats WHERE student_id = ?)', [id]],
@@ -714,6 +718,8 @@ async function newAssignmentStatements(s, st, lessonId, items, closing, t, stmts
   const openFt = new Set(openRows.filter((r) => !closing.has(r.id) && r.ft).map((r) => r.ft));
   const openParts = new Set(openRows.filter((r) => !closing.has(r.id) && r.part_id).map((r) => r.part_id));
   const newIds = [];
+  // Instrument der neuen Hausaufgabe (Schüler mit Schlagzeug und Gitarre): Angabe am Eintrag, sonst Modus der Stunde
+  const tagNew = (aid, a) => { const m = normMode(a && a.instrument) || normMode(opts.instrument); if (m) stmts.push(['INSERT INTO assignment_instr (assignment_id, instrument) VALUES (?, ?) ON CONFLICT(assignment_id) DO UPDATE SET instrument = excluded.instrument', [aid, m]]); };
   for (const a of (Array.isArray(items) ? items : []).slice(0, 20)) {
     // Song Baustein: verlinkt (Noten bleiben im Song), Tempo 45 bis Original Tempo
     if (a.part_id) {
@@ -722,7 +728,7 @@ async function newAssignmentStatements(s, st, lessonId, items, closing, t, stmts
       const title = part.song_title + ': ' + part.title;
       if (openParts.has(part.id)) { skipped.push(title); continue; }
       openParts.add(part.id);
-      const aid = uid(); newIds.push(aid);
+      const aid = uid(); newIds.push(aid); tagNew(aid, a);
       stmts.push(['INSERT INTO assignment_songs (assignment_id, song_id, version) VALUES (?, ?, ?)', [aid, part.song_id, str(a.version, 40)]], ['INSERT INTO assignment_parts (assignment_id, part_id) VALUES (?, ?)', [aid, part.id]],
         ['INSERT INTO assignments (id, student_id, lesson_id, exercise_id, free_text, target_bpm, start_bpm, minutes_per_day, due_date, status, created_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)',
           [aid, st.id, lessonId, title, int(a.target_bpm, 20, 400) || part.song_bpm || null, int(a.start_bpm, 20, 400) || 45, int(a.minutes_per_day, 1, 240) || 10, isDate(a.due_date) ? a.due_date : null, 'offen', t]]);
@@ -758,7 +764,7 @@ async function newAssignmentStatements(s, st, lessonId, items, closing, t, stmts
       exId = uid();
       stmts.push(['INSERT INTO exercises (id, title, category, source_type, url, archived, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [exId, free.slice(0, 120), 'Hausaufgaben', sourceFor(link), link, t]]);
     }
-    const aid = uid(); newIds.push(aid);
+    const aid = uid(); newIds.push(aid); tagNew(aid, a);
     if (song) stmts.push(['INSERT INTO assignment_songs (assignment_id, song_id, version) VALUES (?, ?, ?)', [aid, song.id, str(a.version, 40)]]);
     stmts.push(['INSERT INTO assignments (id, student_id, lesson_id, exercise_id, free_text, target_bpm, start_bpm, minutes_per_day, due_date, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [aid, st.id, lessonId, exId, free, int(a.target_bpm, 20, 400), song ? null : int(a.start_bpm, 20, 400), int(a.minutes_per_day, 1, 240), isDate(a.due_date) ? a.due_date : null, 'offen', t]]);
@@ -778,7 +784,7 @@ async function finishLesson(s, who, b) {
     : ['INSERT INTO lessons (id, student_id, date, minutes, notes_teacher, notes_shared, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [lessonId, st.id, date, int(b.minutes, 5, 240), str(b.notes_teacher, 3000), str(b.notes_shared, 3000), t]]];
   const closing = new Set((Array.isArray(b.close_assignments) ? b.close_assignments : []).map(String));
-  const { newIds, skipped } = await newAssignmentStatements(s, st, lessonId, b.new_assignments, closing, t, stmts, { video: 'skip' });
+  const { newIds, skipped } = await newAssignmentStatements(s, st, lessonId, b.new_assignments, closing, t, stmts, { video: 'skip', instrument: b.mode });
   // In der Stunde sofort gespeicherte Hausaufgaben dieser Stunde zuordnen
   for (const id of (Array.isArray(b.attach_assignments) ? b.attach_assignments : []).slice(0, 50)) stmts.push(['UPDATE assignments SET lesson_id = ? WHERE id = ? AND student_id = ? AND lesson_id IS NULL', [lessonId, String(id), st.id]]);
   for (const id of (Array.isArray(b.close_assignments) ? b.close_assignments : []).slice(0, 50)) {
@@ -869,7 +875,7 @@ async function route(env, req, path, body) {
   if (path === '/api/logout') { await s.run('DELETE FROM devices WHERE id = ?', who.deviceId); return { ok: true }; }
 
   if (path === '/api/home') {
-    if (own) return studentView(s, who.studentId, who.role);
+    if (own) return studentView(s, who.studentId, who.role, body.mode);
     return { role: 'teacher', ...(await teacherOverview(s)) };
   }
   if (path === '/api/songs') return songsHome(s, who);
@@ -878,9 +884,12 @@ async function route(env, req, path, body) {
     const sid = who.role === 'teacher' ? (str(body.student_id, 64) || null) : who.studentId;
     let course = COURSES.includes(body.course) ? body.course : null;
     const path = sid ? await s.first('SELECT course FROM student_course_path WHERE student_id = ?', sid) : null;
-    if (!course && path && COURSES.includes(path.course)) course = path.course;
+    // Schlagzeug und Gitarre (07.12.2026): der gewählte Modus entscheidet die Kursfamilie
+    const stI = sid ? await s.first('SELECT instrument FROM students WHERE id = ?', sid) : null;
+    const dm = stI && isDualInstr(stI.instrument) ? normMode(body.mode) : null;
+    if (!course && path && COURSES.includes(path.course) && (!dm || courseInstr(path.course) === dm)) course = path.course;
     if (!course && sid) {
-      const st = await s.first('SELECT instrument FROM students WHERE id = ?', sid); course = st && /^Gitarre$/.test(st.instrument || '') ? 'guitar' : 'drums';
+      course = stI && (/^Gitarre$/.test(stI.instrument || '') || dm === 'guitar') ? 'guitar' : 'drums';
       // Gitarrenschüler ohne Lektionen im Gitarren Kurs starten im Zusatzkurs mit den meisten Lektionen (Indie oder Funk, z. B. Otis eigenes Profil)
       if (course === 'guitar') {
         const r = await s.first(`SELECT SUM(cl.course = 'indie') AS i, SUM(cl.course = 'funk') AS f, SUM(cl.course = 'brewster') AS b, SUM(cl.course = 'guitar') AS g FROM student_lessons sl JOIN course_lessons cl ON cl.id = sl.lesson_id WHERE sl.student_id = ?`, sid);
@@ -1079,7 +1088,7 @@ async function route(env, req, path, body) {
   // ab hier nur Lehrer
   if (who.role !== 'teacher') throw new HttpError(403, 'Kein Zugriff.');
   switch (path) {
-    case '/api/t/student': return teacherStudent(s, String(body.id || ''));
+    case '/api/t/student': return teacherStudent(s, String(body.id || ''), body.mode);
     case '/api/t/songs/sync': return syncSongs(env);
     case '/api/t/cancel': {
       const st = await s.first('SELECT id, first_name FROM students WHERE id = ?', String(body.student_id || ''));
@@ -1532,7 +1541,7 @@ async function route(env, req, path, body) {
     }
     case '/api/t/song/part/delete': await s.batch([['DELETE FROM song_part_history WHERE part_id = ?', [String(body.id || '')]], ['DELETE FROM song_parts WHERE id = ?', [String(body.id || '')]], ['DELETE FROM song_part_notation WHERE part_id = ?', [String(body.id || '')]], ['DELETE FROM song_part_version WHERE part_id = ?', [String(body.id || '')]]]); return { ok: true };
     case '/api/t/transcribe': return transcribeImage(env, body, cleanNotation, HttpError);
-    case '/api/t/preview': return studentView(s, String(body.id || ''), 'student');
+    case '/api/t/preview': return studentView(s, String(body.id || ''), 'student', body.mode);
     case '/api/t/assignment/link': return linkAssignment(s, who, body);
     case '/api/t/student/save': return saveStudent(s, who, body);
     case '/api/t/student/delete': return deleteStudent(s, who, String(body.id || ''));
@@ -1550,7 +1559,7 @@ async function route(env, req, path, body) {
       const st = await s.first('SELECT id, first_name FROM students WHERE id = ?', String(body.student_id || ''));
       if (!st) throw new HttpError(404, 'Schüler nicht gefunden.');
       const t = now(), stmts = [];
-      const { newIds, skipped } = await newAssignmentStatements(s, st, null, body.items, new Set(), t, stmts, { video: 'throw' });
+      const { newIds, skipped } = await newAssignmentStatements(s, st, null, body.items, new Set(), t, stmts, { video: 'throw', instrument: body.mode });
       if (!newIds.length) return { ids: [], skipped };
       stmts.push(logRow(who, 'create', 'assignments', newIds[0], newIds.length + ' Hausaufgabe(n) in der Stunde'));
       await s.batch(stmts);
@@ -1630,6 +1639,7 @@ async function route(env, req, path, body) {
       if (part) ops.push(['INSERT INTO assignment_songs (assignment_id, song_id, version) VALUES (?, ?, ?)', [aid, part.song_id, str(body.version, 40)]], ['INSERT INTO assignment_parts (assignment_id, part_id) VALUES (?, ?)', [aid, part.id]]);
       ops.push(['INSERT INTO assignments (id, student_id, lesson_id, exercise_id, free_text, target_bpm, start_bpm, minutes_per_day, due_date, status, created_at) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)',
         [aid, st.id, exId, title, int(body.target_bpm, 20, 400), int(body.start_bpm, 20, 400), int(body.minutes_per_day, 1, 240) || 10, isDate(body.due_date) ? body.due_date : null, 'offen', t]]);
+      if (normMode(body.mode)) ops.push(['INSERT INTO assignment_instr (assignment_id, instrument) VALUES (?, ?)', [aid, normMode(body.mode)]]);
       ops.push(logRow(who, 'create', 'assignments', aid, title)); await s.batch(ops);
       const ord = await orderAppend(s, st.id, [aid]); if (ord.length) await s.batch(ord); return { id: aid };
     }
@@ -1662,6 +1672,14 @@ async function route(env, req, path, body) {
       await s.batch(ops);
       return { ok: true };
     }
+    case '/api/t/assignment/instr': {
+      // Hausaufgabe einem Instrument zuordnen (Schüler mit Schlagzeug und Gitarre)
+      const m = normMode(body.instrument); if (!m) throw new HttpError(400, 'Instrument fehlt.');
+      const a = await s.first('SELECT id FROM assignments WHERE id = ?', String(body.id || ''));
+      if (!a) throw new HttpError(404, 'Hausaufgabe nicht gefunden.');
+      await s.batch([['INSERT INTO assignment_instr (assignment_id, instrument) VALUES (?, ?) ON CONFLICT(assignment_id) DO UPDATE SET instrument = excluded.instrument', [a.id, m]], logRow(who, 'update', 'assignments', a.id, 'Instrument: ' + (m === 'guitar' ? 'Gitarre' : 'Schlagzeug'))]);
+      return { ok: true };
+    }
     case '/api/t/assignment/delete': {
       const a = await s.first('SELECT id, student_id, free_text FROM assignments WHERE id = ?', String(body.id || ''));
       if (!a) throw new HttpError(404, 'Hausaufgabe nicht gefunden.');
@@ -1670,6 +1688,7 @@ async function route(env, req, path, body) {
         ['DELETE FROM assignment_order WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignment_songs WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignment_review WHERE assignment_id = ?', [a.id]],
+        ['DELETE FROM assignment_instr WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignments WHERE id = ?', [a.id]],
         logRow(who, 'delete', 'assignments', a.id, 'Hausaufgabe entfernt' + (a.free_text ? ': ' + a.free_text.slice(0, 60) : '')),
       ]);
@@ -1694,7 +1713,7 @@ const schemaReady = new WeakMap();
 export function ensureSchema(env) {
   let p = schemaReady.get(env.DB);
   if (!p) {
-    const stmts = (SCHEMA + SONG_SCHEMA + COURSE_SCHEMA + MISSION_SCHEMA + ROADMAP_SCHEMA + PROGRESS_SCHEMA + PUSH_SCHEMA).replace(/--[^\n]*/g, '').split(';').map((x) => x.trim()).filter(Boolean);
+    const stmts = (SCHEMA + SONG_SCHEMA + COURSE_SCHEMA + MISSION_SCHEMA + ROADMAP_SCHEMA + PROGRESS_SCHEMA + PUSH_SCHEMA + INSTR_SCHEMA).replace(/--[^\n]*/g, '').split(';').map((x) => x.trim()).filter(Boolean);
     p = env.DB.batch(stmts.map((q) => env.DB.prepare(q))).catch((e) => { schemaReady.delete(env.DB); throw e; });
     schemaReady.set(env.DB, p);
   }
