@@ -22,7 +22,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.goto(APP + '/#c=' + code); await p.waitForFunction(() => typeof S !== 'undefined' && S.role === 'student' && S.data && S.course, null, { timeout: 8000 });
   ok(await p.evaluate(() => S.course && S.course.course) === 'brewster', 'Schüler nur mit Brewster Lektion startet im Brewster Kurs');
   await p.evaluate(() => { S.overlay = null; openOverlay(courseView); }); await p.waitForTimeout(300);
-  ok((await p.locator('[data-act=courseSwitch]').allTextContents()).join('|') === 'Grundkurs|Indie|Funk|Lincoln Brewster', 'Unterkurs Chip Lincoln Brewster');
+  ok((await p.locator('[data-act=courseSwitch]').allTextContents()).join('|') === 'Grundkurs|Worship E|Indie|Funk|Lincoln Brewster', 'Unterkurs Chip Lincoln Brewster');
   ok(/Blues Licks/.test(await p.textContent('body')) && /Habit 3: Kleiner Blues Lick/.test(await p.textContent('body')), 'Level 1 Blues Licks mit Habit 3 zuerst');
   if (out) await p.screenshot({ path: `${out}/v148-kurs-390.png`, fullPage: true });
   await p.locator('.sheet [data-act=courseLesson]').first().click(); await p.waitForTimeout(500);

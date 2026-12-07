@@ -1,0 +1,447 @@
+{
+ "course": "worship",
+ "levels": [
+  {
+   "level": 1,
+   "name": "Von Akustik zu E Gitarre"
+  },
+  {
+   "level": 2,
+   "name": "Rhythmus, Dynamik, Powerchords"
+  },
+  {
+   "level": 3,
+   "name": "Zahlensystem auf dem Griffbrett"
+  },
+  {
+   "level": 4,
+   "name": "Diads und Oktaven"
+  },
+  {
+   "level": 5,
+   "name": "Triaden 1: ACE in G"
+  },
+  {
+   "level": 6,
+   "name": "Triaden 2: ganzes Griffbrett"
+  },
+  {
+   "level": 7,
+   "name": "Moderne Worship Akkorde"
+  },
+  {
+   "level": 8,
+   "name": "Sound: Drive, Delay, Hall, Swells"
+  },
+  {
+   "level": 9,
+   "name": "Lead Lines und Melodien"
+  },
+  {
+   "level": 10,
+   "name": "Eigene Parts und Band"
+  }
+ ],
+ "lessons": [
+  {
+   "level": 1,
+   "num": 1,
+   "title": "Die Rolle der E Gitarre im Lobpreis",
+   "body": "Ziel: Verstehen, was die E Gitarre in einer Worship Band eigentlich tun soll, bevor du Griffe lernst.\nInhalt: Auf der Akustik spielst du meist den ganzen Akkord und trägst den Rhythmus. Die E Gitarre ist anders: Sie füllt Lücken, setzt Farben und Melodien und lässt Keys, Bass und Gesang Platz. Die wichtigsten Gedanken aus dem Video:\n1. Dein Stil entsteht im Team, nicht allein im Zimmer.\n2. Neues Gear löst keine schlechten Entscheidungen. Ein einfaches Board reicht lange.\n3. Ein \"langweiliger\" Part, der dem Song dient, ist ein guter Part.\n4. Pausen und lange klingende Töne gehören zur Musik.\n5. Weniger YouTube schauen, mehr selbst üben.\nÜbung (1 Woche):\nSchritt 1: Video anschauen und die fünf Gedanken in dein Heft schreiben.\nSchritt 2: Höre dir drei Songs aus unserer Sonntags Setlist an und achte nur auf die E Gitarre. Schreib auf: Wann spielt sie, wann schweigt sie, spielt sie Akkorde oder einzelne Töne?\nCheck: Du kannst in der Stunde zu einem Song erklären, was die E Gitarre dort macht und warum.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "7 Fehler beim Umstieg auf E Gitarre (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=lcZa3DAsH1g"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026 per Transkript. Reines Mindset Video, keine Griffe. 2:07 Stil als Teamsache, 4:11 Gear und Entscheidungen, 6:13 Sustain und Stille, 10:34 weniger YouTube. Englisch."
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "num": 2,
+   "title": "Umstieg: Sound, kleinere Akkorde, Dämpfen",
+   "body": "Ziel: Die fünf Bereiche kennen, die sich beim Wechsel von Akustik auf E Gitarre ändern.\nInhalt: 1. Sound: Die E Gitarre lebt von Effekten. Die Grundkette ist Kompressor, Overdrive, Modulation, Delay, Hall. Fürs Erste reicht ein leicht angezerrter Amp oder Drive plus etwas Hall.\n2. Kleinere Akkorde: Statt sechs Saiten spielst du oft nur zwei oder drei Töne. Dann klingt es mit Verzerrung klar statt matschig.\n3. Technik: Saiten dämpfen ist auf der E Gitarre Pflicht, denn jede offene Saite brummt mit.\n4. Einzelne Töne und Melodien werden wichtiger.\n5. Theorie: Wer die Akkordtöne kennt, findet schneller eigene Parts.\nDein Sound zum Start: Gain auf etwa 9 bis 10 Uhr, Hall auf etwa einem Viertel. Wenn du einen Multieffekt hast (Helix, HX Stomp, POD Go), nimm ein cleanes Preset mit leichtem Drive.\nÜbung (1 Woche):\nSchritt 1: Video bis 17:50 anschauen. Hybrid Picking danach überspringen, das kommt später.\nSchritt 2: G und C als Zweiklänge aus dem Video (ab 12:04) greifen und mit Drive anschlagen.\nSchritt 3: Jeden Tag 5 Minuten: G Akkord anschlagen, dann mit der linken Hand alle Saiten abdämpfen, so dass sofort Stille ist.\nCheck: Du stellst deinen Grundsound selbst ein und spielst G und C als Zweiklang ohne Brummen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Von Akustik zu E Gitarre im Worship (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=NxwGiOFgPjQ"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 0:01 Überblick, 2:29 Sound Akustik gegen E, 12:04 Akkorde als Zweiklänge, 15:35 Dämpfen. Ab 17:50 Hybrid Picking (zu früh). Gear im Video Helix, Patch Link in der Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "num": 3,
+   "title": "Offene Akkorde für die E Gitarre umbauen",
+   "body": "Ziel: Deine bekannten offenen Akkorde so umbauen, dass sie mit Verzerrung klar klingen.\nInhalt: Volle offene Akkorde haben viele Töne. Mit Gain verschwimmen sie. Drei Tricks aus dem Video:\n1. Terz weglassen: Ein C ohne die D Saite, dafür oben G auf der hohen E Saite. Ein F ohne die G Saite. Ein E ohne die G Saite. Klingt offener und moderner.\n2. Gemeinsame Töne halten: Bei C, G, D, Em7 bleiben zwei Finger (Ringfinger und kleiner Finger auf der H und hohen E Saite, 3. Bund) einfach liegen. Die Akkorde klingen verbunden.\n3. Farbtöne: add9, sus und maj7 machen einfache Akkorde zu Worship Akkorden.\nÜbung (2 Wochen):\nWoche 1: C, F und E nach Video umbauen. Jeden Akkord mit Drive anschlagen und mit dem vollen Griff vergleichen.\nWoche 2: Folge G, Cadd9, D, Em7 mit liegenden Fingern, vier Schläge pro Akkord, Metronom 70 BPM.\nCheck: Du spielst G Cadd9 D Em7 mit Drive, und keine Saite brummt.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Keine Akustik Akkorde auf der E Gitarre (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=KCrCj_Wakj4&t=123s"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 2:03 warum matschig, 3:05 C ohne Terz, 5:11 F, 8:16 gemeinsame Töne, 15:39 Farbtöne. Ab ca. 19:20 Kurswerbung, dort stoppen."
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "num": 4,
+   "title": "Gain, Tonabnehmer, weniger Töne",
+   "body": "Ziel: Die fünf typischen Fehler bei offenen Akkorden auf der E Gitarre vermeiden.\nInhalt:\n1. Zu viel Gain: Weniger Verzerrung, als du denkst. Faustregel im Video ab 2:12.\n2. Zu viele Töne: G ohne H spielen und die hohe E Saite stumm lassen. So bleibt Platz für Keys und Gesang.\n3. Falscher Tonabnehmer: Bei mehr Gain lieber den Stegtonabnehmer, der Halstonabnehmer wird schnell dumpf.\n4. Zu viel Strumming: Nicht jeden Schlag spielen. Ein Akkord, der klingt, ist oft stärker.\n5. Stillose \"Cowboy\" Akkorde: Grundton und Quinte als Anker halten, oben Töne verändern. Gilt in G, C, D und E.\nÜbung (1 Woche):\nSchritt 1: Video schauen, zu jedem Fehler einen Satz ins Heft.\nSchritt 2: Strophe eines Songs aus der Setlist zweimal spielen: einmal mit vollem Strumming, einmal nur mit einem Schlag pro Takt und klingen lassen. Aufnehmen und vergleichen.\nSchritt 3: G, C, D, E jeweils mit Anker Grundton und Quinte greifen.\nCheck: Du erklärst Oti, welche zwei Fehler du bisher gemacht hast, und spielst die Verbesserung vor.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "5 Fehler bei offenen Akkorden (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=y_n74ayRbR8"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 2:12 Gain, 3:14 G ohne H, 5:23 Steg Pickup, 6:25 weniger Strumming, 10:40 Anker Grundton und Quinte. Ab 11:46 kurze Werbung. Ergänzt die Lektion davor."
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "num": 5,
+   "title": "Akkorde höher am Hals: G C D Em",
+   "body": "Ziel: Die Folge G C D Em ohne Cowboy Akkorde spielen, weiter oben am Hals.\nInhalt: Das Video zeigt dieselbe Folge in drei Varianten:\n1. Offene Akkorde (kennst du).\n2. Dreiton Powerchords weiter oben am Hals. Mittelfinger und kleiner Finger dämpfen die Saiten, die nicht klingen sollen.\n3. Zweiton Powerchords, nur Grundton und Quinte.\nWarum? Die E Gitarre soll im Mix nicht dieselben Frequenzen belegen wie Akustik und Keys. Die tiefen, großen Klänge hebst du dir für den Höhepunkt des Songs auf.\nÜbung (2 Wochen):\nWoche 1: Variante 2 bei 0:41 bis 2:48 lernen: G und Em Form. Langsam, jeder Akkord vier Schläge.\nWoche 2: Alle drei Varianten nacheinander: Strophe offen und leise, Refrain Variante 2, Höhepunkt Variante 3 tief und kräftig. So baust du Dynamik auf.\nCheck: Du spielst G C D Em in allen drei Varianten und erklärst, wann du welche nimmst.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Bessere Rhythmus Akkorde auf der E Gitarre (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=05otVVZpjWg"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 0:41 der bessere Weg, 1:05 G Form, 2:48 Em Form, 4:05 dritte Variante, 5:20 Einsatz im Arrangement. Keine Werbung im Video."
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "num": 6,
+   "title": "Erster Song: King of Kings",
+   "body": "Ziel: Einen ganzen Worship Song mit E Gitarren Denken begleiten.\nInhalt: King of Kings (Hillsong) in D, 68 BPM. Akkorde 1, 4, 5 und 6m plus D/Fis. Zwei Stolpersteine:\n1. Ein Takt mit nur 2 Schlägen am Ende von Strophe und Refrain. Laut zählen!\n2. Das Thema vom Klavier. Erst zuhören, dann mitspielen.\nPart Ideen aus dem Video: Halstonabnehmer, ein cleaner Sound für die Strophe und ein leicht angezerrter für den Refrain, Akkorde mit der offenen D Saite als Grundton.\nÜbung (2 Wochen):\nWoche 1: Video bis 7:34. Den Ablauf mit Akkorden ins Heft schreiben und den 2er Takt markieren.\nWoche 2: Mit dem Original mitspielen. Strophe leise und luftig, Refrain mit mehr Drive. Ab 16:50 spielt er alles einmal durch, das ist dein Ziel.\nCheck: Du spielst King of Kings einmal komplett zum Original, ohne beim 2er Takt herauszufallen.\nMilestone Level 1: Du denkst wie ein E Gitarrist: wenig Töne, sauber gedämpft, Dynamik zwischen Strophe und Refrain.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "King of Kings für Einsteiger (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=SxczILgafZ8"
+    },
+    {
+     "kind": "song",
+     "title": "King of Kings",
+     "song_title": "King of Kings"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 0:01 Chart und Tonart, 2:14 Takt mit 2 Schlägen, 3:21 Thema, 6:34 Part Ideen, 16:50 Durchspielen. Ab 7:34 Triaden, eher Level 5. Ca. 13:42 kurze Werbung. Firm Foundation (DGU) wurde verworfen: Swing in 6, Hits, für Level 1 zu schwer."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 7,
+   "title": "Powerchords: offen und eng",
+   "body": "Ziel: Powerchords als wichtigstes Werkzeug für kräftige Refrains.\nInhalt: Ein Powerchord ist nur Grundton und Quinte, die Quinte liegt 7 Halbtöne höher. Kein Dur, kein Moll, darum passt er fast überall.\n1. Offene Powerchords: G5, C5, E5, D5 mit leeren Saiten. Klingen groß.\n2. Zweiton Powerchords auf zwei benachbarten Saiten, verschiebbar in jede Tonart.\n3. Später: Umkehrungen, also die Quinte unten. Klingt moderner.\nÜbung (2 Wochen):\nWoche 1: Video 0:00 bis ca. 12:00. G5, C5, E5, D5 offen. Dann Zweiton Powerchords auf E und A Saite: G (E Saite, 3. Bund), C (A Saite, 3. Bund), D (A Saite, 5. Bund), Em (A Saite, 7. Bund oder E Saite offen).\nWoche 2: Folge G C D Em als Zweiton Powerchords in Achteln mit Abschlag, Metronom 70, dann 85 BPM. Die Hand der nicht gespielten Saiten dämpft.\nCheck: Du spielst G C D Em als Powerchords auf 85 BPM in Achteln, ohne dass andere Saiten mitklingen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Powerchords für Worship Gitarristen (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=T4chARUqdvY"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 1:05 Grundton und Quinte, 3:13 offene Powerchords, 6:22 Zweiton, 18:11 Umkehrungen, 28:34 Hammer on und Slides. Für Level 2 reicht bis ca. 12:00. Cheat Sheet nur gegen E Mail."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 8,
+   "title": "16tel, Metronom und Dynamik",
+   "body": "Ziel: Die rechte Hand läuft gleichmäßig, und du steuerst die Lautstärke mit deinem Spiel.\nInhalt: Drei Tipps aus dem Video:\n1. Kleine Voicings: zwei bis drei Töne statt sechs.\n2. 16tel Anschlag mit Metronom: Die Hand geht durchgehend ab auf ab auf (1 e und a), auch wenn du nicht jede Note triffst. Startempo im Video 78 BPM.\n3. Dynamik und Songform: Strophe, Refrain und Bridge brauchen unterschiedliche Kraft. Du baust Spannung durch weniger oder mehr Schläge, nicht nur durch Lautstärke.\nÜbung (2 Wochen):\nWoche 1: Nur 0:00 bis 16:00 schauen. 16tel abgedämpft schlagen und laut zählen, 60 BPM, dann 70, dann 78.\nWoche 2: Ein Song aus der Setlist: Strophe nur Viertel, Prechorus Achtel, Refrain 16tel. Das ist eine Dynamik Treppe.\nCheck: Eine Minute 16tel auf 78 BPM ohne Stocken, und du spielst die Dynamik Treppe vor.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "10 Tipps für starken Rhythmus (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=fZzcQSd8ejg"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 37 Minuten, nur 0:00 bis ca. 16:00 aufgeben: 0:00 kleine Voicings, 4:05 16tel mit Metronom 78 BPM, 7:20 Dynamik. 16:56 Synkopen und Rest (Groove, Percussive, Effekte) passen eher zu Level 3 und 8."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 9,
+   "title": "Dämpfen, Volume Poti, Artikulation",
+   "body": "Ziel: Drei Techniken, die eine E Gitarre von einer Akustik unterscheiden.\nInhalt:\n1. Strumming mit Dämpfen: Linke Hand nimmt Druck weg, damit Pausen wirklich still sind. Rechte Hand legt sich auf die Saiten am Steg (Palm Mute).\n2. Dynamik über Volume Poti und Tonabnehmer: Statt härter zu spielen, drehst du das Poti der Gitarre. Halstonabnehmer für weich, Stegtonabnehmer für Biss.\n3. Artikulation: Hammer on, Slides, Vibrato machen einzelne Töne lebendig.\nÜbung (2 Wochen):\nWoche 1: Video 0:00 bis 12:54. G C D Em mit Palm Mute in Achteln, dann ohne. Volume Poti auf 6 in der Strophe, auf 10 im Refrain.\nWoche 2: Artikulation ab 12:54: ein Slide auf der G Saite vom 2. in den 4. Bund, ein Hammer on, ein Vibrato. Jeden Tag 5 Minuten.\nHybrid Picking (ab 18:10) und Melodien (ab 26:42) kommen in späteren Leveln.\nCheck: Du spielst denselben Akkordwechsel leise und laut nur mit dem Poti, und du zeigst Slide, Hammer on und Vibrato sauber.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "7 Techniken, die Einsteiger unterschätzen (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=H1CacVhWXAg"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 0:00 Strumming und Dämpfen, 6:27 Volume Poti und Pickup, 12:54 Artikulation, 18:10 Hybrid Picking (später), 23:35 Wechsel mit Zweiklängen, 26:42 Melodien (später)."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 10,
+   "title": "Drei Picking Muster mit Zweiklängen",
+   "body": "Ziel: Mit wenigen Tönen einen Groove erzeugen, nicht mit vielen Griffen.\nInhalt: Ein Zweiklang (Diad) sind zwei Töne auf benachbarten Saiten, zum Beispiel aus deinem Powerchord. Das Video zeigt drei Muster über einen Track in A:\n1. \"1 2 3 4 a\": Start auf der 16tel vor der 1.\n2. Achtel im Wechsel hoch und tief: 1 und 2 und.\n3. Ein breites Triolengefühl.\nWichtig ist, WIE du spielst, nicht welche Griffe.\nÜbung (2 Wochen):\nWoche 1: Muster 1 (ab 2:21) und Muster 2 (ab 6:35) auf einem Zweiklang. Metronom 70 BPM.\nWoche 2: Muster 3 (ab 10:35). Dann ab 14:01 alle drei auf einen Ton anwenden. Danach über G C D Em mit Zweiton Powerchords.\nCheck: Oti zählt ein und nennt eine Nummer (1, 2 oder 3), du spielst das Muster sofort über G C D Em.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "3 Picking Muster für Worship Gitarre (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=Qt7Mn1ayhAM"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 2:21 Muster 1, 6:35 Muster 2, 10:35 Muster 3, 14:01 Anwendung. Die Diad Griffe setzt er voraus: Zweiton Powerchords aus der Lektion davor reichen. Track und Note Pack in der Beschreibung (Shop)."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 11,
+   "title": "Zuhören: einfache Parts, die nicht langweilig sind",
+   "body": "Ziel: Hören lernen, warum einfache Parts in großen Worship Bands so gut funktionieren.\nInhalt: Im Video schaut CJ einem Gitarristen von Elevation beim Spielen zu und erklärt:\n1. Einfache, wiederholte Muster helfen der ganzen Band.\n2. Gute Parts liegen zwischen Melodie und Rhythmus.\n3. Ein Ton unter der Melodie oder eine Antwort auf den Gesang reicht oft.\nDas ist keine Schritt für Schritt Lektion, sondern ein Hörbeispiel. Das Gear im Video (Quad Cortex, Big Sky, HX Stomp) brauchst du nicht.\nÜbung (1 Woche):\nSchritt 1: Video ab 8:15 anschauen, Notizen zu den drei Punkten.\nSchritt 2: Erfinde zu G C D Em einen eigenen Part aus nur einem wiederholten Zweiklang Muster. Höchstens drei verschiedene Töne.\nCheck: Du spielst deinen Part zu einem Backing Track, und er klingt bewusst einfach.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Einfache Parts, die nicht langweilig sind (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=y26RPcUMsM0&t=495s"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. Reaktionsvideo, eher Hörbeispiel. 8:15 wiederholte Phrase, 9:21 einfaches Muster, 12:31 Arpeggio ohne die 1, 18:53 Antwort auf den Gesang. Ca. 9:50 bis 10:24 Werbung. Optional, wenn Zeit knapp ist."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 12,
+   "title": "Song: Trust in God",
+   "body": "Ziel: Einen Song im 6er Gefühl mit zwei Griffformen spielen.\nInhalt: Trust in God hat vier Akkorde im Loop. Das Video spielt in C: C, F, Am, Dm. Der Song läuft im Swing in 6, also mit Schwung. Entscheide dich bewusst für Swing oder gerade und bleib dabei (ab 0:30).\nDer ganze Song geht mit zwei Griffformen, die du verschiebst. So kannst du ihn auch in eine andere Tonart bringen.\nPicking Muster in 6 ab 12:56: ab auf ab, ab ab ab auf auf auf.\nÜbung (2 Wochen):\nWoche 1: Die zwei Griffformen ab 5:23 lernen, dann den Loop C F Am Dm langsam.\nWoche 2: Song Durchgang ab 7:36 mitspielen, danach das Picking Muster dazu.\nCheck: Du spielst den Loop eine Minute im 6er Gefühl zum Original.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Trust in God für Einsteiger (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=OzpDtV2HEDM"
+    },
+    {
+     "kind": "song",
+     "title": "Trust in God",
+     "song_title": "Trust in God"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 0:30 Swing oder gerade, 5:23 Griffe, 7:36 Song Durchgang, 12:56 Picking. BPM und Capo nicht genannt. Swing in 6 braucht kurze Erklärung in der Stunde."
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "num": 13,
+   "title": "Song: I Speak Jesus",
+   "body": "Ziel: Einen Song in E mit Oktaven und offenen Saiten begleiten.\nInhalt: I Speak Jesus in E, 74 BPM, 4er Takt. Das Video zeigt eine Capo Tabelle für Formen in D oder C und Akkord Ideen in E mit offenen Saiten und Oktaven.\nNur bis 15:00 schauen. Danach kommt ein Turnaround mit Dominantseptakkorden und verminderten Akkorden, das ist für später.\nÜbung (2 Wochen):\nWoche 1: Tonart und Tempo ab 1:07, Capo Tabelle ab 8:38. Entscheide: offen in E oder mit Capo.\nWoche 2: Oktaven ab 13:55. Strophe mit Akkorden, Refrain mit Oktaven auf der Melodie.\nCheck: Du spielst Strophe und Refrain zum Original und wechselst sauber von Akkorden zu Oktaven.\nMilestone Level 2: Du steuerst Dynamik mit Händen, Poti und Mustern, nicht nur mit Lautstärke.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "I Speak Jesus für Einsteiger (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=enxZfVResYg&t=67s"
+    },
+    {
+     "kind": "song",
+     "title": "I Speak Jesus",
+     "song_title": "I Speak Jesus"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 1:07 Tonart E und 74 BPM, 8:38 Capo, 13:55 Oktaven. Ab 15:01 Turnaround und verminderte Akkorde: zu schwer für Level 2, nur bis 15:00 nutzen."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 14,
+   "title": "Zahlensystem für E Gitarristen",
+   "body": "Ziel: Das Zahlensystem aus dem Grundkurs auf die E Gitarre übertragen.\nVoraussetzung: Grundkurs Level 4, Lektionen Zahlen 1 und Zahlen 2. Wenn du sie nicht hast, zuerst dort.\nInhalt: Warum E Gitarristen Zahlen brauchen: Der Lobpreisleiter wechselt die Tonart, und du spielst ohne Capo weiter. Kurz wiederholt:\nDur Tonleiter: Ganz, Ganz, Halb, Ganz, Ganz, Ganz, Halb.\n1, 4 und 5 sind Dur. 2m, 3m und 6m sind Moll.\nIn C: 1 C, 2m Dm, 3m Em, 4 F, 5 G, 6m Am.\nNeu für die E Gitarre: Du spielst die Tonleiter auf EINER Saite. So siehst du, wo jeder Akkord auf dem Griffbrett liegt.\nÜbung (1 Woche):\nSchritt 1: Video ab 4:14: C Dur auf der A Saite ab dem 3. Bund. Zu jedem Ton die Zahl sagen.\nSchritt 2: Dasselbe in D (A Saite, 5. Bund) und G (tiefe E Saite, 3. Bund).\nSchritt 3: 1 6m 4 5 in C, dann nach D übertragen (ab 9:30).\nCheck: Du spielst auf einer Saite die Grundtöne von 1 6m 4 5 in C, D und G.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Zahlensystem für Gitarristen (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=shElIK9ONkg"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 1:04 warum Zahlen, 4:14 Dur Tonleiter, 9:30 1 4 5 Dur und 2 3 6 Moll, 12:41 Quintenzirkel kurz. Auto Untertitel schreiben \"natural numbering\". Baut auf Grundkurs Level 4 auf."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 15,
+   "title": "Akkorde in Zahlen übersetzen",
+   "body": "Ziel: Ein Akkordblatt in unter einer Minute in Zahlen übersetzen.\nInhalt: Der schnelle Trick aus dem Video:\n1. Suche zwei Dur Akkorde, die im Alphabet nebeneinander liegen (zum Beispiel F und G). Das sind 4 und 5.\n2. Damit kennst du die 1 (hier C).\n3. Die Moll Akkorde ordnest du dann zu: 2m, 3m, 6m.\nBeispiel: C G Am F ist 1 5 6m 4.\nAchtung, aus dem zweiten Video: Römische Zahlen (I IV V) sind nicht dasselbe wie Nashville Zahlen, und es gibt Varianten. In unserer App und Band schreiben wir 1, 4, 5, 6m.\nÜbung (1 Woche):\nSchritt 1: Beide Videos schauen.\nSchritt 2: Drei Songs aus der Setlist in Zahlen übersetzen und ins Heft schreiben.\nSchritt 3: Rückwärts: 1 5 6m 4 in G, D und A als Akkorde aufschreiben und spielen.\nCheck: Oti zeigt dir ein unbekanntes Akkordblatt, du sagst die Tonart und die Zahlen in unter einer Minute.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Akkorde sofort in Zahlen (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=7TqVJTVM_G4&t=30s"
+    },
+    {
+     "kind": "video",
+     "title": "5 Fehler beim Nashville System (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=nBaxcBjNams"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026 (erstes Video zusätzlich Stichprobe im HQ Chat). Video 1: 0:30 4 und 5 finden, 2:03 Beispiel C G Am F, 3:20 Zahlen zu Akkorden. Video 2 optional, letztes Drittel Kurswerbung (ca. 1,5 Min)."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 16,
+   "title": "Play Along in G: ein Akkord nach dem anderen",
+   "body": "Ziel: Wechsel in G ohne Nachdenken, mit steigendem Tempo.\nInhalt: Ein Übevideo mit wenig Reden. Vier Stufen in G:\n1. G C (1 4)\n2. G C D (1 4 5)\n3. G C D Em (1 4 5 6m)\n4. G C D Em Am (plus 2m)\nJede Stufe hat Tracks mit 63, 72, 80, 90 und 102 BPM. In den letzten Stufen wechseln die Akkorde auch mitten im Takt.\nDu darfst jede Griffart nehmen: offen, Zweiton Powerchord oder die Formen aus Level 1. Sag beim Wechsel innerlich die Zahl.\nÜbung (2 Wochen, jeden Tag 10 Minuten):\nWoche 1: Stufe 1 und 2, Start bei 63 BPM. Erst weiter, wenn es fehlerfrei läuft.\nWoche 2: Stufe 3 und 4. Ziel 90 BPM.\nCheck: Stufe 4 auf 90 BPM ohne Fehler, und du sagst bei jedem Wechsel die Zahl.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Tonart G, ein Akkord nach dem anderen: Play Along (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=rAEgyT_bmVg&t=134s"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 2:14 G C bei 63 BPM, 7:02 G C D, 13:53 G C D Em, ca. 22:22 Am dazu. Kapitel stehen in der Beschreibung. Reines Übevideo."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 17,
+   "title": "Ein Chart, viele Griffe: Powerchords und Oktaven",
+   "body": "Ziel: Dieselben Zahlen an verschiedenen Stellen und mit verschiedenen Griffen spielen.\nInhalt: Das Chart sagt G. Aber welches G? Das Video nimmt G C Em D (1 4 6m 5) und spielt es von den Grundtönen auf der A Saite aus mit sechs Griffarten. Für diese Lektion brauchst du die ersten zwei:\n1. Powerchords ab 6:20\n2. Oktaven ab 7:28: Grundton plus derselbe Ton eine Oktave höher, zwei Saiten weiter, zwei Bünde höher. Die Saite dazwischen wird gedämpft.\nDezimen, Diads und offene Triaden (ab ca. 10:00) kommen in Level 4 bis 6.\nAb 21:21 verschiebt er alles in andere Tonarten. Weil du in Zahlen denkst, bleibt die Form gleich.\nÜbung (2 Wochen):\nWoche 1: Grundtöne auf der A Saite ab 4:14 finden. Dann G C Em D als Powerchords.\nWoche 2: Dieselbe Folge als Oktaven. Dann beides in A und D.\nCheck: Oti nennt eine Tonart, du spielst 1 4 6m 5 als Oktaven ohne Pause.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Das Chart sagt G, aber welches G? (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=Y-rKxVZoIYY&t=254s"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. 4:14 Grundtöne A Saite, 6:20 Powerchords, 7:28 Oktaven, 14:56 Diads (Level 4), 21:21 Verschieben. Dezimen und offene Triaden für Level 3 zu schwer. PDF nur gegen E Mail."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 18,
+   "title": "Zahlen in drei Tonarten: Backing Tracks",
+   "body": "Ziel: Dieselben Zahlen in G, A und E spielen, ohne neues Akkordblatt.\nInhalt: Drei Übetracks:\n6 4 1 5 in G = Em C G D\n1 6m 5 4 in A, 78 BPM = A Fism E D\n6 4 1 5 in E, 78 BPM = Cism A E H\nFism, Cism und H spielst du als Zweiton Powerchord oder Oktave, dann brauchst du keinen Barré.\nÜbung (2 Wochen):\nWoche 1: Track in G mit Powerchords. Danach dieselbe Folge als Oktaven.\nWoche 2: Track in A und E. Vor dem Spielen die Akkorde aus den Zahlen selbst aufschreiben, dann erst mit dem Video vergleichen.\nBonus: Erfinde zu einem Track eine eigene Dynamik: 1. Durchgang leise mit einem Schlag pro Takt, 2. Durchgang Achtel, 3. Durchgang Oktaven.\nCheck: Du spielst alle drei Tracks einmal durch und sagst vorher die Akkorde aus den Zahlen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Backing Track 6 4 1 5 in G (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=r9qqogPm_j8"
+    },
+    {
+     "kind": "video",
+     "title": "Backing Track 1 6 5 4 in A, 78 BPM (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=PV9X3v8q2Ks"
+    },
+    {
+     "kind": "video",
+     "title": "Backing Track 6 4 1 5 in E, 78 BPM (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=gYrgzpsqqy4"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026 nur über Titel, Länge und Videobild (keine Sprache). G Track ohne BPM Angabe. A Track zeigt A, F#m, E, D, E Track zeigt C#m, A, E, B. Werbegrafik fürs Practice Pack im Bild."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 19,
+   "title": "Ein Griff für einen ganzen Song",
+   "body": "Ziel: Erleben, wie stark Zahlen und eine einzige Griffform zusammen sind.\nInhalt: Im Video spielt CJ einen Worship Song mit acht Akkorden in E mit nur EINER Zweiklang Form (Moll Terz auf zwei Saiten). Er verschiebt sie nach den Zahlen über das Griffbrett. So klingt der Part modern und ruhig, und die linke Hand hat kaum Arbeit.\nÜbung (2 Wochen):\nWoche 1: Video schauen, die Form lernen und den Weg über das Griffbrett aufschreiben (welche Zahl in welchem Bund).\nWoche 2: Dieselbe Idee auf 1 5 6m 4 in G anwenden: eine Form, nur verschieben.\nCheck: Du spielst eine Akkordfolge aus der Setlist mit nur einer Griffform und erklärst, welcher Bund welche Zahl ist.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Ein 8 Akkord Song mit nur EINER Form (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=yNxNY37ghQc"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. Tonart E, Moll Terz Diad als einzige Form, Akkorde in Zahlen. Ab ca. 5:12 kurz Kurswerbung (Pain Free Numbers). Ersatz für Firm Foundation."
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "num": 20,
+   "title": "Abschluss Song: Your Love Never Fails (One Thing Remains)",
+   "body": "Ziel: Einen Song nach Zahlen und mit E Gitarren Part spielen.\nInhalt: Your Love Never Fails ist im Practice Hub mit Leadsheet hinterlegt (Tonart G). Das Tutorial zeigt zwei Parts:\n1. Das Intro der Bethel Version mit offenen Saiten und einer Spannungsnote (ab 0:00, Griff ab 2:30).\n2. Die Hook der Cory Asbury Version als Wechselschlag Übung (ab 4:55).\nDanach begleitest du den Rest nach Zahlen. Schreib den Ablauf zuerst als Zahlen Chart (1 5 6m 4 und so weiter) und spiele Strophe mit Akkorden aus Level 1, Refrain mit Oktaven oder Powerchords aus Level 2 und 3.\nÜbung (2 Wochen):\nWoche 1: Intro und Hook aus dem Tutorial. Zahlen Chart mit dem Leadsheet aufschreiben.\nWoche 2: Ganzer Song zum Original. Hörbeispiel: das Worship Tutorials Cover (zweites Video).\nCheck: Du spielst den Song komplett mit Intro, Hook und Dynamik.\nMilestone Level 3: Du denkst in Zahlen, spielst sie in G, A, D und E an mehreren Stellen am Hals und begleitest einen ganzen Song damit.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "One Thing Remains: Intro und Hook (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=TGT5Kc_IgoA"
+    },
+    {
+     "kind": "video",
+     "title": "One Thing Remains als E Gitarren Cover, Hörbeispiel (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=wGDEez8XFpc"
+    },
+    {
+     "kind": "song",
+     "title": "Your Love Never Fails",
+     "song_title": "Your Love Never Fails"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 07.12.2026. Tutorial: 2:30 offene Saiten im 3. Bund, 4:55 Hook Asbury, ab 6:51 ca. 1 Min Werbung, ältere Aufnahme, Tonart nicht genannt. Cover: reines Durchspielen mit Line 6 Stadium. Songtitel in der Bibliothek prüfen (Leadsheet Song heißt evtl. anders)."
+    }
+   ]
+  }
+ ]
+}

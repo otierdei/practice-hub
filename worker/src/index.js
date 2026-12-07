@@ -15,7 +15,7 @@ const DAY = 86400000;
 const TOKEN_DAYS = 180;
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CONSENT_VERSION = 'v1 04.11.2026';
-const COURSES = ['drums', 'guitar', 'indie', 'funk', 'brewster'];
+const COURSES = ['drums', 'guitar', 'indie', 'funk', 'brewster', 'worship'];
 
 // ---------- kleine Helfer ----------
 const now = () => new Date().toISOString();
@@ -880,7 +880,7 @@ async function route(env, req, path, body) {
   }
   if (path === '/api/songs') return songsHome(s, who);
   if (path === '/api/course') {
-    // Vier Kurse: Schlagzeug (drums), Gitarre (guitar), Indie Gitarre (indie, seit 25.11.2026), Funk Gitarre (funk, seit 26.11.2026). Ohne Angabe nach Instrument des Schülers.
+    // Sechs Kurse: Schlagzeug (drums), Gitarre (guitar), Indie Gitarre (indie, seit 25.11.2026), Funk Gitarre (funk, seit 26.11.2026), Brewster, Worship E Gitarre (worship, seit 07.12.2026). Ohne Angabe nach Instrument des Schülers.
     const sid = who.role === 'teacher' ? (str(body.student_id, 64) || null) : who.studentId;
     let course = COURSES.includes(body.course) ? body.course : null;
     const path = sid ? await s.first('SELECT course FROM student_course_path WHERE student_id = ?', sid) : null;
@@ -892,8 +892,8 @@ async function route(env, req, path, body) {
       course = stI && (/^Gitarre$/.test(stI.instrument || '') || dm === 'guitar') ? 'guitar' : 'drums';
       // Gitarrenschüler ohne Lektionen im Gitarren Kurs starten im Zusatzkurs mit den meisten Lektionen (Indie oder Funk, z. B. Otis eigenes Profil)
       if (course === 'guitar') {
-        const r = await s.first(`SELECT SUM(cl.course = 'indie') AS i, SUM(cl.course = 'funk') AS f, SUM(cl.course = 'brewster') AS b, SUM(cl.course = 'guitar') AS g FROM student_lessons sl JOIN course_lessons cl ON cl.id = sl.lesson_id WHERE sl.student_id = ?`, sid);
-        if (r && !r.g && (r.i || r.f || r.b)) course = [['indie', r.i || 0], ['funk', r.f || 0], ['brewster', r.b || 0]].sort((x, y) => y[1] - x[1])[0][0];
+        const r = await s.first(`SELECT SUM(cl.course = 'indie') AS i, SUM(cl.course = 'funk') AS f, SUM(cl.course = 'brewster') AS b, SUM(cl.course = 'worship') AS w, SUM(cl.course = 'guitar') AS g FROM student_lessons sl JOIN course_lessons cl ON cl.id = sl.lesson_id WHERE sl.student_id = ?`, sid);
+        if (r && !r.g && (r.i || r.f || r.b || r.w)) course = [['indie', r.i || 0], ['funk', r.f || 0], ['brewster', r.b || 0], ['worship', r.w || 0]].sort((x, y) => y[1] - x[1])[0][0];
       }
     }
     return { ...(await courseData(s, course || 'drums', sid, who.role === 'teacher')), path: path ? path.course : null };
