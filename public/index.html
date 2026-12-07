@@ -230,6 +230,9 @@ html,body,button,a,input,select,textarea,label,summary,svg,.nt-cell{touch-action
 .met-start .met-off{opacity:0}
 .met-start .met-arm{transform-origin:12px 19px}.met-start.swing .met-arm{animation:metSwing var(--swing,0.6s) ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.met-start.swing .met-arm{animation:none}}
+.ls-frame{width:100%;aspect-ratio:1/1.35;max-height:85vh;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.ls-frame iframe{width:100%;height:100%;border:0;display:block}
+.instr-sw.busy button[aria-pressed="true"]{opacity:.75}
 .instr-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--sunk);width:100%;max-width:520px}
 .instr-sw button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 1rem var(--body);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .instr-sw button svg{width:20px;height:20px;flex:none}
@@ -321,11 +324,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=152"></script>
-<script src="guitar.js?v=152"></script>
-<script src="roadmap.js?v=152"></script>
-<script src="progress.js?v=152"></script>
-<script src="transpose.js?v=152"></script>
+<script src="notation.js?v=153"></script>
+<script src="guitar.js?v=153"></script>
+<script src="roadmap.js?v=153"></script>
+<script src="progress.js?v=153"></script>
+<script src="transpose.js?v=153"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -370,6 +373,45 @@ function instrSwitch(st) {
   if (!st || !st.dual) return '';
   const m = st.mode || 'drums';
   return `<div class="instr-sw" role="group" aria-label="Instrument">${[['drums', 'Drums'], ['guitar', 'Gitarre']].map(([k, l]) => `<button type="button" data-act="instrMode" data-v="${k}" aria-pressed="${m === k}">${INSTR_ICON[k]}${l}</button>`).join('')}</div>`;
+}
+// Vorrat pro Instrument, damit der Wechsel sofort geht; Schlüssel: Rolle, Schüler, Modus
+const MODE_CACHE = new Map();
+const modeKey = (sid, m) => (S.preview ? 'pv:' : S.role === 'teacher' ? 't:' : 's:') + sid + ':' + m;
+function modeFetch(sid, m) {
+  if (S.preview) return api('/api/t/preview', { id: sid, mode: m }, true).then((data) => ({ data }));
+  if (S.role === 'teacher') return Promise.all([api('/api/t/student', { id: sid, mode: m }), api('/api/course', { student_id: sid, mode: m }).catch(() => null)]).then(([f, c]) => { f.course = c; return { file: f }; });
+  return Promise.all([api('/api/home', { mode: m }), api('/api/course', { mode: m }).catch(() => null)]).then(([data, course]) => ({ data, course }));
+}
+// Das andere Instrument still vorladen
+function prefetchOtherMode() {
+  const st = S.preview ? stuData() && stuData().student : S.role === 'teacher' ? S.file && S.file.student : S.data && S.data.student;
+  if (!st || !st.dual) return;
+  const other = (st.mode || 'drums') === 'guitar' ? 'drums' : 'guitar', k = modeKey(st.id, other);
+  if (MODE_CACHE.has(k)) return;
+  MODE_CACHE.set(k, modeFetch(st.id, other).catch(() => { MODE_CACHE.delete(k); return null; }));
+}
+function applyModeResult(r, v) {
+  if (!r) return;
+  if (S.preview) { S.preview.data = r.data; S.data = r.data; S.course = null; if (S.tab === 'stimmen' && v === 'drums') { S.tab = 'ueben'; S.preview.tab = 'ueben'; } return; }
+  if (S.role === 'teacher') { S.file = r.file; return; }
+  S.data = r.data; S.course = r.course; if (S.tab === 'stimmen' && v === 'drums') S.tab = 'ueben';
+}
+const rerenderMode = () => { if (S.role === 'teacher' && !S.preview && S.overlay) openOverlay(S.overlay); else render(); };
+async function instrSwitchTo(v) {
+  const st = S.preview ? stuData().student : S.role === 'teacher' ? S.file.student : S.data.student, sid = st.id;
+  const prev = st.mode || 'drums';
+  if (S.preview || S.role === 'teacher') { const m = store.get('instrModes', {}); m[sid] = v; store.set('instrModes', m); } else { store.set('instrMode', v); S.stuCourseKey = null; }
+  // Aktuellen Stand fürs Zurückwechseln merken
+  MODE_CACHE.set(modeKey(sid, prev), Promise.resolve(S.preview ? { data: S.preview.data } : S.role === 'teacher' ? { file: S.file } : { data: S.data, course: S.course }));
+  const k = modeKey(sid, v), cached = MODE_CACHE.get(k);
+  const fresh = modeFetch(sid, v).catch(() => null);
+  let r = cached ? await cached : null;
+  if (!r) r = await fresh;
+  if (!r) { toast('Umschalten hat nicht geklappt. Bitte Internet prüfen.'); MODE_CACHE.delete(k); rerenderMode(); return; }
+  applyModeResult(r, v); rerenderMode(); if (!S.overlay) window.scrollTo(0, 0);
+  // Im Hintergrund auffrischen, nur übernehmen, wenn noch dasselbe Instrument gewählt ist
+  if (cached) fresh.then((f) => { if (!f) return; MODE_CACHE.set(k, Promise.resolve(f)); const cur = S.preview ? stuData().student : S.role === 'teacher' ? S.file && S.file.student : S.data && S.data.student; if (cur && cur.id === sid && cur.mode === v && !store.get('run', null)) { applyModeResult(f, v); rerenderMode(); } });
+  else MODE_CACHE.set(k, Promise.resolve(r));
 }
 async function api(path, body, real = false) {
   if (window.__pv && !real) return previewApi(path, body || {});
@@ -577,6 +619,7 @@ function endPreviewState() {
 // ---------- Rendern ----------
 function render() {
   const app = $('#app');
+  clearTimeout(window.__pfT); window.__pfT = setTimeout(() => { try { prefetchOtherMode(); } catch (e) { /* egal */ } }, 700);
   // Lauter Klick vorerst nur für Oti (Lehrer, Mein Üben, Schüleransicht), bis er ihn am iPhone getestet hat
   if (window.DrumNotation && DrumNotation.setBoost) DrumNotation.setBoost(S.role === 'teacher' || !!S.self || !!S.preview || store.get('metboost', false));
   if (!S.token || !S.role) { app.innerHTML = loginView(); return; }
@@ -2335,14 +2378,24 @@ function songBlocksHTML(a) {
   if (songInstr() === 'guitar') { // Gitarre: Playthrough und Tutorial zusammen zeigen, keine Schlagzeug Bausteine
     const gv = linksFor(d).slice().sort((x, y) => GUITAR_VERSIONS.indexOf(x.version) - GUITAR_VERSIONS.indexOf(y.version));
     return `${gv.length ? gv.map((l) => `<section class="col" style="gap:8px"><h3>Video · ${esc(l.title || l.version)}</h3>${ytEmbed(l.url) || `<a class="btn small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(linkLabel({ url: l.url, source_type: 'link' }))}</a>`}</section>`).join('') : (S.role === 'teacher' && !S.preview ? '<p class="small muted">Noch keine Gitarrenvideos. Im Song unter Videos bei Gitarre ein Playthrough und ein Tutorial hinzufügen.</p>' : '')}
+      ${leadsheetHTML(d)}
       ${d.guitar ? `<section class="col" style="gap:10px"><h3>Gitarre</h3>${songGuitarHTML(d)}</section>` : ''}`;
   }
   const vids = linksFor(d).filter((l) => l.version === ver), first = vids.find((l) => ytId(l.url));
   return `${first ? `<section class="col" style="gap:8px"><h3>Video · ${esc(ver)}</h3>${ytEmbed(first.url)}${vids.filter((l) => l !== first).map((l) => `<a class="btn small" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || linkLabel({ url: l.url, source_type: /youtu/.test(l.url) ? 'youtube' : 'link' }))}</a>`).join('')}</section>` : ''}
+    ${leadsheetHTML(d)}
     ${d.guitar && (isGuitarOnly((stuData() || {}).student) || isDual((stuData() || {}).student)) ? `<section class="col" style="gap:10px"><h3>Gitarre</h3>${songGuitarHTML(d)}</section>` : ''}
     ${!isGuitarOnly((stuData() || {}).student) && partsFor(d, ver).length ? `<section class="col" style="gap:10px"><h3>Bausteine${ver ? ' · ' + esc(ver) : ''}</h3>${partsFor(d, ver).map((p) => `<section class="card col" style="gap:8px"><b>${esc(p.title)}</b>${p.notes ? `<span class="small muted">${esc(p.notes)}</span>` : ''}
       ${ytId(p.url) ? ytEmbed(p.url) : ''}
       ${p.notation ? `<div id="pn_${p.id}">${notationPreview(p.notation, p.title)}</div><div class="ctl-row">${playBtn('partPlay', `data-id="${p.id}"`, false, false, true)}${beatClickChip(false, true)}${countInChip()}${student ? `<button class="btn small primary" data-act="partPractice" data-id="${p.id}">Üben</button>` : ''}</div>` : ''}</section>`).join('')}</section>` : ''}`;
+}
+// Leadsheet direkt beim Üben (Otis Wunsch 07.12.2026): PDF aus Drive unter dem Video, Tonart wählbar, Wahl pro Song gemerkt
+function leadsheetHTML(d) {
+  const pdfs = (d.files || []).filter((f) => f.kind === 'pdf'); if (!pdfs.length) return '';
+  const pick = store.get('lsKey', {})[d.song.id], cur = pdfs.find((f) => f.drive_id === pick) || pdfs[0];
+  return `<section class="col" style="gap:8px" aria-label="Leadsheet"><div class="row between" style="align-items:center"><h3 style="margin:0">Leadsheet${cur.key_sig ? ' · ' + esc(cur.key_sig) : ''}</h3><a class="btn small" href="${driveUrl(cur.drive_id)}" target="_blank" rel="noopener">Groß öffnen</a></div>
+    ${pdfs.length > 1 ? `<div class="row" style="gap:6px" role="group" aria-label="Tonart">${pdfs.map((f) => `<button type="button" class="chip" data-act="lsKey" data-id="${esc(f.drive_id)}" data-song="${esc(d.song.id)}" aria-pressed="${f === cur}">${esc(f.key_sig || f.name)}</button>`).join('')}</div>` : ''}
+    <div class="ls-frame"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(cur.drive_id)}/preview" title="Leadsheet ${esc(d.song.title)}${cur.key_sig ? ' in ' + esc(cur.key_sig) : ''}" loading="lazy" allow="fullscreen"></iframe></div></section>`;
 }
 async function loadSongFor(a) { if (a && a.song_id) { // immer frisch, damit geänderte Bausteine und Videos sofort da sind
   try { S.song = await api('/api/song', { id: a.song_id }); } catch (e) { /* ohne Song weiter */ } } }
@@ -3338,23 +3391,14 @@ document.addEventListener('click', async (ev) => {
         if (!p.days.length) { toast('Mindestens ein Tag'); break; }
         const r = await api('/api/my/push/prefs', p); S.data.push = { ...(S.data.push || {}), prefs: r.prefs }; render(); break; }
       case 'instrMode': {
+        // Schnell umschalten (Otis Meldung 07.12.2026 "dauert sehr lange"): sofort markieren, Daten aus dem Vorrat zeigen, im Hintergrund auffrischen
         const v = el.dataset.v === 'guitar' ? 'guitar' : 'drums';
-        if (S.preview) {
-          const sid = stuData().student.id, m = store.get('instrModes', {}); m[sid] = v; store.set('instrModes', m);
-          const data = await api('/api/t/preview', { id: sid }, true); S.preview.data = data; S.data = data; S.course = null;
-          if (S.tab === 'stimmen' && v === 'drums') { S.tab = 'ueben'; S.preview.tab = 'ueben'; }
-          render(); break;
-        }
-        if (S.role === 'teacher' && S.file) {
-          const sid = S.file.student.id, m = store.get('instrModes', {}); m[sid] = v; store.set('instrModes', m);
-          const f = await api('/api/t/student', { id: sid }); try { f.course = await api('/api/course', { student_id: sid }); } catch (e2) { f.course = null; } S.file = f;
-          S.overlay ? openOverlay(S.overlay) : render(); break;
-        }
-        store.set('instrMode', v); S.stuCourseKey = null;
-        S.data = await api('/api/home'); try { S.course = await api('/api/course'); } catch (e2) { S.course = null; }
-        if (S.tab === 'stimmen' && v === 'drums') S.tab = 'ueben';
-        render(); window.scrollTo(0, 0); break;
+        if (el.getAttribute('aria-pressed') === 'true') break;
+        document.querySelectorAll('[data-act=instrMode]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+        el.closest('.instr-sw') && el.closest('.instr-sw').classList.add('busy');
+        await instrSwitchTo(v); break;
       }
+      case 'lsKey': { const m = store.get('lsKey', {}); m[el.dataset.song] = id; store.set('lsKey', m); { const box = el.closest('section[aria-label=Leadsheet]'); if (box && S.song) box.outerHTML = leadsheetHTML(S.song); } break; }
       case 'asgInstr': {
         const v = el.dataset.v === 'guitar' ? 'guitar' : 'drums', a = S.file && S.file.assignments.find((x) => x.id === S.asgId);
         if (!a || (a.instr || 'drums') === v) break;

@@ -22,7 +22,13 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   ok(/Paradiddles/.test(txt) && !/Akkorde G C D/.test(txt), 'Drums: nur Schlagzeug Aufgaben');
   ok(await p.locator('nav [data-tab=stimmen]').count() === 0, 'Drums: kein Stimmen Reiter');
   if (shots) await p.screenshot({ path: shots + '/v151-1-drums-390.png' });
-  await p.click('[data-act=instrMode][data-v=guitar]');
+  // Schnell: Gitarre ist schon vorgeladen, auch bei langsamem Netz sofort da
+  await p.waitForTimeout(1500);
+  await p.route('**/api/**', async (r) => { await new Promise((ok2) => setTimeout(ok2, 2500)); await r.continue().catch(() => {}); });
+  const t0 = Date.now(); await p.click('[data-act=instrMode][data-v=guitar]');
+  await p.waitForFunction(() => /Akkorde G C D/.test(document.querySelector('main').textContent));
+  ok(Date.now() - t0 < 1000, 'Umschalten sofort trotz langsamem Netz: ' + (Date.now() - t0) + ' ms');
+  await p.unroute('**/api/**'); await p.waitForTimeout(3000);
   await p.waitForFunction(() => document.querySelector('[data-act=instrMode][data-v=guitar]').getAttribute('aria-pressed') === 'true');
   txt = await p.textContent('main');
   ok(/Akkorde G C D/.test(txt) && !/Paradiddles/.test(txt), 'Gitarre: nur Gitarren Aufgaben');
@@ -41,7 +47,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   ok(await tp.locator('.instr-sw').count() === 1, 'Lehrer Akte: Umschalter da');
   ok(/Schlagzeug und Gitarre/.test(await tp.textContent('main, .sheet, body')), 'Lehrer Akte: echtes Instrument im Kopf');
   await tp.click('[data-act=instrMode][data-v=guitar]');
-  await tp.waitForFunction(() => document.querySelector('[data-act=instrMode][data-v=guitar]').getAttribute('aria-pressed') === 'true');
+  await tp.waitForFunction(() => /Akkorde G C D/.test(document.body.textContent) && !document.querySelector('.instr-sw.busy'));
   txt = await tp.textContent('body');
   ok(/Akkorde G C D/.test(txt) && !/Paradiddles/.test(txt), 'Lehrer Akte Gitarre: nur Gitarren Hausaufgaben');
   await tp.click('.sheet [data-act=lesson]'); await tp.waitForSelector('[data-act=closeLesson]');
@@ -64,7 +70,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await tp.click('.sheet [data-act=preview]'); await tp.waitForSelector('.preview-bar');
   ok(await tp.locator('.instr-sw').count() === 1 && /Akkorde G C D/.test(await tp.textContent('main')), 'Vorschau: Gitarre mit Umschalter');
   await tp.click('[data-act=instrMode][data-v=drums]');
-  await tp.waitForFunction(() => document.querySelector('[data-act=instrMode][data-v=drums]').getAttribute('aria-pressed') === 'true');
+  await tp.waitForFunction(() => /Paradiddles/.test(document.querySelector('main').textContent));
   ok(/Paradiddles/.test(await tp.textContent('main')) && !/Akkorde G C D/.test(await tp.textContent('main')), 'Vorschau: Drums umgeschaltet');
 
   // Dunkelmodus Bildschirm
