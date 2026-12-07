@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS assignment_instr (
 
 export const isDualInstr = (ins) => /Schlagzeug/.test(String(ins || '')) && /Gitarre/.test(String(ins || ''));
 export const normMode = (m) => (m === 'guitar' || m === 'drums' ? m : null);
-const GUITAR_COURSES = ['guitar', 'indie', 'funk', 'brewster'];
+const GUITAR_COURSES = ['guitar', 'indie', 'funk', 'brewster', 'worship'];
 export const courseInstr = (c) => (GUITAR_COURSES.includes(c) ? 'guitar' : 'drums');
 
 function guitarNotation(n) {

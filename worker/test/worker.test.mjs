@@ -1383,6 +1383,21 @@ test('Übe Erinnerungen: Serien Warnung und gleiche Regeln wie in der App', asyn
   assert.equal(reminderText({ name: 'Ben', prefs, now: { date: '2026-11-24', hour: 16, weekday: 2 }, dates, target: 3, sentToday: false }), null, 'falsche Stunde');
 });
 
+test('Kurs Worship E Gitarre: Import, zehn Level, Gitarrenkurs, Schüler sieht keine Lehrer Hinweise', async () => {
+  const fs = await import('node:fs');
+  const w = await world();
+  const data = JSON.parse(fs.readFileSync(new URL('../../tools/kurse/worship-e-gitarre.json', import.meta.url)));
+  const r = await w.call('/api/t/course/import', data, w.t);
+  assert.equal(r.status, 200);
+  const c = (await w.call('/api/course', { course: 'worship' }, w.t)).data;
+  assert.equal(c.course, 'worship'); assert.equal(c.levels.length, 10); assert.equal(c.lessons.length, data.lessons.length);
+  assert.ok(c.lessons.every((l) => l.level >= 1 && l.level <= 3), 'Etappe 1: nur Level 1 bis 3 gefüllt');
+  assert.equal((await w.call('/api/course', { course: 'guitar' }, w.t)).data.lessons.length, 0, 'Grundkurs unverändert');
+  const cs = (await w.call('/api/course', { course: 'worship' }, w.tb)).data;
+  assert.ok(!JSON.stringify(cs).includes('Lehrer Hinweis'), 'material nur für Oti');
+  assert.equal((await w.call('/api/t/course/path', { student_id: w.b, course: 'worship' }, w.t)).status, 200, 'worship ist ein gültiger Weg Kurs');
+});
+
 test('Kurs Indie Gitarre: Import, dritter Kurs, Gitarrenschüler wählen ihn', async () => {
   const fs = await import('node:fs');
   const w = await world();
