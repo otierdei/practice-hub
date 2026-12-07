@@ -1738,3 +1738,41 @@ test('Einmalige Freigabe Effi für Antiteza, entzogen bleibt entzogen', async ()
   await reseed();
   d = (await w.call('/api/song', { id: sid }, t)).data; assert.equal(d.editors.length, 0, 'bleibt entzogen');
 });
+
+test('Schlagzeug und Gitarre: Hausaufgaben pro Instrument getrennt, Oti ordnet um, Kurs nach Modus', async () => {
+  const { call, t, a, ta, tb } = await world();
+  await call('/api/t/student/save', { id: a, first_name: 'Anna', birth_year: 2013, weekday: 3, lesson_time: '16:00', instrument: 'Schlagzeug und Gitarre' }, t);
+  const g = (await call('/api/t/exercise/save', { title: 'Am Riff', category: 'Gitarre', source_type: 'noten', notation: JSON.stringify({ kind: 'guitar', chords: [] }) }, t)).data.id;
+  // Stunde im Gitarrenmodus: freie Aufgabe wird Gitarre; Gitarrenübung ohne Modus wird erkannt
+  const n1 = await call('/api/t/assignments/new', { student_id: a, mode: 'guitar', items: [{ free_text: 'Akkordwechsel G C D' }] }, t);
+  assert.equal(n1.data.ids.length, 1);
+  await call('/api/t/assignments/new', { student_id: a, items: [{ exercise_id: g }] }, t);
+  await call('/api/t/lesson/finish', { student_id: a, date: '2026-12-07', mode: 'drums', new_assignments: [{ free_text: 'Rudiments Seite 4' }] }, t);
+  // Ohne Modus: alles wie bisher, aber als zwei Instrumente markiert
+  const all = (await call('/api/home', {}, ta)).data;
+  assert.equal(all.student.dual, true);
+  const titles = (d) => d.assignments.filter((x) => x.status === 'offen').map((x) => x.title || x.free_text).sort();
+  assert.ok(titles(all).includes('Akkordwechsel G C D') && titles(all).includes('Rudiments Seite 4'));
+  const gu = (await call('/api/home', { mode: 'guitar' }, ta)).data;
+  assert.equal(gu.student.instrument, 'Gitarre'); assert.equal(gu.student.instrument_real, 'Schlagzeug und Gitarre');
+  assert.deepEqual(titles(gu), ['Akkordwechsel G C D', 'Am Riff']);
+  const dr = (await call('/api/home', { mode: 'drums' }, ta)).data;
+  assert.equal(dr.student.instrument, 'Schlagzeug');
+  assert.ok(!titles(dr).includes('Am Riff') && !titles(dr).includes('Akkordwechsel G C D') && titles(dr).includes('Rudiments Seite 4'));
+  // Oti stellt eine Hausaufgabe um
+  const id = dr.assignments.find((x) => x.free_text === 'Rudiments Seite 4').id;
+  assert.equal((await call('/api/t/assignment/instr', { id, instrument: 'guitar' }, ta)).status, 403);
+  assert.equal((await call('/api/t/assignment/instr', { id, instrument: 'guitar' }, t)).data.ok, true);
+  assert.ok(titles((await call('/api/home', { mode: 'guitar' }, ta)).data).includes('Rudiments Seite 4'));
+  // Lehrerakte und Vorschau gleich gefiltert
+  const fileG = (await call('/api/t/student', { id: a, mode: 'guitar' }, t)).data;
+  assert.equal(fileG.student.instrument, 'Gitarre'); assert.ok(fileG.assignments.every((x) => x.instr === 'guitar'));
+  const pv = (await call('/api/t/preview', { id: a, mode: 'drums' }, t)).data;
+  assert.ok(pv.assignments.every((x) => x.instr === 'drums'));
+  // Kurs ohne Angabe folgt dem Modus
+  assert.equal((await call('/api/course', { mode: 'guitar' }, ta)).data.course, 'guitar');
+  assert.equal((await call('/api/course', { mode: 'drums' }, ta)).data.course, 'drums');
+  // Schüler mit nur einem Instrument: Modus wird ignoriert
+  const b = (await call('/api/home', { mode: 'guitar' }, tb)).data;
+  assert.equal(b.student.dual, undefined); assert.equal(b.student.instrument, 'Schlagzeug');
+});

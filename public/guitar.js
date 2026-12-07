@@ -215,7 +215,7 @@
   function click(t, strong) {
     const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = strong ? 1600 : 1100;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(strong ? 0.35 : 0.22, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+    o.connect(g).connect(window.DrumNotation && DrumNotation.clickDest ? DrumNotation.clickDest(ctx) : ctx.destination); o.start(t); o.stop(t + 0.06);
   }
   function synthPluck(freq, t, dur = 1.2, peak = 0.18) {
     const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
