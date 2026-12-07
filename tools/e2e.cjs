@@ -349,7 +349,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   assert.ok(await s.locator('#beats .met-dot.on').count() === 1, 'Punkt leuchtet im Beat'); assert.match(await s.textContent('#trk'), /[1-9]\d* Takte/);
   assert.ok(await s.locator('.met-btn.swing[data-act=beatClick]').count() === 1, 'Pendel schwingt im Beat');
   await s.click('[data-act=beatPlay]'); await s.waitForTimeout(400); assert.equal(await s.locator('.met-btn.swing').count(), 0, 'Pendel steht nach Stopp');
-  await s.click('[data-act=metronome]'); await s.waitForTimeout(400); assert.equal(await s.locator('.met-btn.swing[data-act=metronome]').count(), 1); await s.click('[data-act=metronome]');
+  await s.click('[data-act=metronome]'); await s.waitForTimeout(400); assert.equal(await s.locator('.met-start.swing[data-act=metronome]').count(), 1); await s.click('[data-act=metronome]');
   ok('Metronom im Beat: Klick an, Punkte laufen mit, Tracker zählt Takte, Pendel zeigt Metronom an');
   { const b0 = Number(await s.textContent('#bpmVal'));
     await s.click('[data-act=beatPlay]'); await s.waitForTimeout(300);

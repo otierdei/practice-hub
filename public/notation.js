@@ -343,12 +343,12 @@
   function noise(t, dur, peak, type, freq) {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; env(g, t, peak, dur);
-    s.connect(f).connect(g).connect(ctx.destination); s.start(t); s.stop(t + dur + 0.02);
+    s.connect(f).connect(g).connect((CLK ? clickDest() : ctx.destination)); s.start(t); s.stop(t + dur + 0.02);
   }
   function tone(t, f0, f1, dur, peak) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, peak, dur);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g).connect((CLK ? clickDest() : ctx.destination)); o.start(t); o.stop(t + dur + 0.02);
   }
   const SOUND = {
     bd: (t) => tone(t, 140, 45, 0.28, 0.9),
@@ -397,13 +397,26 @@
   // ---------- Metronom Klick (auch für das Metronom der App) ----------
   // level: 2 betont, 1 normal, 0.5 Unterteilung
   const CLICKS = {
-    klick: (t, l, v) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = l >= 2 ? 1600 : l >= 1 ? 1000 : 800; env(g, t, 0.6 * v * (l >= 1 ? 1 : 0.45), 0.05); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.07); },
-    holz: (t, l, v) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = l >= 2 ? 1250 : l >= 1 ? 950 : 800; f.type = 'bandpass'; f.frequency.value = o.frequency.value; f.Q.value = 4; env(g, t, 0.9 * v * (l >= 1 ? 1 : 0.4), 0.06); o.connect(f).connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.08); },
-    beep: (t, l, v) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = l >= 2 ? 1320 : l >= 1 ? 880 : 660; env(g, t, 0.18 * v * (l >= 1 ? 1 : 0.5), 0.08); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.1); },
-    kuhglocke: (t, l, v) => { [540, 800].forEach((fr) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = fr * (l >= 2 ? 1.25 : 1); env(g, t, 0.09 * v * (l >= 1 ? 1 : 0.45), 0.18); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.2); }); },
+    klick: (t, l, v) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = l >= 2 ? 1600 : l >= 1 ? 1000 : 800; env(g, t, 0.6 * v * (l >= 1 ? 1 : 0.45), 0.05); o.connect(g).connect(clickDest()); o.start(t); o.stop(t + 0.07); },
+    holz: (t, l, v) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = l >= 2 ? 1250 : l >= 1 ? 950 : 800; f.type = 'bandpass'; f.frequency.value = o.frequency.value; f.Q.value = 4; env(g, t, 0.9 * v * (l >= 1 ? 1 : 0.4), 0.06); o.connect(f).connect(g).connect(clickDest()); o.start(t); o.stop(t + 0.08); },
+    beep: (t, l, v) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = l >= 2 ? 1320 : l >= 1 ? 880 : 660; env(g, t, 0.18 * v * (l >= 1 ? 1 : 0.5), 0.08); o.connect(g).connect(clickDest()); o.start(t); o.stop(t + 0.1); },
+    kuhglocke: (t, l, v) => { [540, 800].forEach((fr) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'square'; o.frequency.value = fr * (l >= 2 ? 1.25 : 1); env(g, t, 0.09 * v * (l >= 1 ? 1 : 0.45), 0.18); o.connect(g).connect(clickDest()); o.start(t); o.stop(t + 0.2); }); },
     rimclick: (t, l, v) => { noise(t, 0.03, 0.5 * v * (l >= 1 ? (l >= 2 ? 1 : 0.7) : 0.3), 'highpass', 2500); tone(t, 1700, 1500, 0.02, 0.2 * v); },
   };
-  function click(t, level, sound, vol) { audio(); if (!level) return; (CLICKS[sound] || CLICKS.klick)(t || ctx.currentTime + 0.01, level, vol == null ? 0.8 : vol); }
+  // Lauter Klick (07.12.2026, Otis Meldung "Maximallautstärke zu leise"): Klicks laufen über Verstärker plus weiche Begrenzung (tanh),
+  // etwa 7 dB lauter ohne Übersteuern. Erst nur für Oti (setBoost), live für alle nach seinem Test am iPhone.
+  let BOOST = 1, CLK = false;
+  function setBoost(on) { BOOST = on ? 1.8 : 1; if (ctx && ctx.__phClick) ctx.__phClick.gain.value = BOOST; }
+  function clickDest(c) {
+    c = c || ctx; if (BOOST <= 1) return c.destination;
+    if (!c.__phClick) {
+      const g = c.createGain(), w = c.createWaveShaper(), n = 1025, cv = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; cv[i] = 0.97 * Math.tanh(x * 1.6) / Math.tanh(1.6); }
+      w.curve = cv; w.oversample = '4x'; g.connect(w).connect(c.destination); c.__phClick = g;
+    }
+    c.__phClick.gain.value = BOOST; return c.__phClick;
+  }
+  function click(t, level, sound, vol) { audio(); if (!level) return; CLK = true; try { (CLICKS[sound] || CLICKS.klick)(t || ctx.currentTime + 0.01, level, vol == null ? 0.8 : vol); } finally { CLK = false; } }
   // Klick beim Beat: { on, accents: [2,1,1,1], sub: 1|2|4, sound, vol }
   let CLICK = { on: false, accents: null, sub: 1, sound: 'klick', vol: 0.8 };
   function setClick(o) { CLICK = Object.assign({}, CLICK, o || {}); }
@@ -547,5 +560,5 @@
 
   // Samples schon beim ersten Tippen irgendwo in der App vorladen
   if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { try { audio(); loadSamples(); } catch (e) { /* ohne Audio */ } }, { once: true, capture: true });
-  window.DrumNotation = { tupDyn, tupFlam, tupSetDyn, tupStick, setTrip, isTrip, setTuplet, tupleType, tupToggle, tupHas, tupAt, SIGS, ROWS, MAX_BARS, empty, parse, render, toggle, has, play, stop, setTempo, setMute, setTrainer, setLoop, loop: () => P.loop, hit, editorHTML, cursorFor, total, perBar, setBars, usedKeys, isPlaying: () => P.playing, setDyn, dynOf, flamOf, cellText, select: (id, k, i) => { if (k == null) delete EDSEL[id]; else EDSEL[id] = { k, i }; }, selOf: (id) => EDSEL[id] || null, editMode: (id, m) => { if (m !== undefined) EDMODE[id] = m; return EDMODE[id] || ''; }, resetModes: () => { for (const k of Object.keys(EDMODE)) delete EDMODE[k]; for (const k of Object.keys(EDSEL)) delete EDSEL[k]; }, samplesReady: () => samplesReady, autoStick, audio, click, setClick, loadSamples: () => { audio(); return loadSamples(); } };
+  window.DrumNotation = { tupDyn, tupFlam, tupSetDyn, tupStick, setTrip, isTrip, setTuplet, tupleType, tupToggle, tupHas, tupAt, SIGS, ROWS, MAX_BARS, empty, parse, render, toggle, has, play, stop, setTempo, setMute, setTrainer, setLoop, loop: () => P.loop, hit, editorHTML, cursorFor, total, perBar, setBars, usedKeys, isPlaying: () => P.playing, setDyn, dynOf, flamOf, cellText, select: (id, k, i) => { if (k == null) delete EDSEL[id]; else EDSEL[id] = { k, i }; }, selOf: (id) => EDSEL[id] || null, editMode: (id, m) => { if (m !== undefined) EDMODE[id] = m; return EDMODE[id] || ''; }, resetModes: () => { for (const k of Object.keys(EDMODE)) delete EDMODE[k]; for (const k of Object.keys(EDSEL)) delete EDSEL[k]; }, samplesReady: () => samplesReady, autoStick, audio, click, setClick, setBoost, clickDest, loadSamples: () => { audio(); return loadSamples(); } };
 })();
