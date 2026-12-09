@@ -494,15 +494,44 @@
   }
   // Cursor in der passenden Notenzeile bewegen
   function cursorFor(root) {
+    let line = null; // zuletzt gespielte sichtbare Notenzeile
     return (i) => {
       if (!root || !root.isConnected) return;
+      if (i < 0) line = null;
       root.querySelectorAll('svg.nt-svg').forEach((svg) => {
-        const c = svg.querySelector('.nt-cursor'); if (!c) return;
-        const from = Number(svg.dataset.from), to = Number(svg.dataset.to);
-        if (i < from || i >= to) { c.setAttribute('opacity', '0'); return; }
-        c.setAttribute('x', Number(svg.dataset.x0) + (i - from) * Number(svg.dataset.sw) - 2); c.setAttribute('opacity', '.18');
+        const from = Number(svg.dataset.from), to = Number(svg.dataset.to), c = svg.querySelector('.nt-cursor');
+        if (i < from || i >= to) { if (c) c.setAttribute('opacity', '0'); return; }
+        if (c) { c.setAttribute('x', Number(svg.dataset.x0) + (i - from) * Number(svg.dataset.sw) - 2); c.setAttribute('opacity', '.18'); }
+        if (svg !== line && svg.getClientRects().length) { line = svg; follow(svg); }
       });
     };
+  }
+  // Mitscrollen (Otis Wunsch 09.12.2026): lange Bausteine passen am iPhone nicht auf einen Bildschirm.
+  // Beim Wechsel in eine neue Zeile: liegt sie oder die nächste nicht ganz im sichtbaren Bereich, rückt die aktuelle Zeile nach oben.
+  // Hat der Schüler gerade selbst gescrollt, wartet die App kurz und greift nicht ein.
+  let userScroll = 0;
+  if (typeof window !== 'undefined') for (const ev of ['touchmove', 'wheel']) window.addEventListener(ev, () => { userScroll = Date.now(); }, { passive: true });
+  function scrollBox(el) {
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY; if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 2) return p;
+    }
+    return null;
+  }
+  function follow(svg) {
+    if (document.hidden || Date.now() - userScroll < 2500) return;
+    const box = scrollBox(svg), br = box ? box.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+    let top = Math.max(0, br.top), bottom = Math.min(window.innerHeight, br.bottom);
+    // Feste Leisten unten (Navigation, Dock) und oben (Vorschau Leiste) abziehen
+    document.querySelectorAll('.nav, .rm-dock, .preview-bar').forEach((b) => {
+      if (!b.getClientRects().length) return; const r = b.getBoundingClientRect(), pos = getComputedStyle(b).position;
+      if (pos !== 'fixed' && pos !== 'sticky') return;
+      if (r.top > window.innerHeight / 2) bottom = Math.min(bottom, r.top); else if (r.bottom < window.innerHeight / 2) top = Math.max(top, r.bottom);
+    });
+    const r = svg.getBoundingClientRect(), wrap = svg.closest('.nt-lines'), nx = wrap && svg.nextElementSibling, nr = nx ? nx.getBoundingClientRect() : r;
+    if (r.top >= top + 4 && nr.bottom <= bottom - 4) return;
+    const dy = r.top - top - 12; if (Math.abs(dy) < 4) return;
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (box) box.scrollBy({ top: dy, behavior }); else window.scrollBy({ top: dy, behavior });
   }
   // Sticking automatisch: alle Schritte mit einem Handschlag (nicht Bassdrum, nicht HiHat Fuß) der Reihe nach mit dem Muster füllen
   function autoStick(n, pattern) {
