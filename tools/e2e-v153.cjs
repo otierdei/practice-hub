@@ -19,16 +19,17 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
     await p.locator('[data-act=practice]').first().click(); await p.waitForSelector('section[aria-label=Leadsheet]');
     const order = await p.evaluate(() => { const yt = document.querySelector('.yt'), ls = document.querySelector('section[aria-label=Leadsheet]'); return !!(yt && ls && (yt.compareDocumentPosition(ls) & Node.DOCUMENT_POSITION_FOLLOWING)); });
     ok(order, who + ': Leadsheet direkt unter dem Video');
+    await p.click('[data-act=lsToggle]'); // ab ph-v155 zu bis zum Antippen
     ok(await p.locator('section[aria-label=Leadsheet] iframe[src*="drive.google.com/file/d/"][src$="/preview"]').count() === 1, who + ': PDF eingebettet');
     ok(await p.locator('[data-act=lsKey]').count() === 2, who + ': zwei Tonarten wählbar');
     const yt0 = await p.evaluate(() => { window.__yt = document.querySelector('.yt iframe'); return true; });
     const g = p.locator('[data-act=lsKey]').filter({ hasText: 'G' });
     await g.click();
-    ok(await g.getAttribute('aria-pressed') === 'true' && /Leadsheet · G/.test(await p.textContent('section[aria-label=Leadsheet] h3')), who + ': auf G umgeschaltet');
+    ok(await g.getAttribute('aria-pressed') === 'true' && /· G/.test(await p.textContent('[data-act=lsToggle]')), who + ': auf G umgeschaltet');
     ok(await p.evaluate(() => document.querySelector('.yt iframe') === window.__yt), who + ': Video läuft weiter (nicht neu geladen)');
     if (shots) { await p.locator('section[aria-label=Leadsheet]').scrollIntoViewIfNeeded(); await p.screenshot({ path: shots + '/v153-' + who + '-390.png' }); }
     await p.click('[data-act=minimize]'); await p.locator('[data-act=practice]').first().click(); await p.waitForSelector('section[aria-label=Leadsheet]');
-    ok(/Leadsheet · G/.test(await p.textContent('section[aria-label=Leadsheet] h3')), who + ': G bleibt gemerkt');
+    ok(/Leadsheet[^·]*· G/.test(await p.textContent('[data-act=lsToggle]')), who + ': G bleibt gemerkt');
     await p.close();
   }
   ok(!errs.length, 'Keine Seitenfehler ' + errs.join(' | '));
