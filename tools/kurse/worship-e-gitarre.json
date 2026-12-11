@@ -804,6 +804,583 @@
      "notes": "Geprüft 11.12.2026. 0:41 Walkthrough, 2:06 bis 2:38 Kurswerbung, 5:15 Playalong, 10:16 Teilabschnitte. Tonart Es, kein Capo, 90 BPM. Song Echo Holy ist vermutlich noch nicht in der Bibliothek (nicht verwechseln mit Echo von Elevation)."
     }
    ]
+  },
+  {
+   "level": 7,
+   "num": 40,
+   "title": "Ankerakkorde: ein Griff, der Bass wandert",
+   "body": "Ziel: Die typischen offenen Worship Akkorde spielen, bei denen oben Finger liegen bleiben und nur der Bass wechselt.\nInhalt: Viele moderne Worship Gitarristen nutzen pro Tonart eine Ankerform: Zwei Finger bleiben auf den hohen Saiten liegen (meist Grundton und Quinte der Tonart), unten wechselt der Bass zu 1, 4, 5 und 6m. Dadurch klingt jeder Wechsel weich und verbunden. Moll wird so oft zu m7, die 5 zu sus4.\nAuf der E Gitarre: leicht anschlagen, schwache Saiten dämpfen, wenig Gain. Mit Capo trägst du die Formen in jede Tonart (Grundkurs Level 4, Zahlen 7).\nÜbung (2 Wochen):\nWoche 1: Video 1 ab 3:08 Tonart G, dann ab 7:33 C. 1 5 6m 4 mit liegendem Anker, jeder Akkord ein Takt.\nWoche 2: Video 1 ab 12:16 Tonart E. Wer mehr will: Video 2 mit D (ab 13:20) und E (ab 16:01).\nCheck: Du spielst 1 5 6m 4 in G, C und E, und die zwei Ankerfinger heben nie ab.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "12 Akkorde für Modern Worship (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=H6RbDmKYtP8"
+    },
+    {
+     "kind": "video",
+     "title": "5 Akkordgruppen für Modern Worship (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=GRDZL2GIHsU"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Video 1 (34 Min): 0:00 Idee 1 4 5 6, 3:08 G, 7:33 C, 12:16 E, 19:44 weitere Akkorde, 29:58 Theorie. Video 2 nur optional, gleiche Idee mit mehr Tonarten: 4:02 G, 8:50 C, 13:20 D, 16:01 E, ab 21:01 Umstimmen (weglassen). PDF Werbung nur in Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "num": 41,
+   "title": "Stärker als Powerchords: vier Formen",
+   "body": "Ziel: Statt Standard Powerchords vier vollere Zweiklang und Dreiklang Formen nutzen.\nInhalt: Powerchords (Level 2) klingen schnell hart. Vier Alternativen, alle mit Grundton auf der A Saite:\n1. Quinte oben ohne Grundton: offen und hell.\n2. Grundton, Quinte, Grundton: breit, für den Refrain.\n3. Nur Grundton und Oktave: schlank und klar.\n4. Dezime: Grundton tief und Terz eine Oktave höher, bei Moll nur mit Quinte.\nDamit spielst du 1 2m 4 5 6m, und gerade als einziger Gitarrist im Team füllt das den Raum, ohne zu matschen.\nÜbung (2 Wochen):\nWoche 1: Form 1 und 2 (ab 1:17 und 4:26), Form 3 (ab 6:28).\nWoche 2: Dezime (ab 8:08), dann Playalong Jesus Be the Name ab 10:04: Strophe Dezimen, Refrain Form 2.\nCheck: Du spielst dieselbe Folge mit allen vier Formen und erklärst, welche du im Refrain nimmst.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Schwache Akkorde mit 4 Formen ersetzen (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=eeTwVW1lbOQ"
+    },
+    {
+     "kind": "song",
+     "title": "Jesus Be The Name",
+     "song_title": "Jesus Be The Name"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 0:16 Standard Powerchords, 1:17 Form 1, 4:26 Form 2, 6:28 Form 3, 8:08 Dezime, 10:04 Playalong Jesus Be the Name. Formen werden in Cis gezeigt. Gratis PDF nur in Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "num": 42,
+   "title": "Ein Ton bewegt: sus2, sus4, add9, maj7",
+   "body": "Ziel: Aus jeder Triade sechs moderne Klangfarben machen.\nInhalt: Nimm eine Dur Triade aus Level 5 oder 6. Bewege einen einzigen Ton einen Schritt nach oben oder unten in der Tonleiter. Je nach Ton entsteht:\nGrundton hoch: add9 oder sus2. Grundton runter: maj7.\nTerz hoch: sus4 (add11). Terz runter: sus2.\nQuinte hoch: 6.\nOb der Schritt einen oder zwei Bünde groß ist, entscheidet die Tonleiter der Tonart. Weil der Bass den Grundton spielt, darfst du ihn oben auch weglassen (rootless).\nÜbung (2 Wochen):\nWoche 1: Ab 3:32 die sechs Bewegungen an E Dur. Ab 7:07 der Shortcut für jede Form.\nWoche 2: Folge 1 4 6m 5 in E (ab 10:33), dann 1 2m 6m 5 (ab 12:41). Pro Akkord höchstens eine Farbe.\nCheck: Du spielst zu E A C#m H je eine Farbe und sagst ihren Namen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Aus einfachen Triaden werden moderne Worship Akkorde (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=uudixheV1pI"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Neu (Okt. 2026), didaktisch stark. 0:58 Warum Triaden gleich klingen, 3:32 sechs Bewegungen, 7:07 Shortcut, 9:42 ohne Grundton, 10:33 1 4 6 5 in E, 12:41 1 2 6 5, 14:52 Spezialfälle, 17:12 Übeplan. PDF Hinweis bei 17:44."
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "num": 43,
+   "title": "Major 9 auf der 4",
+   "body": "Ziel: Den Major 9 Akkord kennen und wissen, wo er hingehört.\nInhalt: Der maj9 ist der typische schwebende Worship Klang. Er passt auf die 4, fast nie auf die 5. Bau: Nimm die Dur Triade der 4 (in A ist das D) und füge die große Septime und die None dazu. In A: Dmaj9 = D Fis A Cis E.\nDieselbe Form kannst du höher und tiefer verschieben und auch auf der 1 als add9 Farbe nutzen.\nÜbung (1 Woche):\nSchritt 1: Ab 1:13 den Griff aus der D Triade bauen.\nSchritt 2: Ab 2:26 im Song Kontext in A: 1 4 6m 5, nur die 4 als maj9.\nSchritt 3: Ab 6:50 andere Lagen. Fortgeschrittene Formen ab 8:32 nur, wenn Schritt 1 bis 3 sitzen.\nCheck: Du spielst in A und in G eine Folge, in der nur die 4 als maj9 klingt.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Der Major 9 Akkord (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=gdj9AtkTCIs"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 0:16 Warum auf der 4, 1:13 Form bauen, 2:26 im Song (A), 6:50 andere Lagen, 8:32 fortgeschritten. Ab ca. 12:11 15 s Kurswerbung."
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "num": 44,
+   "title": "Farben im Song: Spannung und Auflösung",
+   "body": "Ziel: Farbtöne bewusst einsetzen und wieder auflösen.\nInhalt: In E über 1 5 2m 4 (E H Fism A) und 6m 4 1 5 (Cism A E H). Das Video zeigt erst die Demo, dann jeden Griff: Esus mit None, Hsus4, Fism7, Asus mit None, Cism7. Quarte, Septime und None sind Farbtöne. Die Kunst ist, Spannung aufzubauen und sie zum Taktende oder zum nächsten Teil aufzulösen.\nWeniger ist mehr: Im Bandkontext reicht oft ein Farbakkord pro Zeile.\nÜbung (2 Wochen):\nWoche 1: Ab 5:11 Esus9, ab 7:30 Hsus4, ab 10:35 Asus9.\nWoche 2: Ab 16:18 Spannung und Auflösung. Eigene Version von 6m 4 1 5 in E mit genau zwei Farbakkorden.\nCheck: Du spielst 6m 4 1 5 in E, und jede Spannung löst sich hörbar auf.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Triaden ausschmücken für Modern Worship (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=zO7SeAiEDw4"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:32 Folgen, 4:27 Farbcodes, 5:11 Esus9, 7:30 Bsus4, 10:35 Asus9, 16:18 Spannung und Auflösung. Englische Namen: B ist H, F# ist Fis, C#m ist Cism. Mittel bis schwer, nach Ein Ton bewegt."
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "num": 45,
+   "title": "Offene Triaden: Klang wie Streicher",
+   "body": "Ziel: Offene Triaden für Pads und Flächen spielen.\nInhalt: Bei der offenen Triade liegen die drei Töne weiter auseinander, meist mit einer Saite dazwischen, die gedämpft wird. Das klingt wie ein Streichersatz und passt in leise Teile, Intros und Bridges. Die Formen sind verschiebbar wie Barréakkorde. Es gibt Dur und Moll, je mit Grundton auf drei Saiten, also sechs Formen.\nMit Hall und Delay aus Level 8 werden daraus Flächen. Darum ist diese Lektion die Brücke zum Sound Level.\nÜbung (2 Wochen):\nWoche 1: Ab 4:07 Theorie und Form in C, dann D, Em, G (C D Em G).\nWoche 2: Umkehrungen (ab 7:54), Moll Formen (ab 9:01), alle sechs Formen (ab 10:16). Langsam anschlagen, Akkord klingen lassen.\nCheck: Du spielst C D Em G mit offenen Triaden in einer Lage, und die gedämpfte Saite bleibt still.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Ambient Akkorde mit offenen Triaden (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=IJb6Lu2o_D4"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Älter (2018), Klangbeispiel mit Hall und Delay. 1:09 Warum, 3:45 Demo, 4:07 Theorie, 7:54 Umkehrungen, 9:01 Moll, 10:16 sechs Formen. Ab 11:19 ca. 1 Min Werbung für Gratis Workshop."
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "num": 46,
+   "title": "Abschluss Song: Graves Into Gardens mit eigenen Farben",
+   "body": "Ziel: Einen Song mit Ankerakkorden und Farbtönen selbst einrichten.\nInhalt: Graves Into Gardens (Elevation Worship). Das Video ist ein Playthrough ohne Erklärung, es ist dein Hörvorbild. Deine Aufgabe ist der eigene Part:\n1. Zahlen Chart schreiben (Level 3).\n2. Strophe: Ankerakkorde, leise.\n3. Refrain: Formen aus Stärker als Powerchords.\n4. Bridge: offene Triaden, dann steigern.\n5. Höchstens zwei Farbakkorde (sus, add9, maj9 auf der 4).\nÜbung (2 Wochen):\nWoche 1: Playthrough hören, Teile notieren (Strophe 0:21, Refrain 1:03, Bridge 1:42). Chart schreiben.\nWoche 2: Deinen Part zum Original spielen und aufnehmen.\nCheck: Du spielst Graves Into Gardens mit eigenem Part und erklärst, wo welche Farbe sitzt.\nMilestone Level 7: Du spielst moderne Worship Akkorde und setzt Farben bewusst.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Graves Into Gardens, E Gitarre Playthrough (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=9shv3g9h7cw"
+    },
+    {
+     "kind": "song",
+     "title": "Graves Into Gardens",
+     "song_title": "Graves Into Gardens"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Nur Playthrough ohne Transkript und ohne Erklärung, Teile laut Beschreibung: 0:21 Strophe 3, 0:41 Strophe 4, 1:03 Refrain, 1:42 Bridge. Tonart nicht genannt. Beschreibung wirbt für Gratis Challenge."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 47,
+   "title": "Warum es sonntags anders klingt",
+   "body": "Ziel: Verstehen, warum ein Sound zu Hause gut und in der Kirche schlecht klingen kann.\nInhalt: Zu Hause hörst du leise, nah und allein. In der Kirche läuft dein Signal über Mischpult und PA in einen großen Raum. Darum:\n1. Freunde dich mit dem Tontechniker an und frag, was er hört.\n2. Stell Patches im Raum bei Spiellautstärke ein, nie nur mit Kopfhörer.\n3. Lass EQ und Kompressor am Mischpultkanal erst einmal neutral, dann gemeinsam einstellen.\n4. Gain Staging: Jedes Gerät in der Kette gibt ungefähr die Lautstärke weiter, die es bekommt.\nDas gilt für Amp mit Pedalen genauso wie für Helix, HX Stomp oder POD Go.\nÜbung (1 Woche):\nSchritt 1: Video ab 0:41.\nSchritt 2: Nach der nächsten Probe den Techniker fragen: Wie klingt meine Gitarre im Raum? Antwort aufschreiben.\nSchritt 3: Deinen Clean Sound im Raum bei Bandlautstärke nachstellen.\nCheck: Du nennst drei Dinge, die du nach dem Gespräch mit dem Techniker geändert hast.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Warum deine Gitarre in der Kirche schlecht klingt (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=XiBVUFBn2EU"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Gesprächsstil, keine Geräte Einstellungen. 0:41 Hauptgrund, 2:54 Vorschläge, 3:32 Gespräch mit dem Techniker, 9:22 Patches im Raum einstellen. Keine Werbung."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 48,
+   "title": "Drive: Gain Staging und Overdrive",
+   "body": "Ziel: Einen klaren Clean Sound bauen und Overdrive gezielt einsetzen.\nInhalt: Zuerst der Clean Sound: Amp knapp vor dem Zerren. Dann die Drives:\n1. Kompressor macht leise Töne gleichmäßiger.\n2. 808 Typ (Tube Screamer): mittiger, leichter Drive, gut für Rhythmus.\n3. Klon Typ: offen, viel Volumen, oft als Drive, der immer an ist.\n4. Rat oder Distortion: mehr Zerre für große Refrains.\nStapeln: Ein leichter Drive vor einem zweiten ergibt Steigerung in Stufen, Strophe, Refrain, Bridge.\nReihenfolge: Stimmgerät, Kompressor, Drives, dann Modulation, Delay, Hall. Das gilt für Pedalboards und Multieffekte gleich.\nÜbung (2 Wochen):\nWoche 1: Ab 2:29 Clean und Gain Staging, ab 5:57 808, ab 11:49 Klon. Mit deinem Gear nachbauen.\nWoche 2: Ab 18:37 Stapeln, ab 20:22 Signalkette. Drei Stufen für einen Song bauen.\nCheck: Du zeigst drei Gain Stufen und deine Signalkette und erklärst, wofür jede Stufe ist.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Overdrive Guide (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=vbEw27CfJlU"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Gesponsert (Creation, Foxpedal), Hinweis ab 0:39. Mit HX Stomp XL und Pedalen, gilt für beide Welten. 2:29 Clean, 5:57 808, 11:49 Klon, 15:52 Rat, 18:37 Stapeln, 20:22 Signalkette, 26:53 Ambient Lead. Kern bis ca. 25:00."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 49,
+   "title": "Delay richtig einstellen",
+   "body": "Ziel: Delay im Tempo des Songs einstellen und die drei Grundregler beherrschen.\nInhalt: Delay ist der wichtigste Effekt im Worship.\nZeit: Immer im Tempo. Viertel = 60000 durch BPM in Millisekunden. Punktierte Achtel = 45000 durch BPM. Beispiel 72 BPM: Viertel 833 ms, punktierte Achtel 625 ms. Am einfachsten mit Tap Tempo.\nFeedback: Wie oft es wiederholt. Wenig für Rhythmus, viel für Flächen.\nMix: Wie laut die Wiederholung ist. Lieber zu wenig als zu viel.\nDazu Low Cut und High Cut, damit das Delay hinter der Gitarre bleibt und nicht mit dem Gesang kämpft.\nÜbung (2 Wochen):\nWoche 1: Ab 2:48 Tempo und Notenwert, ab 6:34 Feedback, ab 8:17 Mix, ab 10:27 EQ. Ein Viertel Delay und ein punktiertes Achtel Delay für 72 BPM speichern.\nWoche 2: Ab 17:02 Delay Typen, ab 27:43 häufige Fehler. Die Oktaven aus Level 4 mit punktiertem Achtel spielen.\nCheck: Du stellst für ein genanntes Tempo in unter einer Minute ein punktiertes Achtel Delay ein.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Delay richtig einstellen (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=123jqBZZriw"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Mit Helix gezeigt, gilt für jedes Delay. 2:48 Tempo, 6:34 Feedback, 8:17 Mix, 10:27 EQ (High Cut ca. 4,2 kHz), 17:02 Typen, 22:29 Ping Pong, 27:43 Fehler. Lang, Teile reichen. Werbung nur in Beschreibung. Formeln im Text von Claude ergänzt."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 50,
+   "title": "Hall: Raum für die Gitarre",
+   "body": "Ziel: Die Regler eines Hallgeräts verstehen.\nInhalt: Die Regler sind bei fast jedem Hall gleich, ob Pedal oder Multieffekt:\nDecay: wie lange der Hall klingt.\nPre Delay: kurze Pause vor dem Hall, damit der Anschlag klar bleibt.\nMix: Anteil des Halls.\nTone: hell oder dunkel.\nModulation: leichtes Schweben.\nTypen: Room klein und nah, Hall groß, Shimmer legt eine Oktave darüber, gut für Flächen.\nMerksatz: Rhythmus Parts kurzer Hall, Flächen und Swells langer Hall.\nÜbung (1 Woche):\nSchritt 1: Ab 3:29 Regler, ab 4:24 Pre Delay.\nSchritt 2: Ab 9:19 Swell und ab 10:47 Shimmer anhören und nachstellen.\nSchritt 3: Zwei Presets speichern: Rhythmus und Fläche. Offene Triaden aus Level 7 mit dem Flächen Preset.\nCheck: Du erklärst Decay, Pre Delay und Mix und zeigst beide Presets.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Hall Grundlagen (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=_XKV2se9xTA"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Mit Strymon BigSky, gilt für jeden Hall. 1:13 Was Hall ist, 3:29 Regler, 4:24 Pre Delay, 7:07 Modulation, 9:19 Swell, 10:47 Shimmer, 12:04 Zusammenfassung. Rabattcode und Kurslinks nur in Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 51,
+   "title": "Swells: Töne einblenden",
+   "body": "Ziel: Akkorde und Einzeltöne ohne hörbaren Anschlag einblenden.\nInhalt: Beim Swell schlägst du bei zugedrehter Lautstärke an und drehst dann auf. Mit dem kleinen Finger am Volume Poti oder mit einem Volume Pedal. Dazu langes Delay und Hall, dann entsteht eine Fläche.\nEinzelton Swells: Spiele nur Akkordtöne (über D G Hm A zum Beispiel Fis, G, Fis, A). Dann Phrasierung mit Hammer on und Slide.\nMultieffekt: Im Video 1 liegen vier Effekte auf einem Taster (zwei Delays, Shimmer, großer Hall), Trails an, damit nichts abreißt.\nÜbung (2 Wochen):\nWoche 1: Video 2 ab 1:32 Technik, ab 2:42 Akkordtöne, ab 3:42 Phrasierung.\nWoche 2: Video 1 ab 0:42: Swell Patch in deinem Gerät nachbauen oder mit Pedalen langes Delay plus Hall. Dann offene Triaden aus Level 7 einblenden.\nCheck: Du spielst vier Akkorde und vier Einzeltöne als Swell, ohne dass man den Anschlag hört.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Ambient Swell mit Helix (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=ZLJeGaMVV9s"
+    },
+    {
+     "kind": "video",
+     "title": "Einzelton Swells (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=TC40SKeCdDI"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Helix Video (2016, 4 Min): 0:42 Delay 1 (800 ms), 1:06 Delay 2 (1200 ms), 1:14 Hall, 1:48 Klang. Patch gratis ab 2:58. Swells (2018): 1:32 Technik, 2:42 Akkordtöne, 3:42 Phrasierung, ab 5:11 Hinweis Gratis Challenge."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 52,
+   "title": "Multieffekt oder Pedalboard: Helix, HX Stomp, POD Go",
+   "body": "Ziel: Wissen, was ein Multieffekt kann, und einen Ambient Patch Schritt für Schritt bauen.\nInhalt: Helix, HX Stomp und POD Go klingen gleich, sie unterscheiden sich in Anschlüssen, Rechenleistung und Tastern. POD Go: alles in einem, günstig, aber kein zweiter Amp. HX Stomp: klein, passt auf ein Pedalboard und kann dort Amp oder nur Effekte sein. Mit Amp und Pedalen gilt dieselbe Kette aus der Drive Lektion.\nAmbient Patch in Video 2: Kompressor, Pitch Delay, Delay 1 mit viel Feedback eine Oktave höher, Delay 2 als Viertel mit wenig Mix, zum Schluss Hall mit Pre Delay.\nÜbung (2 Wochen):\nWoche 1: Video 1 ab 1:37 Klang, 7:18 Grenzen, 22:19 POD Go gegen HX Stomp. Deine eigene Kette aufzeichnen.\nWoche 2: Video 2 ab 2:33 den Ambient Patch nachbauen. Mit Pedalen: zwei Delays plus Hall hintereinander.\nCheck: Du zeigst deine Kette und einen eigenen Ambient Sound und erklärst jedes Glied.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Line 6 POD Go im Test (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=L6f4slSLGlo"
+    },
+    {
+     "kind": "video",
+     "title": "Ambient Sound Schritt für Schritt (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=IzXSPv2YNEs"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. POD Go (26 Min, Review): 1:37 Klang wie Helix, 3:08 Hardware, 7:18 Grenzen, 11:20 Editor, 22:19 gegen HX Stomp, ab 25:45 Patch Werbung. Ambient Patch (Helix): 2:33 Kompressor, 3:46 Pitch, 4:44 Delay 1, 6:00 Delay 2, 6:52 Hall, 8:10 Pre Delay. Vertiefung HX Stomp mit Pedalboard: mFkEPeE6JjE ab 17:43 (nicht im Kurs)."
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "num": 53,
+   "title": "Abschluss Song: Goodness of God mit eigenem Sound",
+   "body": "Ziel: Für einen ganzen Song Sounds bauen und im Song umschalten.\nInhalt: Goodness of God (Bethel), im Video in G gespielt, ein Halbton unter dem Original. Das Video ist ein Playthrough mit Helix, dein Hörvorbild. Baue dir drei Sounds:\n1. Strophe: Clean mit kurzem Hall, Swells oder offene Triaden.\n2. Refrain: leichter Drive, punktiertes Achtel Delay im Songtempo.\n3. Bridge: zweiter Drive dazu, mehr Delay Mix.\nSchreib dir auf, an welcher Stelle du welchen Taster trittst.\nÜbung (2 Wochen):\nWoche 1: Playthrough hören, Sounds bauen, Umschaltpunkte ins Zahlen Chart schreiben.\nWoche 2: Ganzer Song zum Original mit Umschalten, einmal aufnehmen.\nCheck: Du spielst Goodness of God mit drei Sounds und schaltest ohne Lücke um.\nMilestone Level 8: Du baust Drive, Delay, Hall und Swells für einen Song, mit Pedalen oder Multieffekt.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Goodness of God, E Gitarre mit Helix (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=1Lci8LmMSRU"
+    },
+    {
+     "kind": "song",
+     "title": "Goodness of God (Güte von Gott)",
+     "song_title": "Goodness of God (Güte von Gott)"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Nur Playthrough ohne Transkript. Tonart G, ein Halbton unter Original. Helix Patch zum Kauf verlinkt (nicht nötig)."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 54,
+   "title": "Die Melodie doppeln",
+   "body": "Ziel: Die wichtigste Lead Technik im Worship: die Gesangsmelodie mitspielen.\nInhalt: Bevor du Soli erfindest, spiel die Melodie mit. Vier Stufen:\n1. Melodie als Einzelton.\n2. Dieselbe Melodie als Oktave (Level 4).\n3. Oktave mit Achteln im Abschlag: Melodie und Rhythmus zugleich.\n4. Quinte dazu oder dreistimmiger Powerchord für den großen Refrain.\nGerade im Refrain trägt das die Gemeinde mit, weil alle die Melodie kennen.\nÜbung (2 Wochen):\nWoche 1: Ab 0:13 Technik, ab 1:43 Beispiel No One Like the Lord, ab 2:41 Oktave, ab 3:12 mit Rhythmus.\nWoche 2: Ab 4:45 Battle Belongs (Des Dur, im Refrain nur drei Töne). Dann die Melodie eines Songs aus deiner Setlist in vier Stufen.\nCheck: Du spielst einen Refrain in allen vier Stufen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Die wichtigste Technik für starke Lead Lines (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=zy0TysXNC5o"
+    },
+    {
+     "kind": "song",
+     "title": "battle belongs",
+     "song_title": "battle belongs"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 0:13 Technik, 1:43 No One Like the Lord, 2:41 Oktave, 3:12 mit Rhythmus, 4:45 Battle Belongs (Des), 7:31 dreistimmiger Powerchord. Ab 8:13 ca. 25 s Kurswerbung."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 55,
+   "title": "Melodie mit Artikulation",
+   "body": "Ziel: Eine Gesangsmelodie wie ein Sänger formen.\nInhalt: Dieselben Töne klingen anders, je nachdem wie du sie spielst: Anschlag, Hammer on, Slide, Vibrato. Das Video zeigt zwei Melodien. Die erste läuft in A über die Akkorde D E H Fism A. Denk die Töne als Intervalle: A ist über D die Quinte, über Fism die kleine Terz. So weißt du, warum ein Ton passt.\nÜbung (2 Wochen):\nWoche 1: Ab 1:58 Melodie 1, ab 3:17 Artikulation, ab 4:54 das Muster Anschlag, Anschlag, Anschlag, Hammer on, Slide.\nWoche 2: Ab 8:48 Melodie 2. Dann eine Melodie aus deiner Setlist mit mindestens einem Slide und einem Hammer on pro Zeile.\nCheck: Du spielst eine Melodie, und man hört Slides und Hammer ons wie beim Singen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Gesangsmelodien als Gitarrenpart (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=PXKDWh4M0p0"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:58 Melodie 1 (A), 3:17 Technik, 4:54 Muster, 8:48 Melodie 2, 10:55 Philosophie. Tabs und Backing Track in der Beschreibung (Academy). Songnamen im Video unklar."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 56,
+   "title": "Leads aus Akkordformen",
+   "body": "Ziel: Lead Töne direkt aus dem Akkordgriff holen und einen Ton rhythmisch spielen.\nInhalt: Du musst für Leads nicht in eine Tonleiter springen. Im Barré Griff (F Form) oder in der D Form liegen die passenden Töne schon unter deinen Fingern. Beispiel The Stand: Pre Chorus D E Fism nur auf H und D Saite, Slide vom 5. in den 7. Bund.\nVideo 2 zeigt das Gegenteil: ein einziger Ton (A in A Dur) rhythmisch gespielt, dann mit wenigen Zusatztönen. Das trägt Strophen, ohne zu stören.\nÜbung (2 Wochen):\nWoche 1: Video 1 ab 0:17 und ab 1:47 The Stand. Über D E Fism nur Töne aus dem Griff.\nWoche 2: Video 2 ab 1:22 Riff mit einem Ton. Dann über einen Song: Strophe ein Ton rhythmisch, Pre Chorus Leads aus dem Griff.\nCheck: Du spielst über drei Akkorde einen Lead nur aus Griff Tönen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Lead Lines aus Akkordformen (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=dXi9EgBb8uU"
+    },
+    {
+     "kind": "video",
+     "title": "Einzelton Rhythmus und Lead Lines (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=d8wn2N6GBvg"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Beide 2015, älter. Video 1: 0:17 Barré als Lead, 1:47 The Stand, 2:44 H und D Saite, 6:56 sieben Töne pro Tonart. Video 2: 0:17 Idee, 1:22 Riff, 2:14 Ton A rhythmisch, Shop Link am Ende."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 57,
+   "title": "Lead mit punktiertem Achtel",
+   "body": "Ziel: Eine einfache Linie mit punktiertem Achtel Delay zum Galoppieren bringen.\nInhalt: Der bekannte Worship Klang (The Edge, Brewster, Tomlin): Du spielst Achtel, das Delay mit punktierter Achtel füllt die Lücken, es klingt wie Sechzehntel. Die Linie selbst ist simpel: in A Dur im 5. Bund zwischen hoher E und H Saite wechseln, 4. Bund mit dem Zeigefinger, dann Sprung in den 7. Bund. Grundlage ist die A Dur Tonleiter (Grundkurs).\nDelay Zeit aus Level 8: 45000 durch BPM.\nÜbung (1 Woche):\nSchritt 1: Ab 2:28 Tonleiter, ab 2:42 Griffe, erst ohne Delay zum Klick.\nSchritt 2: Ab 4:16 mit Delay. Achtel exakt auf den Klick, sonst verschwimmt es.\nSchritt 3: Dieselbe Idee mit einer Linie in G.\nCheck: Mit Delay klingt deine Achtel Linie wie durchgehende Sechzehntel.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Lead Lines mit A Dur und punktiertem Achtel (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=ABNNRSG6QuE"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 2014, mit POD HD. 1:06 Delay, 2:28 Tonleiter, 2:42 Griffe, 4:16 mit Delay. Ab 5:50 ca. 1 Min Werbung für Pads."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 58,
+   "title": "Ein Ton pro Akkord: Lead aus Triaden",
+   "body": "Ziel: Mit Triaden aus Level 5 und 6 eine Lead Linie bauen.\nInhalt: In C über 1 4 6m 5 (C F Am G) wählst du pro Akkord einen Ton aus seiner Triade. Spannend: Derselbe Ton ändert seine Rolle. E ist über C die Terz, über Am die Quinte. Wenn du Töne findest, die über zwei Akkorde passen, klingt die Linie ruhig und verbunden. Mit einem Swell (Level 8) wird daraus eine Fläche.\nÜbung (2 Wochen):\nWoche 1: Ab 1:15 Folge, ab 1:45 Triadenformen. Pro Akkord einen Ton wählen und eine Linie aus vier Tönen bauen.\nWoche 2: Ab 6:05 Swell auf dem Akkordton, ab 6:37 Theorie. Drei verschiedene Linien über dieselbe Folge.\nCheck: Du spielst drei Linien über C F Am G und nennst bei jedem Ton seine Rolle im Akkord.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Lead Lines aus Triaden (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=ZXQ-q4g4MI8"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 2021. 1:15 Folge, 1:45 Triadenformen, 6:05 Swell, 6:37 Theorie, 9:55 Ausblick auf Teil 2. Werbung nur in Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 59,
+   "title": "Akkordtöne, Spannung, Rhythmus",
+   "body": "Ziel: Linien aus Akkordtönen bauen und mit wenigen Tonleitertönen Spannung erzeugen.\nInhalt: Akkordtöne sind sichere Töne. Einzelne Töne aus der Tonleiter dazwischen erzeugen Spannung, die sich zum nächsten Akkordton auflöst. Das Video arbeitet in E über E H Fism A und Cism A E H. Dazu synkopierte Rhythmen, damit die Linie nicht nach Übung klingt. Pentatonik aus dem Grundkurs hilft, aber hier denkst du vom Akkord aus.\nÜbung (2 Wochen):\nWoche 1: Ab 3:12 E H Fism A, ab 5:24 Griffe und Anschlag.\nWoche 2: Ab 9:11 Cism A E H, ab 13:08 Synkopen, ab 18:06 Spannung und Auflösung. Eine eigene Linie mit genau zwei Spannungstönen.\nCheck: Du spielst eine Linie über E H Fism A, in der jeder Spannungston aufgelöst wird.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Deine Akkordformen sind schon Lead Lines (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=Vdcx7w90T4w"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 2025, 22 Min. 3:12 E B F#m A, 5:24 Griffe, 9:11 C#m A E B, 13:08 Synkopen, 18:06 Spannung. Ab ca. 14:03 einige Minuten Andacht Teil, ab 19:18 Academy Werbung. Nach Ein Ton pro Akkord."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 60,
+   "title": "Gegenmelodie aus Triaden",
+   "body": "Ziel: Eine kleine Gegenmelodie bauen, die in vielen Songs passt.\nInhalt: Ein Lick aus Triadentönen über 1 6m 4 5, im Video in Des. Weil es den Akkordtönen folgt und nicht der Pentatonik, kannst du es in andere Songs übertragen, zum Beispiel How Great Is Our God und Same God (in H). Eine Gegenmelodie spielt in den Pausen der Sänger, nie über die Melodie.\nÜbung (2 Wochen):\nWoche 1: Ab 1:11 Triaden Gedanke, Lick in Des lernen, dann in G und A.\nWoche 2: Ab 2:45 auf andere Songs, ab 5:13 Gegenmelodie. In einem Song aus der Setlist das Lick nur in Gesangspausen spielen.\nCheck: Du spielst das Lick in drei Tonarten und setzt es in einem Song nur in Pausen ein.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Lead Lines mit einer Profi Melodie (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=wG_Co9dtk1A"
+    },
+    {
+     "kind": "song",
+     "title": "Same god",
+     "song_title": "Same god"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:11 Triaden Gedanke, 2:45 auf andere Songs, 3:55 How Great Is Our God, 4:02 Tonart H, 5:13 Gegenmelodie, 6:58 Fazit. Original Song des Licks wird nicht genannt. Werbung nur in Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 9,
+   "num": 61,
+   "title": "Abschluss Song: This Is Amazing Grace mit Lead Lines",
+   "body": "Ziel: Einen ganzen Song mit Melodie, Leads und Sounds spielen.\nInhalt: This Is Amazing Grace (Phil Wickham). Das Video ist ein Playthrough mit Helix Snapshots, dein Hörvorbild. Baue deinen Part:\n1. Intro und Zwischenspiele: Lead aus Akkordtönen oder Triaden.\n2. Strophe: ein Ton rhythmisch oder Swells.\n3. Refrain: Melodie doppeln in Oktaven mit punktiertem Achtel.\n4. Bridge: steigern mit Drive.\nÜbung (2 Wochen):\nWoche 1: Playthrough hören, Zahlen Chart schreiben, Lead Stellen markieren.\nWoche 2: Ganzer Song zum Original, einmal aufnehmen und Oti mitbringen.\nCheck: Du spielst den Song komplett mit mindestens drei Lead Techniken aus diesem Level.\nMilestone Level 9: Du spielst Melodien und Lead Lines, die dem Song dienen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "This Is Amazing Grace, E Gitarre mit Helix (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=mDcauspDkw8"
+    },
+    {
+     "kind": "song",
+     "title": "This is amazing grace",
+     "song_title": "This is amazing grace"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Nur Playthrough mit Helix Patch Vorstellung, kein Transkript, Tonart nicht geprüft. Patch kostenpflichtig verlinkt (nicht nötig)."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 62,
+   "title": "Eigener Part 1: erst hören, dann spielen",
+   "body": "Ziel: Einen eigenen Gitarrenpart planen, bevor du die Gitarre in die Hand nimmst.\nInhalt: Schritt 1 ist Hören. Zeichne die Dynamik Kurve des Songs: Intro, Strophe, Refrain, Drop, Bridge, Aufbau. Wo wird es leiser, wo lauter? Viele Songs folgen ähnlichen Mustern, darum kannst du nach etwas Übung vorhersagen, was kommt. Denk an deine Band: Schlagzeug, Bass, Akustik, Keys und du als einzige E Gitarre.\nÜbung (2 Wochen):\nWoche 1: Ab 1:04 erster Schritt, ab 3:03 Songaufbau vorhersagen, ab 4:45 erstes Hören.\nWoche 2: Für zwei Songs aus der Setlist die Kurve zeichnen (Kästchen pro Teil, Höhe = Lautstärke) und notieren, welche Technik aus Level 4 bis 9 du wo spielst.\nCheck: Du bringst zwei Dynamik Kurven mit Plan in die Stunde.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Eigener Gitarrenpart, Schritt 1 (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=coH7Ard66eI"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 2025. 1:04 Erster Schritt, 3:03 Songaufbau vorhersagen, 4:45 erstes Hören, 9:21 Dynamik am Ende, 10:56 Form. Beispiel Crowns Down. Schritt 2 als eigenes Video, nicht geprüft. Keine Werbung."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 63,
+   "title": "Neue Songs schnell lernen",
+   "body": "Ziel: Einen neuen Song in kurzer Zeit spielbereit haben.\nInhalt: Drei Schritte:\n1. Zukunft vorhersagen: Form erkennen, bevor du übst.\n2. Den Refrain zuerst meistern, er kommt am häufigsten.\n3. Mut zu langweiligen Parts: Ein einfacher, sicherer Part ist besser als ein wackeliger schöner.\nBeispiel im Video: One and Only (TAYA, Cody Carnes), in G mit C D G/H Em.\nÜbung (2 Wochen):\nWoche 1: Ab 1:40 Vorhersagen, ab 13:29 Refrain, ab 17:01 langweilige Parts.\nWoche 2: Einen Song, den du noch nicht kennst, mit diesen drei Schritten in 30 Minuten lernen. Zeit stoppen.\nCheck: Du spielst einen neuen Song nach einer Woche sicher, Refrain zuerst.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Neue Worship Songs schnell lernen (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=aZm6RHsqxTI"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Dez. 2026. 1:40 Vorhersagen, 13:29 Refrain, 17:01 langweilige Parts, 22:23 Playthrough. Ab 24:18 kurz Werbung. Chart im Shop (nicht nötig)."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 64,
+   "title": "Wenn der Song keine Gitarre hat",
+   "body": "Ziel: Für Songs ohne E Gitarre im Original trotzdem einen passenden Part finden.\nInhalt: Drei Wege und ein Bonus:\n1. Die Melodie spielen (Level 9).\n2. Den Grundton der Tonart halten und an passender Stelle einen Halbton fallen lassen.\n3. Akkorde, aber nicht wie die Akustik: arpeggiert oder langsam geharkt.\n4. Eine Worship Triade oder offene Triade (Level 6 und 7).\nBonus: Swells, oder gar nicht spielen. Stille ist auch ein Part.\nÜbung (1 Woche):\nSchritt 1: Ab 1:11 Melodie, 1:50 Grundton, 4:33 Akkorde, 5:26 Worship Triade, 9:19 nicht spielen.\nSchritt 2: Einen Klavier Song aus der Setlist nehmen und zwei der vier Wege ausprobieren.\nCheck: Du zeigst für einen Song ohne Gitarre zwei Parts und sagst, welcher dem Song besser dient.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Was spielen, wenn der Song keine Gitarre hat (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=PG_RbYFWAfk"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:11 Melodie, 1:50 Grundton halten, 4:33 Akkorde, 5:26 Worship Triade, 9:19 nicht spielen. Beispiel Behold (Phil Wickham). Keine Werbung."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 65,
+   "title": "Zwei Gitarren, ein Sound",
+   "body": "Ziel: Mit einer zweiten Gitarre Parts aufteilen, statt dasselbe zu spielen.\nInhalt: Über G Em C D zeigt das Video zwei Parts, die zusammen einen Klang ergeben: Gitarre 1 spielt eine aufsteigende Einzeltonlinie, Gitarre 2 Powerchords mit gedämpften Saiten, später offene Triaden. Regel: verschiedene Lagen, verschiedene Rhythmen, verschiedene Rollen. Mit der Akustik gilt dasselbe: Sie spielt voll, du spielst wenig und hoch.\nÜbung (2 Wochen):\nWoche 1: Ab 1:15 Einzelton, ab 3:27 Powerchords und Dämpfen, ab 7:59 offene Triaden. Beide Parts lernen.\nWoche 2: Mit Oti oder einem anderen Gitarristen: einer spielt Part 1, einer Part 2, dann tauschen. Danach für einen Setlist Song zwei Parts aufteilen.\nCheck: Ihr spielt zu zweit einen Song mit aufgeteilten Parts, und keiner verdoppelt den anderen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Zwei Parts, ein Sound (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=daFUHWD1Jz4"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:15 Einzelton, 3:27 Powerchords und Dämpfen, 7:59 offene Triaden, 11:35 zusammen. Ab 11:50 ca. 1 Min Werbung für Tabs."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 66,
+   "title": "Im Team: Absprache, Stimmen, Board",
+   "body": "Ziel: Gut vorbereitet in Probe und Gottesdienst kommen.\nInhalt: Praxistipps aus dem Alltag einer Worship Band:\n1. Parts vorher mit dem anderen Gitarristen absprechen.\n2. Alle Gitarren vor der Probe stimmen, Stimmgerät im Board.\n3. Sounds und Taster für jeden Song vorher programmieren.\n4. Parts mit Proben Mixen oder MultiTracks Rehearsal Mix lernen.\n5. Auf den Musikalischen Leiter hören: Ansagen im In Ear sind wichtiger als dein Part.\nÜbung (1 Woche):\nSchritt 1: Video ab 0:33 bis zum Ende.\nSchritt 2: Für den nächsten Sonntag eine Liste: Song, Tonart, Capo, Sound pro Teil, Absprache mit wem.\nSchritt 3: Liste in die Probe mitnehmen und danach ergänzen.\nCheck: Du kommst mit fertiger Liste und programmierten Sounds zur Probe.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Tipps für die E Gitarren Parts im Team (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=7gQp-5PSFKI"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Vlog Stil. 0:33 Absprache, 1:45 Stimmen, 3:46 Pedalboards, 6:46 Werkzeuge für Parts, 11:38 Fazit. Keine Werbung."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 67,
+   "title": "Dein Übeplan als E Gitarrist",
+   "body": "Ziel: Selbstständig weiter üben, wenn der Kurs vorbei ist.\nInhalt: Sechs Stellschrauben machen aus einer Akkordfolge viele Übungen: Tonart, Folge, Griffart (Diads, Triaden, Oktaven), Rhythmus, Dynamik, Verzierung. Ändere jeden Tag eine Stellschraube und du übst den ganzen Kurs immer wieder neu. Wichtig ist das Ziel: dem Song dienen, nicht zeigen, was man kann.\nÜbung (laufend, 15 Minuten am Tag):\nMontag Tonart, Dienstag Folge, Mittwoch Griffart, Donnerstag Rhythmus, Freitag Dynamik und Verzierung. Samstag Song der Woche.\nVideo: ab 2:26 die sechs Variablen, ab 5:51 in C, ab 16:13 Tonarten, ab 21:04 Triaden und Oktaven, ab 26:08 dem Song dienen.\nCheck: Du zeigst deinen Wochenplan und spielst eine Folge mit drei geänderten Stellschrauben.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Griffbrett Freiheit: Übeplan (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=RoG1nUDIlww"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 35 Min, geprüft am 11.12. in Etappe 2. 2:26 sechs Variablen, 5:51 C Dur, 12:53 neue Folgen, 16:13 Tonarten, 21:04 Triaden und Oktaven, 26:08 dem Song dienen. Werbung nur in Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 10,
+   "num": 68,
+   "title": "Kursabschluss: Build My Life mit deinem Part",
+   "body": "Ziel: Einen ganzen Song komplett selbst einrichten und mit Band spielen.\nInhalt: Build My Life (Passion), im Hörbeispiel in G. Wende alles an:\n1. Dynamik Kurve zeichnen (Eigener Part 1).\n2. Zahlen Chart schreiben (Level 3).\n3. Pro Teil Griffart wählen: Ankerakkorde, Diads, Triaden, offene Triaden.\n4. Sounds bauen und Umschaltpunkte festlegen (Level 8).\n5. Eine Lead Stelle: Melodie doppeln oder Gegenmelodie (Level 9).\n6. Wenn eine zweite Gitarre da ist: Parts aufteilen.\nÜbung (3 Wochen):\nWoche 1: Hörbeispiel, Kurve, Chart, Plan.\nWoche 2: Part üben, aufnehmen, anhören, verbessern.\nWoche 3: Mit Band oder zum Original vorspielen.\nCheck: Du spielst Build My Life mit eigenem Part in der Stunde oder in der Probe.\nMilestone Kurs: Du bist bereit, als E Gitarrist im Lobpreis zu spielen und eigene Parts zu bauen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Build My Life, E Gitarre Cover (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=C-CXGOv0VvQ"
+    },
+    {
+     "kind": "song",
+     "title": "Build my life",
+     "song_title": "Build my life"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Nur Playthrough mit Kemper, kein Transkript. Passion Version in G. Kemper Performance im Shop (nicht nötig)."
+    }
+   ]
   }
  ]
 }
