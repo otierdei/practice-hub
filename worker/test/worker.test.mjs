@@ -1391,7 +1391,8 @@ test('Kurs Worship E Gitarre: Import, zehn Level, Gitarrenkurs, Schüler sieht k
   assert.equal(r.status, 200);
   const c = (await w.call('/api/course', { course: 'worship' }, w.t)).data;
   assert.equal(c.course, 'worship'); assert.equal(c.levels.length, 10); assert.equal(c.lessons.length, data.lessons.length);
-  assert.ok(c.lessons.every((l) => l.level >= 1 && l.level <= 3), 'Etappe 1: nur Level 1 bis 3 gefüllt');
+  assert.ok(c.lessons.every((l) => l.level >= 1 && l.level <= 10), 'Lektionen nur in Level 1 bis 10');
+  assert.deepEqual(c.lessons.map((l) => l.num).sort((a, b) => a - b), data.lessons.map((_, i) => i + 1), 'Nummern lückenlos');
   assert.equal((await w.call('/api/course', { course: 'guitar' }, w.t)).data.lessons.length, 0, 'Grundkurs unverändert');
   const cs = (await w.call('/api/course', { course: 'worship' }, w.tb)).data;
   assert.ok(!JSON.stringify(cs).includes('Lehrer Hinweis'), 'material nur für Oti');

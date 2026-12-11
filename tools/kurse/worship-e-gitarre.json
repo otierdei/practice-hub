@@ -442,6 +442,368 @@
      "notes": "Geprüft 07.12.2026. Tutorial: 2:30 offene Saiten im 3. Bund, 4:55 Hook Asbury, ab 6:51 ca. 1 Min Werbung, ältere Aufnahme, Tonart nicht genannt. Cover: reines Durchspielen mit Line 6 Stadium. Songtitel in der Bibliothek prüfen (Leadsheet Song heißt evtl. anders)."
     }
    ]
+  },
+  {
+   "level": 4,
+   "num": 21,
+   "title": "Weniger ist mehr: fünf Arten von Zweiklängen",
+   "body": "Ziel: Wissen, warum E Gitarristen im Worship oft nur zwei Töne spielen, und fünf Zweiklänge (Diads) kennen.\nInhalt: Akustik, Keys und Bass spielen schon volle Akkorde. Die E Gitarre klingt im Bandmix klarer, wenn sie nur zwei Töne spielt. Fünf Typen, alle in G C Em D:\n1. Powerchord: Grundton und Quinte (kennst du aus Level 2).\n2. Oktave: zweimal derselbe Ton.\n3. Saiten 4 und 2: eine Triade, bei der der mittlere Ton fehlt.\n4. Saiten 1 und 2: hell und glitzernd, gut mit Delay.\n5. Dezime: Grundton tief, Terz eine Oktave höher, klingt warm.\nJeder Typ hat seinen Charakter. Der Grundton im Bass gehört dem Bassisten, du darfst ihn weglassen.\nÜbung (1 Woche):\nTag 1 bis 3: Video ab 4:35 mitspielen, jeden Typ für G C Em D einzeln, nur Viertel.\nTag 4 bis 7: Die Folge G C Em D viermal hintereinander, jedes Mal mit einem anderen Typ. Mit dem Handy aufnehmen und anhören: welcher passt zur Strophe, welcher zum Refrain?\nCheck: Du spielst G C Em D mit allen fünf Typen und sagst zu jedem ein Wort zum Klang.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Fünf Diad Typen für Worship Gitarre (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=gIAgQb_9zj8"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 4:35 Powerchords, 5:27 Oktaven, 7:06 Saiten 4 und 2, 8:21 Saiten 1 und 2, 9:41 Dezimen, 12:04 Klangcharakter, 16:46 Dämpfen. 2:52 bis 4:20 David und Goliath Vergleich, kann übersprungen werden. Cheat Sheet in der Beschreibung (Werbelinks)."
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "num": 22,
+   "title": "Oktaven 1: die Grundform",
+   "body": "Ziel: Oktaven sauber greifen und alle anderen Saiten dämpfen.\nInhalt: Die Oktave ist die sicherste Melodieform im Worship. Zwei Formen:\nForm 1: Grundton auf der E Saite (Zeigefinger), Oktave auf der D Saite zwei Bünde höher (Ringfinger oder kleiner Finger). Gleich auf A und G Saite.\nForm 2: Grundton auf der D Saite, Oktave auf der H Saite drei Bünde höher. Grund: zwischen G und H Saite ist die Stimmung anders.\nDämpfen ist alles: Der Zeigefinger liegt flach auf der Saite dazwischen und dämpft sie. Die rechte Hand darf dann ruhig über alle Saiten schlagen.\nAchtung Grundkurs: Die Töne auf E und A Saite kennst du aus dem Grundkurs. Wenn nicht, dort wiederholen.\nÜbung (1 Woche):\nSchritt 1: Form 1 auf der A Saite: D (5. Bund), A (12. Bund), G (10. Bund). Erst einzeln anschlagen, dann alle Saiten schlagen, nur die Oktave darf klingen.\nSchritt 2: D A G aus dem Video zu einem Song mit 70 BPM in Achteln.\nSchritt 3: Dieselben Töne mit Form 2 eine Lage höher.\nCheck: Du schlägst über alle sechs Saiten und man hört nur die zwei Töne der Oktave.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Oktaven für Einsteiger (Worship Tutorials)",
+     "url": "https://www.youtube.com/watch?v=8CHbzQf4g10"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Altes Video (2015), automatische Untertitel. 1:12 bis 2:45 Gear, überspringen. 2:45 Oktavform aus dem Barréakkord, 3:57 Töne auf der A Saite, 5:02 D A G, 6:14 Fill bei Hosanna. Bewusst kurze Lektion, Form 2 (D auf H Saite) steht nur im Text."
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "num": 23,
+   "title": "Oktaven 2: Akkordtöne und Bewegung",
+   "body": "Ziel: Oktaven so wählen, dass sie zum Akkord passen und sich bewegen.\nInhalt: Eine Oktave klingt nur gut, wenn ihr Ton im Akkord vorkommt. In C sind das C, E, G, bei F sind es F, A, C. Wenn zwei Akkorde einen gemeinsamen Ton haben (C und F haben C), kannst du den Ton halten und nur der Bass wechselt. Das klingt nach Bewegung, obwohl du wenig spielst.\nRegeln aus dem Video:\n1. Erst einen Akkordton wählen, dann die Form.\n2. Nah bleiben: Von Akkord zu Akkord höchstens zwei Bünde springen.\n3. Slides in den Ton machen den Part lebendig.\n4. Nicht zu fest greifen, sonst klingt es schief.\n5. Rhythmus: Achtel mit Dotted Eighth Delay (kommt genauer in Level 8).\nÜbung (2 Wochen):\nWoche 1: C F C F, je zwei Takte, nur mit Oktaven aus C, E oder G über C und aus F, A oder C über F. Drei verschiedene Wege finden.\nWoche 2: C Dm Am G, gemeinsame Töne halten, Slides dazu. Zu einem Klick mit 75 BPM.\nCheck: Du spielst C Dm Am G zweimal mit verschiedenen Oktaven und erklärst, welcher Akkordton es jeweils ist.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Oktav Parts für Worship meistern (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=OM9Y68cLvas"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:28 Töne finden, 3:25 Progressionen, 5:07 Bewegung, 7:31 Technik und Slides, 9:22 Rhythmus, 10:41 Anwendung, 13:34 Zusammenfassung. Setzt Notennamen auf den Saiten voraus. Verkauf nur in der Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "num": 24,
+   "title": "Diads auf Saiten 4 und 2: drei Formen",
+   "body": "Ziel: Jeden Dur und Moll Akkord an drei Stellen als Zweiklang spielen.\nInhalt: Nimm eine Triade auf D, G und H Saite und lass den Ton auf der G Saite weg. Übrig bleiben zwei Töne auf Saite 4 und 2, die G Saite wird mit dem Finger gedämpft. So entstehen drei Formen (eine mit Lücke, eine mit Tönen direkt nebeneinander, eine im gleichen Bund). Mit diesen drei Formen spielst du jeden Akkord an drei Stellen am Hals.\nIn G C Em D bleibst du so in einer Lage und musst kaum springen. Im Vergleich zur Triade klingt der Diad offener und lässt dem Sänger Platz.\nÜbung (2 Wochen):\nWoche 1: Die drei Formen für G finden (Video ab 3:46), dann C, Em und D (ab 6:00).\nWoche 2: G C Em D in einer Lage spielen, jeder Akkord zwei Takte. Dann die Cornerstone Bridge F Am G C (ab 11:21). Zum Schluss Verzierungen (ab 14:28): ein Hammer on in jedem zweiten Takt.\nCheck: Jemand nennt einen Akkord aus G C Em D, du spielst ihn an drei Stellen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Drei Diad Formen für Worship Gitarre (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=yEKXQxzZ9Ek"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Titel \"3 Diad Tips\" ist irreführend, es sind drei Formen auf Saiten 4 und 2. 2:23 Was ist ein Diad, 3:46 drei Formen, 6:00 G C Em D, 8:01 Triade gegen Diad, 11:21 Cornerstone Bridge (C), 14:28 Verzierungen. Letzte Minute Werbung."
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "num": 25,
+   "title": "Oktaven verbinden: Vertiefung",
+   "body": "Ziel: Mit Oktaven einen ganzen Part über vier Akkorde bauen, tief, mittel und hoch.\nInhalt: Die Folge Am F C G (6m 4 1 5 in C) mit zehn Varianten aus Oktaven. Drei Lagen: tief (E und A Saite), mittel (D und G Saite), hoch (D bis H Saite, Form 2). Statische Parts halten einen Ton über mehrere Akkorde, bewegte Parts laufen von Akkordton zu Akkordton. Die Lagen lassen sich verbinden, damit der Part im Refrain nach oben steigt.\nÜbung (2 Wochen, optional für schnelle Schüler):\nWoche 1: Video bis 10:33. Je eine tiefe, mittlere und hohe Variante zu Am F C G.\nWoche 2: Ab 10:33 statische Parts und ab 12:57 Lagen verbinden. Strophe tief, Refrain hoch, beide Teile zum Klick mit 72 BPM.\nCheck: Du spielst einen eigenen Oktav Part, der von der Strophe zum Refrain hörbar steigt.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Dynamische Oktav Parts (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=TZpyxaFUg-k"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Optional. 2:39 Progression Am F C G, 4:17 zehn Varianten, 6:45 Triadentöne und Oktaven, 10:33 statische Ansätze, 12:57 Lagen verbinden, 16:25 Fortgeschrittenes. Untertitel stellenweise schlecht. Ähnlich wie Oktaven 2, darum optional."
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "num": 26,
+   "title": "Abschluss Song: Holy Forever mit Zweiklängen",
+   "body": "Ziel: Einen ganzen Song nur mit Zweiklängen begleiten.\nInhalt: Das Video zeigt zwei Ton Formen auf D und G Saite, Grundton auf der D Saite. Die 1 ist eine Powerchord Form, für 4 und 5 legst du den Zeigefinger flach über zwei Saiten. 6m und 2m nutzen dieselben Formen. Holy Forever läuft in A, das Video erklärt zusätzlich G und C.\nSchreib vorher den Ablauf als Zahlen Chart (Level 3). Dann gilt: Strophe tief und leise, Refrain höher mit Oktaven oder Diads auf Saiten 4 und 2.\nÜbung (2 Wochen):\nWoche 1: Video bis 9:13. Holy Forever Folge in A, dann Picking, Strumming und Dynamik (ab 6:09).\nWoche 2: Hohe Lage und Dämpfen (ab 9:13). Dann den ganzen Song zum Original, Strophe mit den D und G Formen, Refrain mit Oktaven aus Lektion Oktaven 2.\nCheck: Du spielst Holy Forever komplett, nur mit Zweiklängen, und die Dynamik steigt bis zur Bridge.\nMilestone Level 4: Du begleitest einen Song mit Zweiklängen und Oktaven statt vollen Akkorden.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Nur 4 Töne für den ganzen Song: Holy Forever (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=iCcyIPMzkh8"
+    },
+    {
+     "kind": "song",
+     "title": "Holy Forever",
+     "song_title": "Holy Forever"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:38 Dur und Moll Logik, 3:35 Holy Forever Folge (A), 6:09 Picken, Strumming, Dynamik, 9:13 hohe Lage und Dämpfen, 10:19 andere Tonarten, 12:55 Alternativlage mit kurzer Kurswerbung."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 27,
+   "title": "Was ist eine Triade?",
+   "body": "Ziel: Verstehen, aus welchen drei Tönen ein Akkord besteht, und Dur von Moll unterscheiden.\nVoraussetzung: Grundkurs Level 4, Lektionen Akkordtöne und Umkehrungen. Hier nur die Wiederholung für die E Gitarre.\nInhalt: Eine Triade sind drei Töne: Grundton (1), Terz (3) und Quinte (5) aus der Dur Tonleiter. G Dur ist G H D. Für Moll wird die Terz einen Bund tiefer: G Moll ist G B D.\nAuf der E Gitarre spielen wir Triaden auf drei benachbarten Saiten, meist D G H oder G H E. Die Reihenfolge der Töne kann wechseln (Umkehrung), der Akkord bleibt derselbe. Voice Leading heißt: beim Akkordwechsel die nächste Form in der Nähe nehmen.\nÜbung (1 Woche):\nSchritt 1: Für G, C, D und Em die drei Töne aufschreiben (in G: G H D, C E G, D Fis A, E G H).\nSchritt 2: Video ab 10:03: Umkehrungen von G auf G H E Saite suchen.\nSchritt 3: G C Em D mit Voice Leading (ab 12:58), keine Form weiter als drei Bünde weg.\nCheck: Du nennst zu jedem Akkord aus G C Em D die drei Töne und spielst ihn auf drei Saiten.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Triaden einfach erklärt (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=ML2uLUlBVwM"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 2:38 Was ist eine Triade, 5:57 aus der Tonleiter, 8:12 Moll, 10:03 Umkehrungen, 12:58 Voice Leading, 15:20 Cheat Sheet. Kursverweis 2:10. Englische Notennamen: B ist unser H."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 28,
+   "title": "Bullseye: die Töne einer Triade finden",
+   "body": "Ziel: In jeder Triadenform sofort wissen, wo der Grundton liegt.\nInhalt: Die A Form auf D G H Saite (drei Töne im gleichen Bund) ist das Bullseye: Der mittlere Ton auf der G Saite ist der Grundton. Darüber liegt die Terz, darunter die Quinte. Nimmst du die nächsthöheren Saiten dazu, bekommst du die anderen Umkehrungen. Wer den Grundton kennt, findet jeden Akkord.\nÜbung (1 Woche, 10 Minuten am Tag):\nSchritt 1: A Form für A (2. Bund), C (5. Bund), D (7. Bund). Grundton laut sagen.\nSchritt 2: Dieselbe Form auf G H E Saite suchen. Wo ist jetzt der Grundton?\nSchritt 3: Bei G Dur auf D G H Saite (12. Bund) Grundton, Terz und Quinte zeigen.\nCheck: Bei drei Formen zeigst du in unter 5 Sekunden Grundton, Terz und Quinte.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Töne einer Triade schnell finden (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=0k9fHjn1FhQ"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Kurz (4 Min), automatische Untertitel. 0:30 Bullseye, 1:03 Quinte Grundton Terz, 1:38 höchste drei Töne, 2:46 Umkehrungen. Ab 3:22 ca. 40 s Kurswerbung."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 29,
+   "title": "ACE 1: eine Form für G, Em, C und D",
+   "body": "Ziel: Die vier Worship Akkorde in G mit einer Triadenform in einer Lage spielen.\nInhalt: ACE steht für die A, C und E Barréform, aus denen die Triaden kommen. Teil 1: G auf D G H Saite im 5., 4. und 3. Bund. Dieselbe Form trägt auch Em, weil G und Em zwei Töne teilen (1 und 6m teilen eine Form). Für C (4) und D (5) wechselt jeweils nur ein Finger. So spielst du einen ganzen Song, ohne die Hand zu bewegen.\nWichtig: Langweilig ist gut. Ein wiederholter Part trägt die Band besser als viele Ideen.\nÜbung (2 Wochen):\nWoche 1: G und Em (ab 2:48), dann C (ab 7:18) und D (ab 11:40). Jeden Wechsel 20 Mal langsam.\nWoche 2: Waymaker Playalong ab 15:41. Danach die Alternative für G und Em ab 18:41.\nCheck: Du spielst G Em C D in einer Lage zum Klick mit 70 BPM ohne Pause beim Wechsel.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "ACE Triaden in G, Teil 1 (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=XHZrn0bhl0A"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:22 Methode, 2:48 G und Em, 7:18 C, 11:40 D, 15:41 Waymaker Playalong (G), 17:36 Mut zur Langeweile, 18:41 alternative G und Em Form. Kurzer Hinweis auf Gratiskurs bei 0:20."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 30,
+   "title": "ACE 2: die C Form weiter oben",
+   "body": "Ziel: Dieselben Akkorde eine Lage höher mit der C Form spielen.\nInhalt: Teil 2 nimmt die G Triade aus der C Barréform, im 7. bis 9. Bund auf D G H Saite. Wieder teilen G und Em eine Form, C und D brauchen nur kleine Änderungen. Am Ende kommt die offene G Saite dazu, das klingt breiter und typisch modern.\nSo hast du zwei Lagen für denselben Song: Strophe in Lage 1 (ACE 1), Refrain in Lage 2. Das ist dein erstes Werkzeug für Dynamik mit Triaden.\nÜbung (2 Wochen):\nWoche 1: G und Em (ab 1:12), C (ab 4:11), Playalong Em C G (ab 7:55), dann D (ab 10:38).\nWoche 2: Waymaker (ab 14:11) mit Wechsel: Strophe Lage 1, Refrain Lage 2. Variante mit offener G Saite ab 16:04.\nCheck: Du spielst Waymaker und wechselst im Refrain ohne Pause in die höhere Lage.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "ACE Triaden in G, Teil 2: die C Form (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=MflGt8MdvX4"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 0:32 ACE erklärt, 1:12 G und Em, 4:11 C, 7:55 Playalong Em C G, 10:38 D, 14:11 Waymaker, 16:04 offene G Saite. Kurzer Werbehinweis in der Mitte."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 31,
+   "title": "Eine Form nach Zahlen: Triaden auf den hohen Saiten",
+   "body": "Ziel: Mit einer Form auf G H E Saite alle Zahlen 1 4 5 6m 2m spielen.\nInhalt: Die D Form auf den drei hohen Saiten. G liegt im 7. und 8. Bund. Für die 4 und die 5 ändern sich in derselben Lage nur ein oder zwei Töne (Video ab 2:34). Die 6m teilt zwei Töne mit der 1 (Em und G teilen G und H), die 2m zwei Töne mit der 4 (Am und C teilen C und E). So spielst du in jeder Tonart nach Zahlen, nur die Lage wechselt. Das verbindet Level 3 (Zahlensystem) mit den Triaden.\nÜbung (2 Wochen):\nWoche 1: Video bis 16:21: 1 4 5 in G mit den Playalongs. Dann 6m dazu.\nWoche 2: Picking Muster (ab 21:08) und 2m (ab 26:13). Zusätzlich das Playalong unten: C F Am G (1 4 6m 5 in C) mit Triaden.\nCheck: Jemand ruft Zahlen in G, du spielst sie mit der Form auf den hohen Saiten.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Triaden Quick Start mit Playalongs (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=aY6w2jJyc20"
+    },
+    {
+     "kind": "video",
+     "title": "Triaden Playalong C F Am G (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=kPZJ6lwtuQc"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Quick Start ist 40 Min, davon viel Playalong: 1:09 Form, 2:34 1 4 5, 7:22 Zahlen, 16:21 6m, 21:08 Picking, 26:13 2m, 32:38 Demo Who Else (Ab). Playalong Track: 1:36 Folge, 2:43 Übung, ab 5:03 Werbung."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 32,
+   "title": "Holy Forever mit einer Triadenform",
+   "body": "Ziel: Einen Song mit einer einzigen Triadenform spielen, ohne Capo.\nInhalt: Holy Forever kennst du aus Level 4 mit Zweiklängen. Jetzt spielst du alle Akkorde mit einer A Form Triade, die nur über das Griffbrett wandert. Das Video steht in Des Dur. Mit Capo 1 kannst du in C denken: dann ist es dieselbe Idee eine Lage tiefer.\nVergleich: Zweiklänge klingen offen, Triaden klingen voller. Beides hat seinen Platz im Song.\nÜbung (1 Woche):\nSchritt 1: Video ab 0:39, die Form auf jeden Akkord legen.\nSchritt 2: Ab 1:33 mitspielen.\nSchritt 3: Strophe mit den Zweiklängen aus Level 4, Refrain mit der Triadenform.\nCheck: Du spielst Holy Forever mit nur einer Form und wechselst zwischen Zweiklängen und Triaden.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Holy Forever mit einer Triadenform (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=JS5aGqaTH4M"
+    },
+    {
+     "kind": "song",
+     "title": "Holy Forever",
+     "song_title": "Holy Forever"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Kurz (5 Min), Untertitel fast nur Gesang, Inhalt aus Titel und Bild geprüft. 0:39 Idee, 1:33 Spielteil, 3:32 Zusammenfassung, 4:37 Kurswerbung. Tonart Des, Capo 1 in C als Alternative."
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "num": 33,
+   "title": "Abschluss Song: Waymaker mit ACE Triaden",
+   "body": "Ziel: Einen ganzen Song mit ACE Triaden in zwei Lagen begleiten.\nInhalt: Waymaker in G. Du hast beide Playalongs schon in ACE 1 und ACE 2 gespielt. Jetzt baust du deinen eigenen Part:\nStrophe: Lage 1 (ACE 1), leise, ganze Noten oder Viertel.\nRefrain: Lage 2 (ACE 2), Achtel, Volume Poti höher.\nBridge: offene G Saite dazu (ACE 2 ab 16:04), langsam steigern.\nSchreib zuerst ein Zahlen Chart (Level 3) und notiere über jeden Teil die Lage.\nÜbung (2 Wochen):\nWoche 1: Playalong aus ACE 1 (ab 15:41) und ACE 2 (ab 14:11) je dreimal.\nWoche 2: Ganzer Song zum Original mit deinem Part. Einmal aufnehmen und Oti mitbringen.\nCheck: Du spielst Waymaker komplett mit zwei Lagen und hörbarer Steigerung.\nMilestone Level 5: Du spielst G Em C D mit Triaden in zwei Lagen und nach Zahlen.",
+   "items": [
+    {
+     "kind": "song",
+     "title": "Waymaker",
+     "song_title": "Waymaker"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Keine neuen Videos, Playalongs aus ACE 1 (XHZrn0bhl0A ab 15:41) und ACE 2 (MflGt8MdvX4 ab 14:11). Waymaker in der Songbibliothek prüfen."
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "num": 34,
+   "title": "Alle Töne auf dem Griffbrett: drei Oktavformen",
+   "body": "Ziel: Jeden Ton an mehreren Stellen am Hals finden.\nInhalt: Drei Oktavformen verbinden alle Töne: E zu D Saite zwei Bünde höher, A zu G Saite zwei Bünde höher, D zu H Saite drei Bünde höher (wegen der G und H Saite). Dazu der Fünf Bund Trick: Derselbe Ton liegt auf der nächsthöheren Saite fünf Bünde tiefer (von G zu H Saite vier Bünde). Beispiel: A Saite 5. Bund (D) ist die leere D Saite. Zusammen ergibt sich ein Rautenmuster, mit dem du jeden Ton findest. Für Triaden am ganzen Hals brauchst du genau das.\nÜbung (2 Wochen, 10 Minuten am Tag):\nWoche 1: Alle A finden (ab 2:38), dann alle G, C und D.\nWoche 2: Rautenmuster (ab 3:54) und Powerchords von jedem Grundton (ab 9:04).\nCheck: Jemand nennt einen Ton, du zeigst ihn in unter 10 Sekunden an drei Stellen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Drei Formen für alle Töne am Griffbrett (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=VTe23CTlfpE"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:28 drei Formen, 2:38 alle A, 3:54 Rautenmuster, 6:31 G und H Saite, 9:04 Powerchords. Kursverweis ca. 12:26."
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "num": 35,
+   "title": "Neun Wege für einen Dur Akkord",
+   "body": "Ziel: Einen Dur Akkord mit Triaden an neun Stellen spielen.\nInhalt: Drei Saitengruppen (G H E, D G H, A D G) mal drei Formen (A, E und C Form) ergibt neun Triaden für jeden Dur Akkord. Das Video denkt horizontal: erst eine Saitengruppe über den ganzen Hals, dann die nächste. Mit CAGED aus dem Grundkurs hängt das zusammen, hier brauchst du aber nur die drei ACE Formen.\nÜbung (2 Wochen):\nWoche 1: Horizontaler Ansatz (ab 3:20) und A Form (ab 8:09) für G auf allen drei Saitengruppen.\nWoche 2: E Form (ab 13:12) und C Form (ab 17:20). Zum Schluss G an allen neun Stellen von tief nach hoch.\nCheck: Du spielst G an neun Stellen und sagst zu jeder Form ihren Namen.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Neun Wege für einen Dur Akkord, Session 1 (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=kPulpfRUkAc"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. Bis 3:20 Kursvorstellung, ab dort Inhalt. 3:20 horizontal, 8:09 A Form, 13:12 E Form, 17:20 C Form, 23:19 Wiederholung. Bezug zu CAGED aus dem Grundkurs Level 4."
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "num": 36,
+   "title": "ACE ohne offene Saiten: das ganze System",
+   "body": "Ziel: Sechs Akkorde einer Tonart mit drei Formen auf zwei Saitengruppen spielen und in andere Tonarten verschieben.\nInhalt: Das komplette ACE System in G, ohne offene Saiten. Sechs Akkorde (1 2m 3m 4 5 6m) mit drei Formen. Erst auf D G H Saite, dann auf G H E Saite. Weil keine Saite offen bleibt, wandert alles mit in jede Tonart. Am Ende: Tiefe statt Breite, also wenige Formen richtig gut statt viele halb.\nÜbung (3 Wochen):\nWoche 1: Ab 11:54 sechs Akkorde mit drei Formen, ab 13:07 E Form auf D G H Saite.\nWoche 2: Ab 24:41 E Form auf G H E Saite, Waymaker damit spielen.\nWoche 3: Ab 23:54 Tonart wechseln: G Em C D in A und in B spielen. Ab 30:41 Formen selbst finden.\nCheck: Jemand nennt eine Tonart, du spielst 1 5 6m 4 mit Triaden ohne offene Saiten.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Modern Worship Triaden ohne offene Saiten (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=18TTxoNDZoQ"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 39 Min. 0:00 bis 4:00 sieben Gründe (überspringbar), 4:00 ACE erklärt, 11:54 sechs Akkorde drei Formen, 13:07 E Form D G H, 23:54 Tonartwechsel, 24:41 E Form G H E, 30:41 Formen finden, 38:06 Schluss. Kursverweise 2:44 und 11:30. Fasst ACE 1 und 2 zusammen."
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "num": 37,
+   "title": "Triaden Workout: Umkehrungen verbinden",
+   "body": "Ziel: Die drei Umkehrungen einer Triade über das Griffbrett verbinden.\nVoraussetzung: Grundkurs Level 4, Lektion Umkehrungen.\nInhalt: Grundstellung, erste und zweite Umkehrung liegen auf einer Saitengruppe hintereinander. Das Workout verbindet sie absteigend über den Hals: G Dur aus Barréform, C Form und A Form. Danach dasselbe in Moll. Wer das täglich übt, sieht den Akkord überall am Hals.\nÜbung (2 Wochen, 10 Minuten am Tag):\nWoche 1: G Dur Workout (ab 7:24) auf G H E Saite, dann auf D G H Saite. Langsam, mit Metronom 60 BPM, ein Akkord pro Schlag.\nWoche 2: Moll Workout (ab 12:51) mit Em und Am. Tempo bis 80 BPM steigern.\nCheck: Du spielst G Dur und E Moll durch alle Umkehrungen auf zwei Saitengruppen ohne Stopp.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Triaden Workout für das ganze Griffbrett (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=ajwTULBmH68"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:10 Theorie, 4:25 Umkehrungen, 7:24 Übung, 12:51 Moll. Werbung nur in der Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "num": 38,
+   "title": "Horizontale Triaden: raus aus der Box",
+   "body": "Ziel: Triadentöne über mehrere Bünde verteilen und daraus kleine Melodien bauen.\nInhalt: Die drei Töne einer Triade müssen nicht auf drei Saiten liegen. Du kannst einen Ton auf einer Saite und zwei auf der nächsten spielen oder alle drei auf einer Saite. So entstehen Läufe, die immer zum Akkord passen. Am Ende werden daraus kleine Lead Fills und Swells. Das ist die Brücke zu Level 9 (Lead Lines).\nÜbung (2 Wochen):\nWoche 1: Umordnen (ab 1:17) für G und C. Dann eine Progression damit (ab 8:37).\nWoche 2: Alle drei Töne auf einer Saite (ab 11:46), dann Swells mit dem Volume Poti (ab 13:47).\nCheck: Du spielst über G C Em D einen kleinen Lauf aus Triadentönen, der zum Akkordwechsel passt.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Horizontale Triadenformen (Worship Guitar Skills)",
+     "url": "https://www.youtube.com/watch?v=21pKQBbkxdg"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 1:17 Umordnung, 2:59 Nutzen, 8:37 Progression, 11:46 eine Saite, 13:47 Swells. Cheat Sheet Verweise, Werbung in der Beschreibung."
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "num": 39,
+   "title": "Abschluss Song: Echo Holy mit ACE Triaden",
+   "body": "Ziel: Einen Song in einer schweren Tonart nur mit Triaden spielen.\nInhalt: Echo Holy (Red Rocks Worship) steht in Es, ohne Capo. Genau hier zeigt sich der Vorteil von Formen ohne offene Saiten: 1 und 6m teilen eine Form, 2m und 4 teilen eine Form, die 5 hat ihre eigene. Tempo 90 BPM.\nSchreib zuerst das Zahlen Chart, dann verschiebe die Formen aus ACE ohne offene Saiten nach Es.\nÜbung (2 Wochen):\nWoche 1: Walkthrough (ab 0:41), Formen in Es finden. Teilabschnitte ab 10:16 langsam.\nWoche 2: Playalong ab 5:15. Dann zum Original: Strophe tief, Refrain auf G H E Saite.\nCheck: Du spielst Echo Holy in Es ohne Capo mit Triaden durch.\nMilestone Level 6: Du spielst Triaden in jeder Tonart auf zwei Saitengruppen und findest jeden Akkord am ganzen Hals.",
+   "items": [
+    {
+     "kind": "video",
+     "title": "Echo Holy mit ACE Triaden (Don't Give Up)",
+     "url": "https://www.youtube.com/watch?v=4bsjKAvGw-E"
+    },
+    {
+     "kind": "song",
+     "title": "Echo Holy",
+     "song_title": "Echo Holy"
+    },
+    {
+     "kind": "material",
+     "title": "Lehrer Hinweis",
+     "notes": "Geprüft 11.12.2026. 0:41 Walkthrough, 2:06 bis 2:38 Kurswerbung, 5:15 Playalong, 10:16 Teilabschnitte. Tonart Es, kein Capo, 90 BPM. Song Echo Holy ist vermutlich noch nicht in der Bibliothek (nicht verwechseln mit Echo von Elevation)."
+    }
+   ]
   }
  ]
 }
