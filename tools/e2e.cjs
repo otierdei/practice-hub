@@ -166,20 +166,20 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
     assert.ok((await run()).runningSince, 'läuft');
     await hide(true); assert.equal((await run()).runningSince, null); assert.equal((await run()).paused, 'hidden');
     const e1 = await el(); await s.waitForTimeout(1500); assert.equal(await el(), e1, 'im Hintergrund zählt nichts');
-    await hide(false); await s.getByText('Stoppuhr pausiert').waitFor(); ok('Bildschirm gesperrt: Stoppuhr pausiert, Zeit gespeichert, Hinweis');
+    await hide(false); await s.getByText('Uhr zählt weiter').waitFor(); assert.ok((await run()).unconfSince, 'Lücke läuft als unbestätigte Zeit'); ok('Bildschirm gesperrt: gemessene Zeit gespeichert, Uhr zählt unbestätigt weiter, Hinweis');
     await s.click('#pausedNote [data-act=startStop]'); assert.ok((await run()).runningSince); assert.equal(await s.locator('#pausedNote').count(), 0);
     // App lief nicht: 10 Minuten seit Start, letztes Lebenszeichen vor 8 Minuten
     await s.evaluate(() => { const r = JSON.parse(localStorage.getItem('ph_run')); const n = Date.now(); r.accumulated = 0; r.runningSince = n - 10 * 60000; r.hb = n - 8 * 60000; localStorage.setItem('ph_run', JSON.stringify(r)); GUARD.last = n; });
     await s.waitForTimeout(1300); { const r = await run(); assert.equal(r.runningSince, null); assert.equal(r.paused, 'away'); const m = r.accumulated / 60000; assert.ok(m > 1.9 && m < 2.1, 'nur 2 min gezählt, war ' + m); }
     ok('Herzschlag: Zeit ohne laufende App zählt nicht');
-    // 4 Minuten still: Warnung, Ich übe weiter
+    // ph-v157: 4 Minuten still: keine Warnung mehr, Uhr läuft
     await s.click('[data-act=startStop]'); await s.evaluate(() => { GUARD.last = Date.now() - 4 * 60000 - 1000; });
-    await s.locator('#idleWarn').waitFor(); await s.evaluate(() => scrollTo(0, 0)); await s.screenshot({ path: OUT + '/s-schutz-warnung-390-dark.png' }); await s.click('[data-act=stillHere]'); await s.waitForTimeout(300); assert.equal(await s.locator('#idleWarn').count(), 0); assert.ok((await run()).runningSince);
-    ok('4 Minuten Stille: Warnung, Ich übe weiter setzt zurück');
+    await s.waitForTimeout(1300); assert.equal(await s.locator('#idleWarn').count(), 0); assert.ok((await run()).runningSince);
+    ok('4 Minuten Stille: keine Warnung, Uhr läuft');
     // 5 Minuten still: Stopp, stille Minuten abgezogen
     await s.evaluate(() => { const r = JSON.parse(localStorage.getItem('ph_run')); const n = Date.now(); r.accumulated = 0; r.runningSince = n - 20 * 60000; r.hb = n; localStorage.setItem('ph_run', JSON.stringify(r)); GUARD.last = n - 5 * 60000 - 500; });
     await s.waitForTimeout(1300); { const r = await run(); assert.equal(r.runningSince, null); assert.equal(r.paused, 'idle'); const m = r.accumulated / 60000; assert.ok(m > 14.9 && m < 15.1, '15 min gezählt, war ' + m); }
-    await s.getByText('5 Minuten ohne Metronom').waitFor(); await s.evaluate(() => scrollTo(0, 0)); await s.screenshot({ path: OUT + '/s-schutz-pause-390-dark.png' }); ok('5 Minuten ohne Metronom, Beat, Video: Stoppuhr stoppt, Stille zählt nicht');
+    await s.getByText('Gerade läuft kein Ton aus der App').waitFor(); { const r = await run(); const u = (Date.now() - r.unconfSince) / 60000; assert.ok(u > 4.9 && u < 5.2, 'stille Minuten unbestätigt, war ' + u); } await s.evaluate(() => scrollTo(0, 0)); await s.screenshot({ path: OUT + '/s-schutz-pause-390-dark.png' }); ok('5 Minuten ohne App Ton: gemessen 15 min, stille Minuten als unbestätigt gesammelt');
     // Metronom zählt als Aktivität
     await s.click('#pausedNote [data-act=startStop]'); await s.evaluate(() => { GUARD.last = Date.now() - 4 * 60000 - 1000; });
     await s.click('[data-act=metronome]'); await s.waitForTimeout(1300); assert.equal(await s.locator('#idleWarn').count(), 0); await s.click('[data-act=metronome]');
@@ -190,8 +190,8 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
     const w0 = await el(); await s.waitForTimeout(1200); assert.equal(await el(), w0);
     await s.click('[data-act=metronome]'); await s.waitForTimeout(2300); assert.ok((await run()).runningSince, 'läuft mit Metronom'); assert.ok(await el() > w0 + 1000);
     await s.click('[data-act=metronome]'); await s.waitForTimeout(1300); assert.equal((await run()).runningSince, null, 'steht wieder');
-    await s.getByText('Beim Aufwärmen läuft die Zeit nur').waitFor();
-    ok('Aufwärmen: Stoppuhr läuft nur mit Metronom oder Übung');
+    await s.getByText('Gerade läuft kein Ton aus der App').waitFor(); assert.ok((await run()).unconfSince, 'Aufwärmen ohne Ton: unbestätigt');
+    ok('Aufwärmen: gemessen nur mit Metronom oder Übung, sonst unbestätigt');
     await s.evaluate(() => scrollTo(0, 0)); await s.screenshot({ path: OUT + '/s-schutz-aufwaermen-390-dark.png' });
     await s.evaluate(() => { localStorage.removeItem('ph_run'); }); await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
     // Ganzer Song: keine Tempo Frage am Ende
@@ -216,14 +216,10 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
     const extClick = () => s.evaluate(() => { document.addEventListener('click', (e) => { if (e.target.closest('a[href^="https://example.com"]')) e.preventDefault(); }, { once: true }); document.querySelector('.sheet a[href="https://example.com/video"], a[href="https://example.com/video"]').click(); });
     await extClick();
     { const r = await s.evaluate(() => JSON.parse(localStorage.getItem('ph_run'))); assert.equal(r.runningSince, null); assert.equal(r.paused, 'ext'); }
-    await s.evaluate(() => { const r = JSON.parse(localStorage.getItem('ph_run')); r.accumulated = 60000; r.extSince = Date.now() - 6 * 60000; localStorage.setItem('ph_run', JSON.stringify(r)); openOverlay(practiceView); });
-    await s.getByText('Hast du beim Video mitgespielt?').waitFor(); await s.evaluate(() => scrollTo(0, 0)); await s.locator('#extAsk').screenshot({ path: OUT + '/s-extern-frage.png' });
-    await s.click('[data-act=extYes]'); { const r = await s.evaluate(() => JSON.parse(localStorage.getItem('ph_run'))); assert.ok(r.runningSince); const m = r.accumulated / 60000; assert.ok(m > 6.9 && m < 7.1, '1 + 6 min, war ' + m); }
-    await extClick();
-    await s.evaluate(() => { const r = JSON.parse(localStorage.getItem('ph_run')); r.extSince = Date.now() - 40 * 60000; localStorage.setItem('ph_run', JSON.stringify(r)); openOverlay(practiceView); });
-    const acc0 = await s.evaluate(() => JSON.parse(localStorage.getItem('ph_run')).accumulated);
-    await s.click('[data-act=extNo]'); assert.equal(await s.evaluate(() => JSON.parse(localStorage.getItem('ph_run')).accumulated), acc0, 'Nein zählt nichts');
-    ok('Video außerhalb: Uhr pausiert, Ja zählt die Zeit draußen (höchstens 15 min), Nein zählt nichts');
+    await s.evaluate(() => { const r = JSON.parse(localStorage.getItem('ph_run')); r.accumulated = 60000; r.unconfSince = Date.now() - 6 * 60000; localStorage.setItem('ph_run', JSON.stringify(r)); openOverlay(practiceView); });
+    await s.getByText('Du warst außerhalb der App').waitFor(); assert.equal(await s.locator('#extAsk').count(), 0, 'keine eigene Frage mehr');
+    await s.click('#pausedNote [data-act=startStop]'); { const r = await s.evaluate(() => JSON.parse(localStorage.getItem('ph_run'))); assert.ok(r.runningSince); assert.equal(r.unconfSince, null); const m = r.unconf / 60000; assert.ok(m > 5.9 && m < 6.1, '6 min unbestätigt, war ' + m); assert.equal(r.accumulated, 60000); }
+    ok('Link außerhalb: Uhr misst nicht, Zeit draußen sammelt sich unbestätigt');
     await s.evaluate(() => { clearInterval(tickTimer); localStorage.removeItem('ph_run'); }); await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
     await s.evaluate(() => { clearInterval(tickTimer); localStorage.removeItem('ph_run'); localStorage.removeItem('ph_noDraft'); }); await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
   }

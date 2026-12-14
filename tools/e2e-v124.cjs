@@ -44,8 +44,8 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
 
   // 2a. Bildschirm gesperrt, zurück, Antippen setzt fort
   await hide(true); assert.equal((await run()).paused, 'hidden');
-  await hide(false); await s.getByText('Stoppuhr pausiert').waitFor();
-  await s.getByText('Sobald du weiterspielst oder tippst').waitFor();
+  await hide(false); await s.getByText('Uhr zählt weiter').waitFor();
+  await s.getByText('Spiel einfach weiter').waitFor();
   await s.evaluate(() => scrollTo(0, 0)); await s.screenshot({ path: OUT + '/v124-1-pause-hinweis-390-dark.png' });
   await s.locator('h1, h2, h3').first().dispatchEvent('pointerdown');
   await s.waitForTimeout(300);
@@ -73,19 +73,22 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   // Ende speichert ohne Fortsetzen
   await s.click('[data-act=endPractice]'); await s.locator('#finishForm').waitFor();
   assert.equal((await run()).runningSince, null, 'Beenden startet die Uhr nicht');
-  await s.click('#finishForm button[type=submit]'); await s.getByText('min gespeichert').waitFor();
-  ok('Beenden nach Pause zählt keine Extra Zeit');
+  // ph-v157: die 5 stillen Minuten von oben stehen als Frage da; ohne Antwort kein Speichern, Nein zählt sie nicht
+  assert.match(await s.textContent('#unconfAsk'), /5 min/);
+  await s.click('#finishForm button[type=submit]'); await s.getByText('Bitte kurz beantworten').waitFor(); assert.equal(await s.locator('#finishForm').count(), 1, 'ohne Antwort nicht gespeichert');
+  const meas = await s.evaluate(() => Math.round(runElapsed(store.get('run')) / 1000));
+  await s.click('[data-act=ucAns][data-v="0"]'); await s.click('#finishForm button[type=submit]'); await s.getByText('min gespeichert').waitFor();
+  { const ob = await s.evaluate(() => (store.get('outbox', []).slice(-1)[0]) || (S.data.sessions || [])[0]); if (ob && ob.seconds) assert.ok(ob.seconds <= meas + 2, 'Nein: nur gemessene Zeit ' + ob.seconds + ' <= ' + meas); }
+  ok('Beenden nach Pause: Frage nach stillen Minuten, Nein zählt keine Extra Zeit');
 
   // 3. Rudiments: 9 Minuten still ohne Stopp und ohne Warnung bei 5, Warnung bei 9, Stopp bei 10
   await s.click('.card:has-text("Zeit Paradiddle") [data-act=practice]'); await s.waitForTimeout(300);
   await set(() => { GUARD.last = Date.now() - 5 * 60000 - 500; }); await s.waitForTimeout(1300);
   { const r = await run(); assert.ok(r.runningSince, 'nach 5 min noch an'); assert.equal(await s.locator('#idleWarn').count(), 0); }
-  await set(() => { GUARD.last = Date.now() - 9 * 60000 - 500; }); await s.locator('#idleWarn').waitFor();
-  assert.match(await s.textContent('#idleWarn'), /Seit 9 Minuten/);
   await set(() => { GUARD.last = Date.now() - 10 * 60000 - 500; }); await s.waitForTimeout(1300);
-  { const r = await run(); assert.equal(r.paused, 'idle'); }
-  await s.getByText('Pausiert nach 10 Minuten').waitFor();
-  ok('Rudiments: 10 stille Minuten, Warnung bei 9');
+  { const r = await run(); assert.equal(r.paused, 'idle'); assert.ok(r.unconfSince, 'stille Minuten unbestätigt'); }
+  await s.getByText('Gerade läuft kein Ton aus der App').waitFor();
+  ok('Rudiments: nach 10 stillen Minuten unbestätigt weiter');
 
   assert.deepEqual(errors, []); ok('Keine JavaScript Fehler');
   console.log('ALLE ' + n + ' E2E V124 SCHRITTE GRÜN');

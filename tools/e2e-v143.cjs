@@ -26,7 +26,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // 3. Liegengebliebene Sitzung: beim nächsten Öffnen nach über 30 Minuten automatisch abgeschlossen
   p = await open();
-  await p.evaluate(() => { const r = store.get('run'); r.hb = Date.now() - 31 * 60000; store.set('run', r); });
+  await p.evaluate(() => { const r = store.get('run'); r.hb = Date.now() - 31 * 60000; if (r.unconfSince) r.unconfSince = Date.now() - 4 * 3600000; store.set('run', r); }); // ph-v157: über 3 Stunden weg = vergessen, nur gemessene Zeit
   await p.waitForFunction(() => !store.get('run', null), null, { timeout: 5000 });
   await p.getByText(/min von der letzten Sitzung gespeichert/).waitFor();
   if (shots) await p.screenshot({ path: shots + '-abgeschlossen-390.png' });
@@ -62,8 +62,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.evaluate(() => GUARD.yt.clear());
 
   // 7. Link nach außen fragt weiterhin
-  await p.evaluate(() => { const r = store.get('run'); pauseRun(r, 'ext'); r.extSince = Date.now() - 3 * 60000; store.set('run', r); openOverlay(practiceView); });
-  await p.waitForSelector('#extAsk'); ok(/Ja, 3 min zählen/.test(await p.textContent('#extAsk')), 'Externer Link: Frage bleibt');
+  // ph-v157: Link nach außen sammelt unbestätigte Zeit, Frage erst beim Beenden
+  await p.evaluate(() => { const r = store.get('run'); pauseRun(r, 'ext'); r.unconfSince = Date.now() - 3 * 60000; store.set('run', r); openOverlay(practiceView); });
+  await p.waitForSelector('#pausedNote'); ok(!(await p.$('#extAsk')) && /außerhalb der App/.test(await p.textContent('#pausedNote')), 'Externer Link: unbestätigte Zeit, keine Zwischenfrage');
   ok(!errs.length, 'Keine JavaScript Fehler ' + errs.join(' | '));
   console.log('ALLE ' + n + ' SCHRITTE GRÜN (v143/v144)'); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
