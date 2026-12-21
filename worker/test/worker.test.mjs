@@ -88,7 +88,9 @@ test('Übungssitzung: nur eigene Hausaufgabe, doppelte client_id zählt einmal',
   const w = await world();
   const ha = (await w.call('/api/home', {}, w.ta)).data.assignments[0];
   const hb = (await w.call('/api/home', {}, w.tb)).data.assignments[0];
-  const s = { client_id: 'c1', assignment_id: ha.id, started_at: '2026-11-05T15:00:00Z', ended_at: '2026-11-05T15:12:00Z', local_date: '2026-11-05', seconds: 720, bpm_reached: 84, feeling: 4 };
+  // Datum relativ zu heute (feste Daten fielen aus dem Fenster von minutes_since, rot seit Dezember 2026)
+  const day = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const s = { client_id: 'c1', assignment_id: ha.id, started_at: day + 'T15:00:00Z', ended_at: day + 'T15:12:00Z', local_date: day, seconds: 720, bpm_reached: 84, feeling: 4 };
   assert.equal((await w.call('/api/session/add', s, w.ta)).status, 200);
   assert.equal((await w.call('/api/session/add', s, w.ta)).data.duplicate, true);
   assert.equal((await w.call('/api/session/add', { ...s, client_id: 'c2', assignment_id: hb.id }, w.ta)).status, 403);
