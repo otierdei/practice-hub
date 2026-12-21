@@ -326,11 +326,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=157"></script>
-<script src="guitar.js?v=157"></script>
-<script src="roadmap.js?v=157"></script>
-<script src="progress.js?v=157"></script>
-<script src="transpose.js?v=157"></script>
+<script src="notation.js?v=158"></script>
+<script src="guitar.js?v=158"></script>
+<script src="roadmap.js?v=158"></script>
+<script src="progress.js?v=158"></script>
+<script src="transpose.js?v=158"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -1544,7 +1544,7 @@ function studentView(d = S.data, t = S.tab) {
     ${missionCards(d)}
     ${!S.preview && S.course && S.course.lessons.length && S.course.level ? pathCard(S.course) : ''}
 
-    ${pending ? `<span class="pill">${pending} Sitzung${pending > 1 ? 'en' : ''} wird gesendet, sobald Internet da ist</span>` : ''}
+    ${pending ? `<span class="pill" id="outboxPill">${pending} Sitzung${pending > 1 ? 'en' : ''} ${store.get('outbox', []).some((x) => x.tries) ? 'noch nicht gesendet, wird neu versucht' : 'wird gesendet, sobald Internet da ist'}</span>` : ''}
     <section class="col"><div class="row between"><h2>Deine Aufgaben</h2></div>
       ${openLessonCards()}
       ${open.length ? open.map((a, i) => assignmentCard(a, sessions, i + 1)).join('') : openLessonCards() ? '' : '<div class="empty">Keine offenen Aufgaben. Tipp oben auf Üben und spiel frei.</div>'}
@@ -3004,7 +3004,12 @@ async function flushOutbox() {
     let ob = store.get('outbox', []);
     for (const s of ob.slice()) {
       try { const r = await api('/api/session/add', s); ob = store.get('outbox', []).filter((x) => x.client_id !== s.client_id); store.set('outbox', ob); if (r && r.in_lesson) toast('Im Unterricht geübt, zählt nicht als Übungszeit'); else if (r && r.trimmed) toast('Nur die Zeit vor der Stunde zählt als Übungszeit'); }
-      catch (e) { if (e.offline) break; if (/gehört nicht/.test(e.message)) { ob = store.get('outbox', []).filter((x) => x.client_id !== s.client_id); store.set('outbox', ob); } else break; }
+      catch (e) {
+        if (e.offline || !S.token) break;
+        if (/gehört nicht|Konflikt/.test(e.message)) { ob = store.get('outbox', []).filter((x) => x.client_id !== s.client_id); store.set('outbox', ob); continue; }
+        // ph-v158: eine abgelehnte Sitzung blockiert nicht mehr alle folgenden (vorher break, Fall Silas K. seit 24.11.2026); sie bleibt liegen und wird später neu versucht
+        ob = store.get('outbox', []).map((x) => (x.client_id === s.client_id ? { ...x, tries: (x.tries || 0) + 1, err: String(e.message || '').slice(0, 120) } : x)); store.set('outbox', ob);
+      }
     }
     if (S.data) S.data = await api('/api/home');
   } catch (e) {} finally { flushing = false; if (!S.overlay) render(); }
@@ -3599,7 +3604,7 @@ document.addEventListener('click', async (ev) => {
       case 'metronome': if (MET.playing) metStop(); else { DrumNotation.stop(); S.prevPlaying = null; resetPlays('[data-act="partPlay"],[data-act="beatPlay"],[data-act="asgPlay"]'); metStart(); } el.setAttribute('aria-pressed', String(MET.playing)); el.setAttribute('aria-label', MET.playing ? 'Metronom stoppen' : 'Metronom starten'); syncMetIcons(); break;
       case 'endPractice': { closeAskEnd(); const r = store.get('run');
         if (r && r.paused === 'vid' && r.vidSince) { vidCredit(r); r.paused = null; store.set('run', r); } if (r.runningSince) { r.accumulated += Date.now() - r.runningSince; r.runningSince = null; } closeGap(r); store.set('run', r); metStop(); clearInterval(tickTimer); S.feeling = null; S.ucAns = null; openOverlay(finishForm); break; }
-      case 'backToPractice': { const r0 = store.get('run'); if (r0 && r0.next) { delete r0.next; store.set('run', r0); } } openOverlay(practiceView); tickTimer = setInterval(updateClock, 250); break;
+      case 'backToPractice': { const r0 = store.get('run'); if (r0 && r0.next) { delete r0.next; store.set('run', r0); } /* ph-v158: Weiter üben misst sofort wieder; sonst blieb die Uhr stehen und nach über 30 min draußen schloss guardTick die Sitzung ohne die unbestätigte Zeit ab */ if (r0) resumeRun(r0); } openOverlay(practiceView); tickTimer = setInterval(updateClock, 250); break;
       case 'feel': S.feeling = Number(el.dataset.v); document.querySelectorAll('[data-act="feel"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); break;
       case 'toggleDone': {
         const a = S.data.assignments.find((x) => x.id === id); const done = !a.student_done_at;
