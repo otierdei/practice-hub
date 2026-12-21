@@ -326,11 +326,11 @@ details.card summary{cursor:pointer;font-family:var(--display);font-size:1.08rem
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=157"></script>
-<script src="guitar.js?v=157"></script>
-<script src="roadmap.js?v=157"></script>
-<script src="progress.js?v=157"></script>
-<script src="transpose.js?v=157"></script>
+<script src="notation.js?v=158"></script>
+<script src="guitar.js?v=158"></script>
+<script src="roadmap.js?v=158"></script>
+<script src="progress.js?v=158"></script>
+<script src="transpose.js?v=158"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -3599,7 +3599,7 @@ document.addEventListener('click', async (ev) => {
       case 'metronome': if (MET.playing) metStop(); else { DrumNotation.stop(); S.prevPlaying = null; resetPlays('[data-act="partPlay"],[data-act="beatPlay"],[data-act="asgPlay"]'); metStart(); } el.setAttribute('aria-pressed', String(MET.playing)); el.setAttribute('aria-label', MET.playing ? 'Metronom stoppen' : 'Metronom starten'); syncMetIcons(); break;
       case 'endPractice': { closeAskEnd(); const r = store.get('run');
         if (r && r.paused === 'vid' && r.vidSince) { vidCredit(r); r.paused = null; store.set('run', r); } if (r.runningSince) { r.accumulated += Date.now() - r.runningSince; r.runningSince = null; } closeGap(r); store.set('run', r); metStop(); clearInterval(tickTimer); S.feeling = null; S.ucAns = null; openOverlay(finishForm); break; }
-      case 'backToPractice': { const r0 = store.get('run'); if (r0 && r0.next) { delete r0.next; store.set('run', r0); } } openOverlay(practiceView); tickTimer = setInterval(updateClock, 250); break;
+      case 'backToPractice': { const r0 = store.get('run'); if (r0 && r0.next) { delete r0.next; store.set('run', r0); } /* ph-v158: Weiter üben misst sofort wieder; sonst blieb die Uhr stehen und nach über 30 min draußen schloss guardTick die Sitzung ohne die unbestätigte Zeit ab */ if (r0) resumeRun(r0); } openOverlay(practiceView); tickTimer = setInterval(updateClock, 250); break;
       case 'feel': S.feeling = Number(el.dataset.v); document.querySelectorAll('[data-act="feel"]').forEach((b) => b.setAttribute('aria-pressed', String(b === el))); break;
       case 'toggleDone': {
         const a = S.data.assignments.find((x) => x.id === id); const done = !a.student_done_at;
