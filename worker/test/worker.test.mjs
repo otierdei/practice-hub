@@ -1792,3 +1792,21 @@ test('Schlagzeug und Gitarre: Hausaufgaben pro Instrument getrennt, Oti ordnet u
   const b = (await call('/api/home', { mode: 'guitar' }, tb)).data;
   assert.equal(b.student.dual, undefined); assert.equal(b.student.instrument, 'Schlagzeug');
 });
+
+test('ph-v158: gelöschte Hausaufgabe und kaputte Zeitangaben werden trotzdem gespeichert', async () => {
+  const w = await world();
+  const ha = (await w.call('/api/home', {}, w.ta)).data.assignments[0];
+  const hb = (await w.call('/api/home', {}, w.tb)).data.assignments[0];
+  const base = { started_at: '2026-12-20T15:00:00Z', ended_at: '2026-12-20T15:10:00Z', local_date: '2026-12-20', seconds: 600 };
+  let r = await w.call('/api/session/add', { ...base, client_id: 'g1', assignment_id: 'gibt-es-nicht-mehr', note: 'lief gut' }, w.ta);
+  assert.equal(r.status, 200, 'gelöschte Aufgabe: trotzdem gespeichert');
+  r = await w.call('/api/session/add', { client_id: 'g2', seconds: 300, local_date: 'NaN-NaN-NaN', started_at: 'Invalid Date' }, w.ta);
+  assert.equal(r.status, 200, 'kaputte Zeitangaben: gerettet');
+  assert.equal((await w.call('/api/session/add', { ...base, client_id: 'g3', assignment_id: hb.id }, w.ta)).status, 403, 'fremde Aufgabe bleibt verboten');
+  const ss = (await w.call('/api/home', {}, w.ta)).data.sessions;
+  const g1 = ss.find((x) => x.seconds === 600);
+  assert.ok(g1 && g1.assignment_id === null && /Aufgabe inzwischen gelöscht · lief gut/.test(g1.note), 'Notiz für Oti');
+  const g2 = ss.find((x) => x.seconds === 300);
+  assert.ok(g2 && /^\d{4}-\d{2}-\d{2}$/.test(g2.local_date), 'Datum aus der Zeit abgeleitet');
+  assert.ok(ha);
+});

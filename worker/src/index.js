@@ -266,14 +266,17 @@ async function addSession(s, who, b) {
   if (!clientId) throw new HttpError(400, 'client_id fehlt.');
   const seconds = int(b.seconds, 1, 6 * 3600);
   if (!seconds) throw new HttpError(400, 'Die Übezeit fehlt.');
-  if (!isDate(b.local_date)) throw new HttpError(400, 'Datum fehlt.');
-  const started = str(b.started_at, 40), ended = str(b.ended_at, 40);
-  if (!started || isNaN(Date.parse(started)) || !ended || isNaN(Date.parse(ended))) throw new HttpError(400, 'Zeitangaben fehlen.');
-  let assignmentId = str(b.assignment_id, 64), exerciseId = str(b.exercise_id, 64);
+  // ph-v158 (21.12.2026): kaputte Zeitangaben retten statt ablehnen; eine abgelehnte Sitzung blockierte am Handy alle folgenden (Fall Silas K.)
+  let started = str(b.started_at, 40), ended = str(b.ended_at, 40);
+  if (!ended || isNaN(Date.parse(ended))) ended = now();
+  if (!started || isNaN(Date.parse(started))) started = new Date(Date.parse(ended) - seconds * 1000).toISOString();
+  if (!isDate(b.local_date)) b = { ...b, local_date: started.slice(0, 10) };
+  let assignmentId = str(b.assignment_id, 64), exerciseId = str(b.exercise_id, 64), gone = false;
   if (assignmentId) {
-    const a = await s.first('SELECT id, exercise_id FROM assignments WHERE id = ? AND student_id = ?', assignmentId, who.studentId);
-    if (!a) throw new HttpError(403, 'Diese Hausaufgabe gehört nicht zu dir.');
-    exerciseId = a.exercise_id;
+    const a = await s.first('SELECT id, exercise_id, student_id FROM assignments WHERE id = ?', assignmentId);
+    if (a && a.student_id !== who.studentId) throw new HttpError(403, 'Diese Hausaufgabe gehört nicht zu dir.');
+    // Hausaufgabe inzwischen gelöscht: Zeit trotzdem speichern, ohne Aufgabe
+    if (!a) { assignmentId = null; exerciseId = null; gone = true; } else exerciseId = a.exercise_id;
   } else if (exerciseId) {
     const e = await s.first('SELECT id FROM exercises WHERE id = ?', exerciseId);
     if (!e) exerciseId = null;
@@ -289,6 +292,7 @@ async function addSession(s, who, b) {
   // Zwischenstand (ph-v143, Otis Wunsch 30.11.2026): die App schickt jede Minute und beim Verlassen den Stand unter derselben client_id.
   // Gleiche client_id aktualisiert: Sekunden wachsen nur, Gefühl, Tempo und Notiz kommen mit dem Speichern.
   const draft = !!b.draft;
+  if (gone && !draft) b = { ...b, note: ['Aufgabe inzwischen gelöscht', str(b.note, 460)].filter(Boolean).join(' · ') };
   const dup = await s.first('SELECT id, student_id, seconds, note FROM practice_sessions WHERE client_id = ?', clientId);
   if (dup) {
     if (dup.student_id !== who.studentId) throw new HttpError(409, 'Konflikt.');

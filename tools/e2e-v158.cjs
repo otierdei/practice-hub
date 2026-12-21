@@ -38,6 +38,21 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(b2 - a >= 1500, 'Uhr zählt hoch');
   await p.evaluate(() => { store.del('run'); stopTick(); S.overlay = null; render(); });
 
+  // 3. Warteschlange (Fall Silas K.): eine abgelehnte Sitzung vorne blockiert die folgenden nicht mehr
+  const before = (await sessions()).length;
+  await p.evaluate(() => { const ob = [{ client_id: 'kaputt158', assignment_id: null, started_at: new Date().toISOString(), ended_at: new Date().toISOString(), local_date: localDate(), seconds: 'x' },
+    { client_id: 'gut158', assignment_id: null, started_at: new Date(Date.now() - 600000).toISOString(), ended_at: new Date().toISOString(), local_date: localDate(), seconds: 600 },
+    { client_id: 'weg158', assignment_id: 'geloescht-158', started_at: new Date(Date.now() - 420000).toISOString(), ended_at: new Date().toISOString(), local_date: localDate(), seconds: 420 }]; store.set('outbox', ob); return flushOutbox(); });
+  await wait(1500); const ss = await sessions();
+  ok(ss.some((x) => x.seconds === 600), 'Sitzung hinter der abgelehnten wird gespeichert');
+  ok(ss.some((x) => x.seconds === 420 && /Aufgabe inzwischen gelöscht/.test(x.note || '')), 'Sitzung zu gelöschter Aufgabe wird gespeichert, mit Notiz');
+  ok(ss.length === before + 2, 'Genau zwei neu');
+  const ob = await p.evaluate(() => store.get('outbox', []));
+  ok(ob.length === 1 && ob[0].client_id === 'kaputt158' && ob[0].tries === 1, 'Die abgelehnte bleibt liegen und zählt Versuche');
+  await p.evaluate(() => { S.overlay = null; render(); });
+  ok(/noch nicht gesendet, wird neu versucht/.test(await p.textContent('#outboxPill')), 'Schüler sieht: noch nicht gesendet');
+  await p.evaluate(() => store.set('outbox', []));
+
   ok(!errs.length, 'Keine JavaScript Fehler ' + errs.join(' | '));
   console.log('ALLE ' + n + ' SCHRITTE GRÜN (v158)'); await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });
