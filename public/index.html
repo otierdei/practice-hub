@@ -389,7 +389,8 @@ html.pro{
 @media (prefers-color-scheme:dark){.seg button[aria-pressed="true"],.seg button[aria-current="page"]{background:#5a5a5e}}
 .covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .cover{border:0;padding:0;background:none;text-align:left;color:var(--ink);font-weight:600;display:flex;flex-direction:column;gap:8px}.cover .art{width:100%;aspect-ratio:16/10;border-radius:14px}
-.lt{width:56px;height:56px;border-radius:10px;overflow:hidden;flex:none;display:block;background:var(--art)}.lt img,.lt .art{width:100%;height:100%;object-fit:cover;display:block}
+.art.flat{display:grid;place-items:center;color:#f6b73c}.art.flat svg{width:34%;height:auto;max-width:72px}
+.lt{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--sunk);color:var(--accent-text)}.lt img{width:100%;height:100%;object-fit:cover;display:block}
 .pro .item.asg>.t{flex:1 1 0}
 .lh{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.lh-n{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1;min-width:150px}
 .lh-eye svg{width:20px;height:20px}.pro .toast{width:max-content}.lh-c{text-align:right}.lh-c b{font-size:1.75rem;line-height:1.1;font-variant-numeric:tabular-nums;display:block}
@@ -416,11 +417,11 @@ html.pro{
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=159"></script>
-<script src="guitar.js?v=159"></script>
-<script src="roadmap.js?v=159"></script>
-<script src="progress.js?v=159"></script>
-<script src="transpose.js?v=159"></script>
+<script src="notation.js?v=160"></script>
+<script src="guitar.js?v=160"></script>
+<script src="roadmap.js?v=160"></script>
+<script src="progress.js?v=160"></script>
+<script src="transpose.js?v=160"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -590,21 +591,16 @@ const ICON = {
   uebersicht: '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
 };
 // ---------- Neues Design: Zeichnungen und Wochenbalken ----------
-// Drumset von oben, der Ausschnitt zeigt das passende Instrument. Eigene Zeichnung, keine fremden Bilder.
+// Drumset von oben und Griffbrett, eigene Zeichnung, keine fremden Bilder.
 const KIT_SVG = (() => {
   const c = (x, y, q, a) => `<circle cx="${x}" cy="${y}" r="${q}" ${a}/>`, cym = (x, y, q) => c(x, y, q, 'fill="#dba437"') + [.84, .66, .48].map((k) => c(x, y, q * k, 'fill="none" stroke="#b27f1e" stroke-width="1.5"')).join('') + c(x, y, q * .23, 'fill="#f3cd78"');
   const drum = (x, y, q) => c(x, y, q, 'fill="#ece9e2" stroke="#8e8e93" stroke-width="6"') + c(x, y, q * .78, 'fill="none" stroke="#d3cfc5" stroke-width="2"');
   return '<rect x="232" y="70" width="136" height="150" rx="16" fill="#3a3a3e"/><path d="M232 86h136M232 202h136" stroke="#8e8e93" stroke-width="8"/>' + drum(252, 122, 44) + drum(350, 118, 48) + drum(446, 242, 68) + drum(200, 250, 57) + cym(146, 88, 70) + cym(482, 96, 84) + cym(96, 212, 54);
 })();
 const NECK_SVG = '<rect width="600" height="330" fill="#4a3527"/>' + [40, 170, 300, 430, 560].map((x) => `<path d="M${x} 0v330" stroke="#c9c5bb" stroke-width="6"/>`).join('') + [105, 235, 495].map((x) => `<circle cx="${x}" cy="165" r="13" fill="#ece9e2"/>`).join('') + [35, 87, 139, 191, 243, 295].map((y, i) => `<path d="M0 ${y}h600" stroke="#dba437" stroke-width="${6 - i * .8}"/>`).join('');
-const KIT_VIEW = { all: '60 10 520 310', snare: '140 190 120 120', hihat: '40 155 115 115', crash: '80 20 140 140', ride: '395 10 175 175', tom: '372 168 150 150', neck: '20 0 560 330', necks: '180 90 150 150' };
+const KIT_VIEW = { all: '60 10 520 310', neck: '20 0 560 330' };
 const artSVG = (k) => `<svg class="art" viewBox="${KIT_VIEW[k]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${/^neck/.test(k) ? NECK_SVG : KIT_SVG}</svg>`;
-function artKind(a, guitar) {
-  const t = ((a.title || '') + ' ' + (a.free_text || '') + ' ' + (a.category || '')).toLowerCase();
-  if (guitar || /gitarre|akkord|capo|strum/.test(t)) return 'necks';
-  return /fill|tom/.test(t) ? 'tom' : /ride/.test(t) ? 'ride' : /crash|chorus|song|worship/.test(t) ? 'crash' : /hi ?hat|groove|beat|strophe/.test(t) ? 'hihat' : 'snare';
-}
-function taskThumb(a, guitar) { const th = ytThumb(a.url); return `<span class="lt" aria-hidden="true">${th ? `<img src="${th}" alt="" loading="lazy" onerror="this.remove()">` : artSVG(artKind(a, guitar))}</span>`; }
+function taskThumb(a) { const th = ytThumb(a.url); return `<span class="lt" data-kind="${taskKind(a)}" aria-hidden="true">${th ? `<img src="${th}" alt="" loading="lazy" onerror="this.remove()">` : taskIcon(a)}</span>`; }
 // Sieben Tage, letzter Balken ist heute
 function weekBars(list, big) {
   const w = (list && list.length ? list : [0, 0, 0, 0, 0, 0, 0]), max = Math.max(30, ...w), h = big ? 64 : 36, sum = w.reduce((t, x) => t + x, 0);
@@ -909,7 +905,7 @@ function teacherView() {
     const ex = S.exercises || [];
     html = `<div class="row between"><h1>Bibliothek</h1>${plusBtn('newExercise', 'Übung anlegen')}</div>
     ${libSeg('bibliothek')}
-    <div class="covers"><button class="cover" data-act="course" data-course="drums">${artSVG('all')}Drums</button><button class="cover" data-act="course" data-course="guitar">${artSVG('neck')}Gitarre</button><button class="cover" data-act="missions">${artSVG('ride')}Missionen</button></div>
+    <div class="covers"><button class="cover" data-act="course" data-course="drums">${artSVG('all')}Drums</button><button class="cover" data-act="course" data-course="guitar">${artSVG('neck')}Gitarre</button><button class="cover" data-act="missions"><span class="art flat">${kindSVG('mission')}</span>Missionen</button></div>
     ${ex.length ? `<div class="field"><label for="libQ" class="hidden">Bibliothek durchsuchen</label><input id="libQ" type="search" placeholder="Suchen" value="${esc(S.libQ || '')}" autocomplete="off"></div>
     <div class="row" style="gap:6px" id="libCats">${libCatsHTML(ex)}</div><div class="col" style="gap:12px" id="libList">${libListHTML(ex)}</div>`
       : `<div class="empty">Noch keine Übungen</div>`}`;
@@ -1502,7 +1498,7 @@ function lessonView() {
     ${lessonCourseCard(f)}
     <div class="lesson-grid">
       <div class="col" style="gap:16px">
-        <section class="card"><div class="row between"><h3>Hausaufgaben</h3>${plusBtn('giveTask', 'Aufgabe geben')}</div><div class="list" data-sort="asg">${open.length ? open.map((a, i) => { const on = L.close_assignments.includes(a.id); return `<div class="item asg" data-sort-id="${a.id}">${grip(i + 1, open.length + L.new_assignments.length > 1)}${taskThumb(a, gOnly)}<span class="t"><button class="link" data-act="asgDetail" data-id="${a.id}"><b>${esc(a.title || a.free_text)}</b></button><br><span class="muted small">${practicedFor(a, f.sessions)}${a.target_bpm ? ' · Ziel ' + a.target_bpm : ''}</span><br>${assignBadges(a)}</span><button class="check ${on ? 'on' : ''}" data-act="toggleClose" data-id="${a.id}" aria-pressed="${on}" aria-label="Als erledigt markieren">${on ? '✓' : ''}</button></div>`; }).join('') : ''}${lessonCourseRows(f)}${L.new_assignments.map((a, i) => newAsgRow(a, i, open.length + i + 1)).join('')}${!open.length && !L.new_assignments.length && !(f.open_lessons || []).length ? '<p class="muted">Keine</p>' : ''}</div>
+        <section class="card"><div class="row between"><h3>Hausaufgaben</h3>${plusBtn('giveTask', 'Aufgabe geben')}</div><div class="list" data-sort="asg">${open.length ? open.map((a, i) => { const on = L.close_assignments.includes(a.id); return `<div class="item asg" data-sort-id="${a.id}">${grip(i + 1, open.length + L.new_assignments.length > 1)}${taskThumb(a)}<span class="t"><button class="link" data-act="asgDetail" data-id="${a.id}"><b>${esc(a.title || a.free_text)}</b></button><br><span class="muted small">${practicedFor(a, f.sessions)}${a.target_bpm ? ' · Ziel ' + a.target_bpm : ''}</span><br>${assignBadges(a)}</span><button class="check ${on ? 'on' : ''}" data-act="toggleClose" data-id="${a.id}" aria-pressed="${on}" aria-label="Als erledigt markieren">${on ? '✓' : ''}</button></div>`; }).join('') : ''}${lessonCourseRows(f)}${L.new_assignments.map((a, i) => newAsgRow(a, i, open.length + i + 1)).join('')}${!open.length && !L.new_assignments.length && !(f.open_lessons || []).length ? '<p class="muted">Keine</p>' : ''}</div>
           </section><section class="card" id="assignCard"><h3>Neue Aufgabe</h3><form id="assignForm" class="col">
             ${!gOnly && (S.exercises || []).some((e) => e.category === 'Aufwärmen') ? `<details id="warmBox" ${S.warmOpen ? 'open' : ''}><summary class="small muted">Aufwärmen</summary><div class="row" style="gap:6px;margin-top:6px">${S.exercises.filter((e) => e.category === 'Aufwärmen').map((e) => `<button type="button" class="chip" data-act="warmAdd" data-id="${e.id}">${esc(e.title)}</button>`).join('')}</div></details>` : ''}
             <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div class="field" style="flex:1"><label for="a_song">Song</label><input id="a_song" list="a_songs" placeholder="Song suchen" autocomplete="off"><datalist id="a_songs">${(() => { const ls = levelSongs(f, true); return (ls && !S.allSongs ? ls : (S.songs ? S.songs.songs : [])).map((x) => `<option value="${esc(x.title)}">${x.level ? 'Level ' + esc(x.level) : ''}</option>`).join(''); })()}</datalist></div>${isGuitarOnly(S.file.student) ? '' : `<div style="width:170px">${versionField('a', 'Original')}</div>`}</div>
@@ -2526,13 +2522,37 @@ document.addEventListener('change', (ev) => { if (ev.target.id === 'capoKey') { 
 function lessonsList(d) {
   return `<h1>Stunden</h1>${d.lessons.length ? `<section class="card"><div class="list">${d.lessons.map((l) => `<div class="item"><div class="t col" style="gap:2px"><b>${esc(fmtDate(l.date))}</b><span>${l.notes_shared ? esc(l.notes_shared) : '<span class="muted">Keine Notiz</span>'}</span></div></div>`).join('')}</div></section>` : '<div class="empty">Noch keine Stunden eingetragen.</div>'}`;
 }
-function taskIcon(a) {
-  const t = ((a.title || '') + ' ' + (a.free_text || '') + ' ' + (a.category || '')).toLowerCase();
-  if (/song|lied|worship/.test(t)) return '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>';
-  if (/akkord|gitarre|griff|strum|schlag/.test(t) && /gitarre|akkord|griff/.test(t)) return '<svg viewBox="0 0 24 24" width="30" height="30"><rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5 9h14M5 15h14M10 3v18M14 3v18" stroke="currentColor" stroke-width="1.5"/></svg>';
-  if (/buch|seite|noten|lesen/.test(t)) return '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
-  return '<svg viewBox="0 0 24 24" width="30" height="30"><ellipse cx="12" cy="9" rx="8" ry="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 9v6c0 1.7 3.6 3 8 3s8-1.3 8-3V9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15 2l-5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// Symbol pro Aufgabenart (Oti 22.12.2026). Formen von Lucide (ISC, public/SYMBOLE-LIZENZ.txt), Fill und Technik eigene Zeichnung
+const KIND_ICON = {
+  song: '<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" /><circle cx="18" cy="16" r="3" /><circle cx="6" cy="19" r="3" />',
+  spiel: '<line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" />',
+  warm: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />',
+  baustein: '<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />',
+  gitarre: '<path d="m11.9 12.1 4.514-4.514" /><path d="M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4z" /><path d="m6 16 2 2" /><path d="M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z" />',
+  beat: '<path d="m2 2 8 8" /><path d="m22 2-8 8" /><ellipse cx="12" cy="9" rx="10" ry="5" /><path d="M7 13.4v7.9" /><path d="M12 14v8" /><path d="M17 13.4v7.9" /><path d="M2 9v8a10 5 0 0 0 20 0V9" />',
+  fill: '<g fill="currentColor" stroke="none"><circle cx="4" cy="5" r="1.7"/><circle cx="8.6" cy="9" r="2.1"/><circle cx="13.6" cy="13.4" r="2.6"/><circle cx="19" cy="18.4" r="3.1"/></g>',
+  technik: '<path d="M4 20 18.2 5.8M20 20 5.8 5.8"/><circle cx="19" cy="5" r="1.2" fill="currentColor"/><circle cx="5" cy="5" r="1.2" fill="currentColor"/>',
+  video: '<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /><circle cx="12" cy="12" r="10" />',
+  text: '<path d="M13 21h8" /><path d="m15 5 4 4" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />',
+  mission: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />',
+};
+const kindSVG = (k) => `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIND_ICON[k]}</svg>`;
+function taskKind(a) {
+  const title = String(a.title || a.free_text || '').toLowerCase(), cat = String(a.category || '').toLowerCase();
+  if (isGame(a.url)) return 'spiel';
+  if (a.part_id) return 'baustein';
+  if (a.song_id || cat === 'worship songs') return 'song';
+  if (cat === 'aufwärmen' || /^aufwärm/.test(title)) return 'warm';
+  if (/gitarre|backing track/.test(cat) || /backing track|akkord|gitarre|tonleiter/.test(title) || (a.notation && window.Guitar && Guitar.parse(a.notation))) return 'gitarre';
+  if (/^(fills|build)/.test(cat)) return 'fill';
+  if (/rudiment|technik/.test(cat)) return 'technik';
+  if (/groove|beat/.test(cat)) return 'beat';
+  if (/\bfills?\b/.test(title)) return 'fill';
+  if (/paradiddle|flam|single|double|stroke|roll|rudiment|technik/.test(title)) return 'technik';
+  if (/beat|groove/.test(title) || a.notation || /^kurs l/.test(cat)) return 'beat';
+  return a.url ? 'video' : 'text';
 }
+function taskIcon(a) { return kindSVG(taskKind(a)); }
 function ytId(url) { const m = /(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/.exec(url || ''); return m ? m[1] : null; }
 // Song Hausaufgabe: Video der Version direkt eingebettet und alle Bausteine zum Abspielen und Üben, ohne Umweg
 function songBlocksHTML(a) {
