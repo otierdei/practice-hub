@@ -5,7 +5,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
 (async () => {
   const api = async (tok, p, b) => { const r = await fetch(APP + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP, ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: JSON.stringify(b || {}) }); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + JSON.stringify(j)); return j; };
   const t = (await api(null, '/api/login', { code: 'LEHRER2345XY' })).token;
-  const wd = ((new Date().getDay() + 6) % 7) + 1, h = new Date().getHours(), hh = (x) => String(Math.min(23, x)).padStart(2, '0');
+  const wd = ((new Date().getDay() + 6) % 7) + 1, nowM = new Date().getHours() * 60 + new Date().getMinutes(), at = (d) => { const m = Math.max(0, Math.min(1439, nowM + d)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   const ex = await api(t, '/api/t/exercise/save', { title: 'Paradiddle Groove', category: 'Technik', source_type: 'link', url: 'https://example.com/a', target_bpm: 90 });
   await api(t, '/api/t/exercise/save', { title: 'Linear Fill', category: 'Fills', source_type: 'link', url: 'https://example.com/b', target_bpm: 110 });
   const add = async (first_name, by, day, time, instrument, tasks, days) => {
@@ -16,9 +16,9 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
     for (const [k, m] of days) { const d = new Date(Date.now() - k * 864e5); await api(tok, '/api/session/add', { client_id: first_name + k, seconds: m * 60, local_date: d.toISOString().slice(0, 10), started_at: d.toISOString(), ended_at: d.toISOString() }); }
     return { id, code };
   };
-  const lena = await add('Lena', 2005, wd, hh(h) + ':00', 'Schlagzeug', [{ exercise_id: ex.id, target_bpm: 90 }, { free_text: 'Way Maker: Groove Strophe', url: 'https://youtu.be/dQw4w9WgXcQ' }, { free_text: 'Fill in den Chorus' }], [[1, 25], [2, 30], [4, 18], [5, 22]]);
-  await add('Maximilian', 2008, wd, hh(h + 1) + ':00', 'Gitarre', [{ free_text: 'Akkordwechsel G und C' }], [[0, 20], [3, 40]]);
-  await add('Jana', 2016, wd, hh(h + 2) + ':00', 'Schlagzeug', [{ free_text: 'Ghost Notes ganz leise' }], [[4, 8]]);
+  const lena = await add('Lena', 2005, wd, at(-5), 'Schlagzeug', [{ exercise_id: ex.id, target_bpm: 90 }, { free_text: 'Way Maker: Groove Strophe', url: 'https://youtu.be/dQw4w9WgXcQ' }, { free_text: 'Fill in den Chorus' }], [[1, 25], [2, 30], [4, 18], [5, 22]]);
+  await add('Maximilian', 2008, wd, at(55), 'Gitarre', [{ free_text: 'Akkordwechsel G und C' }], [[0, 20], [3, 40]]);
+  await add('Jana', 2016, wd, at(115), 'Schlagzeug', [{ free_text: 'Ghost Notes ganz leise' }], [[4, 8]]);
   await add('Paul', 2009, wd % 7 + 1, '17:15', 'Schlagzeug und Gitarre', [], []);
   const b = await chromium.launch(); const errs = [];
   const open = async (w, hgt, scheme) => { const c = await b.newContext({ viewport: { width: w, height: hgt }, colorScheme: scheme, deviceScaleFactor: w < 500 ? 2 : 1 }); const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#53606b"/></svg>' })); await p.goto(APP); await p.fill('#code', 'LEHRER2345XY'); await p.press('#code', 'Enter'); await p.waitForFunction(() => typeof S !== 'undefined' && S.role === 'teacher' && S.data && S.songs !== undefined && S.exercises); await p.waitForTimeout(300); return p; };
@@ -57,6 +57,9 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.click('.card.task:has-text("Moeller") [data-act=toggleDone]'); await p.click('details summary:has-text("Erledigt")'); await p.click('[data-act=selfDel]'); await p.getByText('Entfernt').waitFor(); ok(await p.locator('text=Moeller Bewegung').count() === 0, 'erledigte Übung entfernt');
   await p.reload(); await p.waitForSelector('.self-head'); ok(await p.locator('.card.task').count() === 1, 'bleibt nach Neuladen');
   ok(!(await api(t, '/api/home')).students.some((x) => /^self/.test(x.id)), 'Mein Space taucht nicht in der Schülerliste auf');
+  // Symbole pro Aufgabenart
+  const kinds = await p.evaluate(() => [{ url: '/notenspiel.html', category: 'Noten lesen' }, { song_id: 'x', title: 'Echo (Easy)' }, { song_id: 'x', part_id: 'y', title: 'Yellow: Wechsel' }, { category: 'Aufwärmen', title: 'Aufwärmen 1: RL KK' }, { category: 'Schüler Beats', title: 'Aufwärmung' }, { category: 'Gitarre Tonleitern', title: 'Tonleiter' }, { category: 'Fills Mittel', title: 'Fill 8' }, { category: 'Rudiments', title: 'Flam Übung 2' }, { category: 'Grooves', title: 'Beat 1' }, { category: 'Kurs L15', title: 'Paradiddle Fill' }, { url: 'https://musora.com/x', title: 'Method' }, { free_text: 'Snapshots einstellen' }].map(taskKind).join('|'));
+  ok(kinds === 'spiel|song|baustein|warm|warm|gitarre|fill|technik|beat|fill|video|text', 'jede Aufgabenart hat ihr Symbol: ' + kinds);
   // Schüler: unverändert
   const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage(); q.on('pageerror', (e) => errs.push(e.message)); await q.goto(APP + '/#c=' + lena.code); await q.locator('h1:has-text("Heute üben")').waitFor();
   ok(!(await q.evaluate(() => document.documentElement.classList.contains('pro'))) && (await q.locator('.nav button').allTextContents()).join('|') === 'Üben|Songs|Fortschritt|Stunden', 'Schüler sieht die bisherige Ansicht');
