@@ -1,6 +1,6 @@
 // Practice Hub Service Worker: App Dateien offline, API nie aus dem Cache
-const CACHE = 'ph-v161';
-const FILES = ['./', 'index.html', 'datenschutz.html', 'notenspiel.html', 'notenwerte.html', 'hoerspiel.html', 'taktspiel.html', 'songform.html', 'game-audio.js?v=2', 'game-time.js?v=1', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png', 'notation.js?v=161', 'guitar.js?v=161', 'roadmap.js?v=161', 'progress.js?v=161', 'transpose.js?v=161', 'fonts/young-serif.woff2', 'fonts/figtree.woff2', 'samples/bd.mp3?v=161', 'samples/sn.mp3?v=161', 'samples/t1.mp3?v=161', 'samples/t2.mp3?v=161', 'samples/ft.mp3?v=161', 'samples/cr.mp3?v=161', 'samples/hh.mp3?v=161', 'samples/ho.mp3?v=161', 'samples/rd.mp3?v=161'];
+const CACHE = 'ph-v162';
+const FILES = ['./', 'index.html', 'datenschutz.html', 'notenspiel.html', 'notenwerte.html', 'hoerspiel.html', 'taktspiel.html', 'songform.html', 'game-audio.js?v=2', 'game-time.js?v=1', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-512.png', 'notation.js?v=162', 'guitar.js?v=162', 'roadmap.js?v=162', 'progress.js?v=162', 'transpose.js?v=162', 'fonts/young-serif.woff2', 'fonts/figtree.woff2', 'samples/bd.mp3?v=162', 'samples/sn.mp3?v=162', 'samples/t1.mp3?v=162', 'samples/t2.mp3?v=162', 'samples/ft.mp3?v=162', 'samples/cr.mp3?v=162', 'samples/hh.mp3?v=162', 'samples/ho.mp3?v=162', 'samples/rd.mp3?v=162'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
