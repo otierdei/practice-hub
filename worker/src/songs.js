@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS student_songs (
   PRIMARY KEY (student_id, song_id)
 );
 CREATE TABLE IF NOT EXISTS worship_students (student_id TEXT PRIMARY KEY);
+-- Testzugang (22.12.2026): Interessenten sehen in der Songbibliothek nur Songs mit Bausteinen und ihre aufgegebenen Songs
+CREATE TABLE IF NOT EXISTS trial_students (student_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS student_setlist_answer (
   student_id TEXT NOT NULL,
   weekend TEXT NOT NULL,      -- Sonntag des Wochenendes (YYYY-MM-DD)
@@ -287,6 +289,12 @@ export async function setlistAnswer(s, studentId, weekend, answer) {
   return true;
 }
 
+// Testzugang: erlaubte Songs, null heißt alle
+export async function trialSongs(s, studentId) {
+  if (!studentId || !(await s.first('SELECT 1 AS t FROM trial_students WHERE student_id = ?', studentId))) return null;
+  return new Set((await s.all('SELECT song_id FROM song_parts UNION SELECT x.song_id FROM assignment_songs x JOIN assignments a ON a.id = x.assignment_id WHERE a.student_id = ?', studentId)).map((r) => r.song_id));
+}
+
 // Für Schüler und Lehrer: Bibliothek, Meine Setlist, Sonntagsliste (nur Lobpreis Schüler)
 export async function songsHome(s, who) {
   const studentId = who.role === 'teacher' ? null : who.studentId;
@@ -305,12 +313,13 @@ export async function songsHome(s, who) {
   ]);
   const pn = {}; for (const p of parts) pn[p.song_id] = p.n;
   const vid = {}; for (const v of vids) (vid[v.song_id] = vid[v.song_id] || {})[v.instr === 'guitar' ? 'g' : 'd'] = 1;
-  const songs = lib.map((x) => ({ id: x.id, title: x.title, lang: x.lang, keys: (x.keys || '').split(',').filter(Boolean), bpm: x.bpm, parts: pn[x.id] || 0,
+  const allowed = await trialSongs(s, studentId);
+  const songs = lib.filter((x) => !allowed || allowed.has(x.id)).map((x) => ({ id: x.id, title: x.title, lang: x.lang, keys: (x.keys || '').split(',').filter(Boolean), bpm: x.bpm, parts: pn[x.id] || 0,
     teach: x.t_state === 'on' || x.lang === 'unterricht' || !!x.assigned, pinned: x.t_state === 'on', kind: songKind(x), gv: !!(vid[x.id] || {}).g, dv: !!(vid[x.id] || {}).d, rm: !!x.rm, level: x.lvl || null }));
   // Setlists: Lehrer sieht beide, Lobpreis Schüler antworten pro Wochenende, ob sie spielen
   const weekend = worship ? await weekendSets(s) : null;
   if (weekend && studentId) { const a = await s.first('SELECT answer FROM student_setlist_answer WHERE student_id = ? AND weekend = ?', studentId, weekend.key); weekend.answer = a ? a.answer : null; }
-  return { songs, mine: mine.map((m) => m.song_id), weekend, worship: !!worship, synced: meta ? JSON.parse(meta.v) : null };
+  return { songs, mine: mine.map((m) => m.song_id).filter((x) => !allowed || allowed.has(x)), weekend, worship: !!worship, synced: meta ? JSON.parse(meta.v) : null };
 }
 
 export async function songDetail(s, id, teacher = false) {

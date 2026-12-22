@@ -1,7 +1,7 @@
 import { INSTR_SCHEMA, tagAssignments, applyMode, normMode, isDualInstr, courseInstr } from './instr.js';
 import { COURSE_SCHEMA, courseData, courseImport, pathAdvance, EASY_MAX_LEVEL } from './course.js';
 import { transcribeImage } from './transcribe.js';
-import { SONG_SCHEMA, syncSongs, songsHome, setlistAnswer, songDetail, parseLinkLines, slug, songSuggestions } from './songs.js';
+import { SONG_SCHEMA, syncSongs, songsHome, setlistAnswer, songDetail, parseLinkLines, slug, songSuggestions, trialSongs } from './songs.js';
 // Practice Hub Worker v1 (04.11.2026)
 // Rechte werden bei jeder Anfrage aus dem Gerätetoken abgeleitet, nie aus der Anfrage.
 
@@ -244,6 +244,7 @@ async function studentView(s, studentId, role, mode) {
     s.first(`SELECT given_at FROM consents WHERE student_id = ? AND kind = 'app' ORDER BY given_at DESC LIMIT 1`, studentId),
   ]);
   const live = await lessonLive(s, studentId);
+  const trial = role === 'student' ? [...((await trialSongs(s, studentId)) || [])] : [];
   const my_beats = await myBeats(s, st.id);
   const changes = await s.all('SELECT chords, count, created_at FROM chord_changes WHERE student_id = ? ORDER BY created_at DESC LIMIT 60', st.id);
   const app = await s.first('SELECT app_name, color FROM student_app WHERE student_id = ?', st.id);
@@ -255,7 +256,7 @@ async function studentView(s, studentId, role, mode) {
   const lvRow = await s.first('SELECT level FROM student_level WHERE student_id = ?', studentId);
   const open_lessons = await openLessons(s, studentId);
   await tagAssignments(s, st.id, assignments);
-  return applyMode({ open_lessons, level: lvRow ? lvRow.level : null, game_time, streak_days, push, role, app: app || null, icon: instrIcon(st.instrument), changes, missions: mis, student: st, assignments, sessions, goals, lessons, my_beats, lesson_live: live, consent: consent ? consent.given_at : null, consentVersion: CONSENT_VERSION, canGoal: role === 'student' && canSetGoals(st) }, mode);
+  return applyMode({ trial_songs: trial.length ? trial : null, open_lessons, level: lvRow ? lvRow.level : null, game_time, streak_days, push, role, app: app || null, icon: instrIcon(st.instrument), changes, missions: mis, student: st, assignments, sessions, goals, lessons, my_beats, lesson_live: live, consent: consent ? consent.given_at : null, consentVersion: CONSENT_VERSION, canGoal: role === 'student' && canSetGoals(st) }, mode);
 }
 
 // Alle Schüler dürfen eigene Ziele eintragen (Altersgrenze auf Otis Wunsch entfernt)
@@ -393,6 +394,7 @@ async function teacherStudent(s, id, mode) {
     s.all('SELECT id, access_id, kind, version_text, given_at FROM consents WHERE student_id = ? ORDER BY given_at DESC', id),
   ]);
   const worship = !!(await s.first('SELECT 1 AS w FROM worship_students WHERE student_id = ?', id));
+  const trial = !!(await s.first('SELECT 1 AS t FROM trial_students WHERE student_id = ?', id));
   const cancellations = await s.all('SELECT id, date, kind, note, created_at FROM cancellations WHERE student_id = ? ORDER BY date DESC', id);
   for (const a of assignments) { a.target_bpm = a.eff_target; delete a.eff_target; }
   const beats = await myBeats(s, st.id);
@@ -405,7 +407,7 @@ async function teacherStudent(s, id, mode) {
   const assessed = await s.first('SELECT at FROM student_assessment WHERE student_id = ?', id);
   const known_songs = await s.all('SELECT song_id, version, at FROM student_known_songs WHERE student_id = ?', id);
   await tagAssignments(s, st.id, assignments);
-  return applyMode({ open_lessons: await openLessons(s, st.id), level_set: lv || null, assessed: assessed ? assessed.at : null, known_songs, student: st, streak_days: await streakDays(s, st.id), lessons, assignments, sessions, goals, access, consents, worship, cancellations, beats, changes, games, game_time, app: app || null, missions: mis }, mode);
+  return applyMode({ open_lessons: await openLessons(s, st.id), level_set: lv || null, assessed: assessed ? assessed.at : null, known_songs, student: st, streak_days: await streakDays(s, st.id), lessons, assignments, sessions, goals, access, consents, trial, worship, cancellations, beats, changes, games, game_time, app: app || null, missions: mis }, mode);
 }
 
 async function saveStudent(s, who, b) {
@@ -476,6 +478,7 @@ function deleteStudentStatements(id) {
     ['DELETE FROM student_course_path WHERE student_id = ?', [id]],
     ['DELETE FROM cancellations WHERE student_id = ?', [id]],
     ['DELETE FROM worship_students WHERE student_id = ?', [id]],
+    ['DELETE FROM trial_students WHERE student_id = ?', [id]],
     ['DELETE FROM student_setlist_answer WHERE student_id = ?', [id]],
     ['DELETE FROM students WHERE id = ?', [id]],
     ['UPDATE log SET summary = NULL WHERE entity_id = ?', [id]],
@@ -916,6 +919,7 @@ async function route(env, req, path, body) {
     return { parts: rows };
   }
   if (path === '/api/song') {
+    if (own) { const ok = await trialSongs(s, who.studentId); if (ok && !ok.has(String(body.id || ''))) throw new HttpError(404, 'Song nicht gefunden.'); }
     const d = await songDetail(s, body.id, who.role === 'teacher'); if (!d) throw new HttpError(404, 'Song nicht gefunden.');
     if (who.role === 'teacher') {
       d.editors = await s.all('SELECT st.id, st.first_name FROM song_editors e JOIN students st ON st.id = e.student_id WHERE e.song_id = ? ORDER BY st.first_name', d.song.id);
@@ -1369,6 +1373,11 @@ async function route(env, req, path, body) {
     case '/api/t/student/worship': {
       const id = String(body.id || '');
       if (body.on) await s.run('INSERT OR IGNORE INTO worship_students (student_id) VALUES (?)', id); else await s.run('DELETE FROM worship_students WHERE student_id = ?', id);
+      return { ok: true };
+    }
+    case '/api/t/student/trial': {
+      const st = await s.first('SELECT id FROM students WHERE id = ?', String(body.id || '')); if (!st) throw new HttpError(404, 'Schüler nicht gefunden.');
+      if (body.on) await s.run('INSERT OR IGNORE INTO trial_students (student_id) VALUES (?)', st.id); else await s.run('DELETE FROM trial_students WHERE student_id = ?', st.id);
       return { ok: true };
     }
     case '/api/t/song/part/save': {

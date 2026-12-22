@@ -1812,3 +1812,25 @@ test('ph-v158: gelöschte Hausaufgabe und kaputte Zeitangaben werden trotzdem ge
   assert.ok(g2 && /^\d{4}-\d{2}-\d{2}$/.test(g2.local_date), 'Datum aus der Zeit abgeleitet');
   assert.ok(ha);
 });
+
+test('Testzugang: nur Songs mit Bausteinen und aufgegebene Songs, andere Schüler sehen alles', async () => {
+  const w = await world();
+  const mk = async (title) => (await w.call('/api/t/song/create', { title }, w.t)).data.id;
+  const mit = await mk('Mit Baustein'), ohne = await mk('Ohne Baustein'), auf = await mk('Aufgegeben');
+  await w.call('/api/t/song/part/save', { song_id: mit, title: 'Groove' }, w.t);
+  for (const id of [ohne, auf]) await w.call('/api/t/song/links/add', { song_id: id, lines: 'Original | https://youtu.be/abcdefghijk' }, w.t);
+  await w.call('/api/t/assignments/new', { student_id: w.a, items: [{ song_id: auf, version: 'Original' }] }, w.t);
+  const ids = async (tok) => (await w.call('/api/songs', {}, tok)).data.songs.map((x) => x.id);
+  assert.ok((await ids(w.ta)).includes(ohne));
+  assert.equal((await w.call('/api/t/student/trial', { id: w.a, on: true }, w.ta)).status, 403);
+  assert.equal((await w.call('/api/t/student/trial', { id: w.a, on: true }, w.t)).status, 200);
+  const a = await ids(w.ta); assert.ok(a.includes(mit) && a.includes(auf) && !a.includes(ohne));
+  assert.equal((await w.call('/api/song', { id: ohne }, w.ta)).status, 404);
+  assert.equal((await w.call('/api/song', { id: mit }, w.ta)).status, 200);
+  assert.ok((await ids(w.t)).includes(ohne));
+  assert.ok((await ids(w.tb)).includes(ohne));
+  assert.equal((await w.call('/api/t/student', { id: w.a }, w.t)).data.trial, true);
+  assert.ok((await w.call('/api/t/preview', { id: w.a }, w.t)).data.trial_songs.includes(mit));
+  await w.call('/api/t/student/trial', { id: w.a, on: false }, w.t);
+  assert.ok((await ids(w.ta)).includes(ohne));
+});
