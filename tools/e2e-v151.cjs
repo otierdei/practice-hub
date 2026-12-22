@@ -1,4 +1,4 @@
-// E2E ph-v151 Schlagzeug und Gitarre (07.12.2026, Otis Wunsch für Andrei): oben umschalten, Aufgaben pro Instrument getrennt
+// E2E ph-v151 Schlagzeug und Gitarre (07.12.2026, Otis Wunsch): oben umschalten, Aufgaben pro Instrument getrennt
 const { chromium } = require('playwright');
 const APP = 'http://localhost:8080/', shots = process.argv[2]; let n = 0;
 const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': ' + m); process.exit(1); } console.log('ok ' + n + ' ' + m); };

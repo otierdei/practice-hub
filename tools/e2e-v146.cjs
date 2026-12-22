@@ -10,7 +10,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(APP); await p.fill('#code', 'LEHRER2345XY'); await p.press('#code', 'Enter');
   await p.waitForFunction(() => typeof S !== 'undefined' && S.role === 'teacher' && S.data);
-  await p.click('nav [data-tab=songs]'); await p.waitForSelector('[data-act=songLvl]');
+  if (await p.locator('nav [data-tab=songs]').count()) await p.click('nav [data-tab=songs]'); else { await p.click('nav [data-tab=bibliothek]'); await p.click('.seg [data-tab=songs]'); }; await p.waitForSelector('[data-act=songLvl]');
   await p.click('[data-act=songLvl][data-v="1"]');
   let rows = await p.$$eval('#songList .song-row b', (x) => x.map((y) => y.textContent));
   ok(rows.length >= 2 && rows.includes('Gamma L1 V146') && rows.includes('Zeta L1 V146') && !rows.includes('Alpha L3 V146'), 'Level 1: nur Level 1 Songs (' + rows.length + ')');

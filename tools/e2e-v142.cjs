@@ -49,7 +49,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   const tp = await b.newPage({ viewport: { width: 1440, height: 900 } }); tp.on('pageerror', (e) => errs.push(e.message));
   await tp.goto(APP); await tp.fill('#code', 'LEHRER2345XY'); await tp.press('#code', 'Enter');
   await tp.getByRole('heading', { name: 'Heute', exact: true }).waitFor();
-  await tp.click('nav [data-tab=songs]'); await tp.waitForSelector('details.setlist');
+  await tp.click('nav [data-tab=bibliothek]'); await tp.click('.seg [data-tab=songs]'); await tp.waitForSelector('details.setlist');
   const sums = await tp.$$eval('details.setlist summary', (x) => x.map((y) => y.textContent));
   ok(sums.length === 2 && /Samstag/.test(sums[0]) && /Sonntag/.test(sums[1]) && await tp.locator('.setq, details.setlist[open]').count() === 0, 'Lehrer: Samstag und Sonntag zugeklappt');
   if (shots) await tp.screenshot({ path: shots + '-lehrer-1440.png' });

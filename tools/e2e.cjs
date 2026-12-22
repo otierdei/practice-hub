@@ -18,7 +18,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await t.getByRole('heading', { name: 'Heute', exact: true }).waitFor(); ok('Lehrer Login');
 
   // Übung anlegen
-  await t.click('[data-tab=bibliothek]'); await t.click('[data-act=newExercise]');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=newExercise]');
   await t.fill('#e_title', 'Paradiddle Groove'); await t.fill('#e_cat', 'Grooves'); await t.selectOption('#e_src', 'youtube');
   await t.fill('#e_url', 'https://www.youtube.com/watch?v=beispiel'); await t.fill('#e_bpm', '96'); await t.click('#exerciseForm button[type=submit]');
   await t.getByText('Paradiddle Groove').waitFor(); ok('Übung angelegt');
@@ -70,7 +70,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await t.fill('#a_song', 'Tempo Song E2E'); await t.locator('#a_part').waitFor(); await t.selectOption('#a_part', { label: 'Baustein: Chorus' }); await t.click('#assignForm button[type=submit]'); await t.getByText('Du hast den Baustein schon aufgegeben').waitFor();
   ok('Baustein in der Stunde aufgeben: Auswahl nach Song, Tempo 45 bis Original Tempo, kein Doppel');
   await t.evaluate(async () => { for (const a of S.file.assignments.filter((x) => /Tempo Song E2E/.test(x.title || x.free_text))) await api('/api/t/assignment/delete', { id: a.id }); const f = await api('/api/t/student', { id: S.file.student.id }); f.course = S.file.course; S.file = f; openOverlay(lessonView); });
-  await t.fill('#a_song', ''); assert.equal(await t.inputValue('#a_from'), '45'); ok('Song Hausaufgabe: nur Original Tempo, kein Bereich'); } if (await t.locator('#sugBox').count()) { assert.equal(await t.locator('#sugBox').evaluate((d) => d.open), false); ok('Vorschläge zugeklappt'); } assert.match(await t.textContent('#lessonPractice'), /Geübt seit .*: \d+ min an \d von 7 Tagen/); ok('Übungszeit oben in der Stunde');
+  await t.fill('#a_song', ''); assert.equal(await t.inputValue('#a_from'), '45'); ok('Song Hausaufgabe: nur Original Tempo, kein Bereich'); } if (await t.locator('#sugBox').count()) { assert.equal(await t.locator('#sugBox').evaluate((d) => d.open), false); ok('Vorschläge zugeklappt'); } assert.match(await t.textContent('#lessonPractice'), /\d+ min an \d von 7 Tagen/); ok('Übungszeit oben in der Stunde');
   assert.equal(await t.inputValue('#a_from'), '45'); assert.equal(await t.inputValue('#a_bpm'), '100');
   await t.selectOption('#a_ex', { label: 'Grooves: Paradiddle Groove' });
   assert.equal(await t.inputValue('#a_from'), '45'); assert.equal(await t.inputValue('#a_bpm'), '96'); ok('Tempo Standard 45 bis 100, eigenes Ziel der Übung gilt');
@@ -265,7 +265,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
 
   // Lehrer sieht Übezeit
   await t.click('[data-tab=schueler]'); await t.reload(); await t.click('[data-tab=schueler]');
-  await t.getByText('17 min seit letzter Stunde').waitFor(); ok('Lehrer sieht 17 min (12 + 5)');
+  await t.getByText('17 min geübt').waitFor(); ok('Lehrer sieht 17 min (12 + 5)');
   await t.screenshot({ path: OUT + '/t-schueler-1440.png' });
   // Lehrer: Link an Hausaufgabe hängen und Schüleransicht als Vorschau
   await t.locator('[data-act=student]').first().click(); await t.locator('.sheet [data-act=preview]').waitFor();
@@ -297,7 +297,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await tp.screenshot({ path: OUT + '/t-heute-390-light.png', fullPage: true });
 
   // Noten Editor: Lehrer schreibt einen Beat, gibt ihn als Hausaufgabe, Schüler sieht und spielt ihn
-  await t.click('[data-tab=bibliothek]'); await t.click('[data-act=newExercise]'); await t.click('[data-act=addBeat]');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=newExercise]'); await t.click('[data-act=addBeat]');
   await t.fill('#e_title', 'Rock Beat 1');
   await t.click('.nt-cell[data-k=bd][data-i="10"]');
   assert.equal(await t.getAttribute('.nt-cell[data-k=bd][data-i="10"]', 'aria-pressed'), 'true');
@@ -366,7 +366,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   assert.equal(await s.locator('#askEnd').count(), 0); ok('Zurück fragt: Sitzung beenden? Ja führt zum Abschluss, Nein läuft weiter');
 
   // Song Chart: Teile und Wiederholungstakte
-  await t.click('[data-tab=bibliothek]'); await t.click('[data-act=newExercise]'); await t.click('[data-act=addBeat]'); await t.click('[data-nt-act=stick][data-p="RL"]');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=newExercise]'); await t.click('[data-act=addBeat]'); await t.click('[data-nt-act=stick][data-p="RL"]');
   assert.deepEqual(await t.evaluate(() => Object.values(S.nt.ex.stick).join('')), 'RLRLRLRL'); assert.equal(await t.locator('.nt-stickrow .nt-stick').first().textContent(), 'R');
   await t.click('[data-nt-act=stick][data-p="RRLL"]'); assert.equal(await t.evaluate(() => Object.values(S.nt.ex.stick).join('')), 'RRLLRRLL');
   assert.ok(await t.locator('#ex .nt-staff text:text-is("L")').count() >= 4, 'Sticking unter den Noten');
@@ -386,11 +386,11 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await t.click('#ex .nt-cell[data-k=sn][data-i="12"]'); ok('Flam setzen, Vorschlagsnote zeigen, abspielen, wieder entfernen');
   await t.click('#ex [data-nt-act=mode][data-m=""]');
   await t.locator('#ex .nt-grid-wrap').screenshot({ path: __dirname + '/../t-dynamik-1440.png' }); ok('Beat Dynamik: betont und leise'); await t.click('[data-act=close]'); ok('Beat Sticking: R L und R R L L per Knopf');
-  await t.click('[data-tab=bibliothek]'); await t.fill('#libQ', 'rock'); await t.waitForTimeout(100);
+  await t.click('nav [data-tab=bibliothek]'); await t.fill('#libQ', 'rock'); await t.waitForTimeout(100);
   assert.equal(await t.locator('#libList details[open] .item').count(), 1); assert.ok(await t.locator('#libList').textContent().then((x) => x.includes('Rock Beat 1')));
   await t.fill('#libQ', ''); await t.click('[data-act=libCat][data-v="Grooves"]'); assert.ok(await t.locator('#libList details').count() === 1);
   await t.click('[data-act=libCat][data-v=""]'); ok('Bibliothek: Suche und Kategorien');
-  await t.click('[data-tab=bibliothek]'); await t.click('[data-act=newExercise]'); await t.click('[data-act=addBeat]'); await t.fill('#e_title', 'Song Chart Test');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=newExercise]'); await t.click('[data-act=addBeat]'); await t.fill('#e_title', 'Song Chart Test');
   await t.selectOption('#ex-bars', '8'); await t.click('[data-nt-bar="4"]'); await t.fill('#ex-mark', 'Refrain'); await t.press('#ex-mark', 'Tab');
   await t.click('[data-nt-bar="4"]'); await t.uncheck('[data-nt-ctl=repeat]'); await t.click('.nt-cell[data-k=cr][data-i="64"]');
   assert.equal(await t.locator('#ex .nt-svg:visible').count(), 4, 'Laptop: 2 Takte pro Zeile, 8 Takte = 4 Zeilen');
@@ -436,7 +436,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
 
   // Baustein mit Notenbild (Claude Antwort lokal gestellt)
   await t.reload(); await t.getByRole('heading', { name: 'Heute', exact: true }).waitFor();
-  await t.click('[data-tab=songs]'); await t.click('[data-act=songNew]'); await t.fill('#sn_title', 'Am Kreuz'); await t.click('#songNewForm button[type=submit]');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-tab=songs]'); await t.click('[data-act=songNew]'); await t.fill('#sn_title', 'Am Kreuz'); await t.click('#songNewForm button[type=submit]');
   await t.waitForTimeout(600); if (!(await t.getByText('Baustein hinzufügen').count())) await t.getByText('Am Kreuz').first().click();
   { assert.match(await t.textContent('[data-act=songTeach]'), /Im Unterricht/); await t.click('[data-act=songKindSet][data-v=worship]'); await t.getByText('Gespeichert').first().waitFor();
     assert.equal(await t.getAttribute('[data-act=songKindSet][data-v=worship]', 'aria-pressed'), 'true');
@@ -556,7 +556,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await t.click('[data-act=rmLoop][data-v="0"]'); assert.equal(await t.locator('.rm-sec.loop').count(), 1);
   await t.click('[data-act=rmTrainer]'); assert.equal(await t.getAttribute('[data-act=rmTrainer]', 'aria-pressed'), 'true');
   await t.click('[data-act=rmClose]'); await t.locator('[data-act=rmOpen]').waitFor();
-  await t.evaluate(() => closeOverlay()); await t.click('[data-tab=songs]'); await t.click('[data-act=songLang][data-v=unterricht]');
+  await t.evaluate(() => closeOverlay()); await t.click('nav [data-tab=bibliothek]'); await t.click('[data-tab=songs]'); await t.click('[data-act=songLang][data-v=unterricht]');
   await t.locator('#rmPlBox summary').click(); await t.locator('#rmpl_link').fill('irealb://Blues%20-%20Simple%3DExercise%3D%3DShuffle%3DA%3D4%3D1r34LbKcu7X7EZL7XyQKyX7AZL%20lcKQyX7ZDL%20x%20ZL%20x%20ZL%20lcQKcl%20A44T%5ByQ%7CD7XyQ%7CA7XyQKcl%20%20Z%20%3D%3D90%3D6==='); await t.selectOption('#rmpl_kind', 'jazz');
   await t.click('#rmPlForm button[type=submit]'); await t.getByText(/1 von 1 Songs übernommen/).first().waitFor();
   assert.ok(await t.evaluate(() => S.songs.songs.some((x) => x.title === 'Blues - Simple' && x.kind === 'jazz' && x.rm)), 'Kategorie Jazz und Roadmap');
@@ -564,7 +564,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   ok('Roadmap: iReal Import, Player (Schlagzeug, Gitarre, Capo, Nashville, Abspielen, Loop), Playlist als Jazz Einstieg');
 
   // Kurs: Lektion hinzufügen und bearbeiten, Level anlegen
-  await t.evaluate(() => closeOverlay()); await t.click('[data-tab=bibliothek]'); await t.click('[data-act=course][data-course=drums]');
+  await t.evaluate(() => closeOverlay()); await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=course][data-course=drums]');
   if (await t.locator('[data-act=clAdd]').count() === 0) { await t.fill('#lv_name', 'E2E Level'); await t.click('#levelAddForm button[type=submit]'); await t.getByText('Level angelegt').first().waitFor(); }
   await t.locator('[data-act=clAdd]').first().click(); await t.fill('#cl_title', 'E2E Lektion Neu'); await t.fill('#cl_body', 'Ziel: Testen');
   await t.click('#clForm button[type=submit]'); await t.getByText('Lektion gespeichert').first().waitFor(); assert.match(await t.textContent('.sheet h1'), /E2E Lektion Neu/);

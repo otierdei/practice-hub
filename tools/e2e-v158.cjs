@@ -38,7 +38,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   ok(b2 - a >= 1500, 'Uhr zählt hoch');
   await p.evaluate(() => { store.del('run'); stopTick(); S.overlay = null; render(); });
 
-  // 3. Warteschlange (Fall Silas K.): eine abgelehnte Sitzung vorne blockiert die folgenden nicht mehr
+  // 3. Warteschlange: eine abgelehnte Sitzung vorne blockiert die folgenden nicht mehr
   const before = (await sessions()).length;
   await p.evaluate(() => { const ob = [{ client_id: 'kaputt158', assignment_id: null, started_at: new Date().toISOString(), ended_at: new Date().toISOString(), local_date: localDate(), seconds: 'x' },
     { client_id: 'gut158', assignment_id: null, started_at: new Date(Date.now() - 600000).toISOString(), ended_at: new Date().toISOString(), local_date: localDate(), seconds: 600 },

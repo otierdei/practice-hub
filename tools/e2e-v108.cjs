@@ -28,7 +28,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   });
 
   // Bibliothek: Missionen öffnen, neue Mission anlegen
-  await t.click('[data-tab=bibliothek]'); await t.click('[data-act=missions]');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=missions]');
   await t.getByRole('heading', { name: 'Missionen' }).waitFor();
   await t.fill('#ms_title', "Thank God I'm Free spielen"); await t.fill('#ms_goal', 'Den ganzen Song mit Video spielen');
   await t.click('#msNewForm button[type=submit]');
@@ -115,7 +115,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   assert.match(await t.textContent('.ms-file'), /gemeldet/); ok('Oti sieht die Meldung in der Akte');
 
   // Gitarre: eigene Mission, Baustein nicht wählbar, Fiona bekommt sie
-  await t.evaluate(() => closeOverlay()); await t.click('[data-tab=bibliothek]'); await t.click('[data-act=missions]');
+  await t.evaluate(() => closeOverlay()); await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=missions]');
   await t.fill('#ms_title', 'Hark the Herald (Gitarre)'); await t.selectOption('#ms_instr', 'guitar'); await t.click('#msNewForm button[type=submit]');
   await t.locator('#msStepForm').waitFor();
   assert.equal(await t.locator('[data-act=msKind][data-v=part]').count(), 0, 'kein Baustein bei Gitarre');
