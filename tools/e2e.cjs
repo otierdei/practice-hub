@@ -44,7 +44,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await t.click('[data-act=close]'); await t.click('[data-tab=heute]');
   await t.getByText('Gerade dran').waitFor(); ok('Heute zeigt Jonas als gerade dran');
   await t.click('section[aria-label="Gerade dran"] [data-act=lesson]');
-  await t.getByText('Hausaufgabe hinzufügen').waitFor(); if (await t.locator('#warmBox').count()) { assert.equal(await t.locator('#warmBox').evaluate((d) => d.open), false); ok('Aufwärmen zugeklappt'); } assert.deepEqual(await t.locator('#a_ver option').allTextContents(), ['Original', 'Easy', 'Reel', 'Oti Playthrough', 'Fill', 'Eigene Bezeichnung …']); await t.selectOption('#a_ver', '__eigen'); assert.ok(await t.isVisible('#a_custom')); await t.selectOption('#a_ver', 'Original'); ok('Hausaufgabe: Versionen wie bei Songs'); { const sg = await t.evaluate(async () => { const r = await api('/api/t/song/create', { title: 'Tempo Song E2E' }); await api('/api/t/song/bpm', { song_id: r.id, bpm: 74 }); await api('/api/t/song/links/add', { song_id: r.id, lines: 'Original | https://youtu.be/e2eorig0001\nReel | https://youtu.be/e2ereel0001\nEasy | https://youtu.be/e2eeasy0001' }); S.songs = await api('/api/songs'); render(); return r.id; });
+  await t.locator('#assignForm button[type=submit]').waitFor(); if (await t.locator('#warmBox').count()) { assert.equal(await t.locator('#warmBox').evaluate((d) => d.open), false); ok('Aufwärmen zugeklappt'); } assert.deepEqual(await t.locator('#a_ver option').allTextContents(), ['Original', 'Easy', 'Reel', 'Oti Playthrough', 'Fill', 'Eigene Bezeichnung …']); await t.selectOption('#a_ver', '__eigen'); assert.ok(await t.isVisible('#a_custom')); await t.selectOption('#a_ver', 'Original'); ok('Hausaufgabe: Versionen wie bei Songs'); { const sg = await t.evaluate(async () => { const r = await api('/api/t/song/create', { title: 'Tempo Song E2E' }); await api('/api/t/song/bpm', { song_id: r.id, bpm: 74 }); await api('/api/t/song/links/add', { song_id: r.id, lines: 'Original | https://youtu.be/e2eorig0001\nReel | https://youtu.be/e2ereel0001\nEasy | https://youtu.be/e2eeasy0001' }); S.songs = await api('/api/songs'); render(); return r.id; });
   await t.fill('#a_song', 'Tempo Song E2E'); assert.equal(await t.inputValue('#a_bpm'), '74'); assert.equal(await t.isDisabled('#a_from'), true);
   await t.click('#assignForm button[type=submit]'); await t.getByText('Tempo Song E2E (Original) aufgegeben').waitFor(); assert.match(await t.textContent('[data-sort="asg"] > [data-sort-id]:not([data-sort-id^="draft:"]):has-text("Tempo Song E2E")'), /Ziel 74/);
   await t.fill('#a_song', 'Tempo Song E2E'); await t.selectOption('#a_ver', 'Reel'); await t.click('#assignForm button[type=submit]'); await t.getByText('Tempo Song E2E (Reel) aufgegeben').waitFor();
@@ -236,7 +236,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
     await s.getByText('Unterricht: zählt nicht als Übungszeit').waitFor();
     assert.equal(await s.evaluate(() => JSON.parse(localStorage.getItem('ph_outbox') || '[]').length), 0);
     assert.equal(await s.evaluate(() => S.data.sessions.length), before); }
-  await t.click('[data-act=teacherLive][data-v="0"]'); await t.getByText('Unterrichtsmodus beim Schüler aus').first().waitFor();
+  await t.click('[data-act=teacherLive][data-v="0"]'); await t.locator('[data-act=teacherLive][aria-checked=false]').waitFor();
   await s.evaluate(async () => { await refreshLessonMode(); }); await s.getByText('Unterricht läuft').waitFor({ state: 'detached' });
   await t.evaluate(() => { S.lesson = null; closeOverlay(); });
   ok('Unterrichtsmodus: Stunde bei Oti öffnen schaltet ihn beim Schüler an, Aus Knopf schaltet ab');
@@ -265,7 +265,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
 
   // Lehrer sieht Übezeit
   await t.click('[data-tab=schueler]'); await t.reload(); await t.click('[data-tab=schueler]');
-  await t.getByText('17 min geübt').waitFor(); ok('Lehrer sieht 17 min (12 + 5)');
+  await t.locator('.sr-min:visible', { hasText: '17 min' }).first().waitFor(); ok('Lehrer sieht 17 min (12 + 5)');
   await t.screenshot({ path: OUT + '/t-schueler-1440.png' });
   // Lehrer: Link an Hausaufgabe hängen und Schüleransicht als Vorschau
   await t.locator('[data-act=student]').first().click(); await t.locator('.sheet [data-act=preview]').waitFor();
@@ -417,7 +417,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   await t.click('#exerciseForm button[type=submit]'); await t.getByText('Worship Pattern G').waitFor(); ok('Gitarren Übung mit Akkorden, Muster und Tab gespeichert');
   // Jonas auf Gitarre umstellen und Übung geben
   await t.click('[data-tab=schueler]'); await t.click('text=Jonas'); await t.click('[data-act=editStudent]'); await t.selectOption('#f_instr', 'Gitarre'); await t.click('#studentForm button[type=submit]');
-  await t.getByText('Gitarre ·').waitFor();
+  await t.locator('.sheet .muted', { hasText: 'min, Gitarre' }).first().waitFor();
   await t.click('.btn.primary[data-act=lesson]'); await t.selectOption('#a_ex', { label: 'Gitarre: Worship Pattern G' }); await t.click('#assignForm button[type=submit]'); await t.click('[data-act=finishLesson]'); await t.getByText(/Stunde (gespeichert|von heute ergänzt)/).waitFor();
   await s.reload(); await s.getByRole('heading', { name: 'Heute üben' }).waitFor();
   assert.equal(await s.locator('nav [data-tab=stimmen]').count(), 1, 'Gitarrenschüler hat Stimmen'); ok('Gitarrenschüler sieht Tab Stimmen');

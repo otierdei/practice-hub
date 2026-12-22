@@ -16,7 +16,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.goto(APP); await p.fill('#code', 'LEHRER2345XY'); await p.press('#code', 'Enter');
   await p.waitForFunction(() => typeof S !== 'undefined' && S.role === 'teacher' && S.data);
   await p.evaluate(async (id) => { S.songs = await api('/api/songs'); await openLesson(id); }, sid);
-  await p.getByText('Hausaufgabe hinzufügen').waitFor();
+  await p.locator('#assignForm button[type=submit]').waitFor();
   await p.fill('#a_song', 'Song ohne Video V130'); await p.waitForSelector('#a_noVideo');
   ok(/kein Video/i.test(await p.textContent('#a_noVideo')), 'Hinweis bei Song ohne Video');
   if (shots) { await p.locator('#a_noVideo').scrollIntoViewIfNeeded(); await p.screenshot({ path: shots + '-kein-video-390.png' }); }

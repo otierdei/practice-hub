@@ -365,8 +365,8 @@ html.pro{
 .art{display:block;background:var(--art);flex:none}
 .wk{display:flex;align-items:flex-end;gap:4px;height:36px;flex:none}.wk i{display:block;width:7px;border-radius:2px;background:var(--ring)}.wk i.no{background:var(--track)}
 .wk.big{height:64px;gap:7px}.wk.big i{width:16px;border-radius:3px}
-.now{position:relative;overflow:hidden;border-radius:20px;background:var(--surface);display:flex;flex-direction:column}
-.now>.art{width:100%;height:168px}
+.now{position:relative;border-radius:20px;background:var(--surface);display:flex;flex-direction:column}
+.now>.art{width:100%;height:168px;border-radius:20px 20px 0 0}
 .now-b{padding:18px;display:flex;flex-direction:column;gap:14px}
 .now-name{font-size:2.6rem!important;font-weight:800!important;letter-spacing:-.035em!important;line-height:1.05}
 .now-when{color:var(--accent-text);font-weight:600}
@@ -375,6 +375,13 @@ html.pro{
 .sr b{font-size:1.0625rem;font-weight:600}.sr .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-min{width:64px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .round{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--sunk);color:var(--ink);display:grid;place-items:center;padding:0}.round svg{width:20px;height:20px}
+.plus{background:var(--accent);color:var(--accent-ink)}
+.more{position:relative}.more>summary{list-style:none;cursor:pointer;width:48px;height:48px;background:var(--sunk)}.more>summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;bottom:56px;z-index:6;min-width:220px;border-radius:14px;background:var(--surface);box-shadow:0 8px 30px rgba(0,0,0,.28),0 0 0 1px var(--line);overflow:hidden;display:flex;flex-direction:column}
+.menu button{border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);min-height:48px;padding:0 16px;text-align:left}.menu button:last-child{border-bottom:0}
+.sw{width:51px;height:31px;border-radius:16px;border:0;padding:2px;background:color-mix(in srgb,var(--ink) 40%,transparent);display:inline-flex;justify-content:flex-start;flex:none}.sw::after{content:"";width:27px;height:27px;border-radius:50%;background:#fff}.sw[aria-checked="true"]{background:var(--ring);justify-content:flex-end}
+.only-s{display:none}
+.pro details.card>summary.row{flex-wrap:nowrap;list-style:none}.pro details.card>summary.row::-webkit-details-marker{display:none}.pro details.card>summary.row>span:first-child{flex:1}.pro details.card>summary.row::after{content:"";width:9px;height:9px;margin:0 6px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}.pro details.card[open]>summary.row::after{transform:rotate(45deg)}
 .home-grid{display:grid;gap:22px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;border-radius:12px;background:var(--up);width:100%;max-width:460px}
 .seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:600}
@@ -389,7 +396,7 @@ html.pro{
 .pro .ring-btn{border-radius:12px;width:100%;justify-content:space-between;align-items:flex-end;color:var(--ink);text-align:left}
 .bignum{font-size:2.5rem;font-weight:800;letter-spacing:-.03em;line-height:1;display:block}
 .nav-title{display:none}
-@media (max-width:699px){.sr-min{display:none}.lh .btn{padding:0 16px}.lh-end{display:none!important}.lh{justify-content:space-between}.lh-n{order:5;flex-basis:100%;flex-direction:row;align-items:center;gap:12px}.lh-c{text-align:center}.lh .lh-eye{width:44px;padding:0}.lh-eye span{display:none}.lh-c b{font-size:1.4rem}
+@media (max-width:699px){.sr-min{display:none}.only-s{display:inline}.lh .btn{padding:0 16px}.lh-end{display:none!important}.lh{justify-content:space-between}.lh-n{order:5;flex-basis:100%;flex-direction:row;align-items:center;gap:12px}.lh-c{text-align:center}.lh .lh-eye{width:44px;padding:0}.lh-eye span{display:none}.lh-c b{font-size:1.4rem}
   .wk:not(.big){gap:3px}.wk:not(.big) i{width:5px}.sr{gap:9px}.pro .weeks{display:grid;grid-template-columns:repeat(4,1fr);row-gap:14px}}
 .pro .pill{border:0}.pro .nt-cell:not([aria-pressed="true"]),.pro .check:not(.on),.pro .met-dot:not(.on):not(.acc2),.pro .beats span:not(.on){border-color:color-mix(in srgb,var(--ink) 38%,transparent)}.pro button.pill{min-height:32px}.item.asg .drag{margin-right:-10px}
 @media (min-width:1000px){
@@ -399,7 +406,7 @@ html.pro{
   .nav-title{display:block;font-size:1.0625rem;font-weight:700;padding:0 12px 18px}
   .pro main.wrap{margin-left:232px;max-width:1208px;padding:36px 40px 60px;gap:26px}
   .pro .sheet .wrap{max-width:1360px;padding:28px 40px 60px}
-  .now{flex-direction:row-reverse;min-height:300px}.now>.art{width:58%;height:auto}.now-b{flex:1;padding:30px;justify-content:space-between}.now-name{font-size:3.5rem!important}
+  .now{flex-direction:row-reverse;min-height:300px}.now>.art{width:58%;height:auto;border-radius:0 20px 20px 0}.now-b{flex:1;padding:30px;justify-content:space-between}.now-name{font-size:3.5rem!important}
   .home-grid{grid-template-columns:3fr 2fr;gap:28px;align-items:start}.home-grid.one{grid-template-columns:1fr}
   .pro .lesson-grid{grid-template-columns:5fr 3fr;gap:28px}
   .pro .toast{bottom:32px}
@@ -546,13 +553,13 @@ async function selfTeacherApi(path, body) {
 function selfAddView() {
   const gt = S.self === 'guitar', isGt = (e) => e.category === 'Gitarre' || !!(window.Guitar && Guitar.parse(e.notation));
   const ex = (S.selfEx || []).filter((e) => e.category === 'Backing Tracks' || isGt(e) === gt);
-  return `<div class="wrap" style="max-width:640px"><div class="row between"><h1>Eigene Übung</h1><button class="btn small" data-act="close">Abbrechen</button></div>
+  return `<div class="wrap" style="max-width:640px"><div class="row between"><h1>Neue Übung</h1><button class="btn small" data-act="close">Abbrechen</button></div>
     <form id="selfAddForm" class="card">
-      <div class="field"><label for="sa_ex">Aus deiner Bibliothek</label><select id="sa_ex"><option value="">Eigene Übung schreiben</option>${ex.map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>
-      <div class="field"><label for="sa_title">Oder eigener Titel</label><input id="sa_title" maxlength="300" placeholder="z. B. Linear Fills aus Kapitel 3"></div>
-      <div class="field"><label for="sa_url">Video oder Link (optional)</label><input id="sa_url" type="url" inputmode="url" placeholder="YouTube Link einfügen"></div>
-      <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="sa_bpm">Ziel BPM</label><input id="sa_bpm" inputmode="numeric" placeholder="100"></div><div class="field" style="flex:1"><label for="sa_min">Minuten pro Tag</label><input id="sa_min" inputmode="numeric" value="10"></div></div>
-      <button class="btn primary block" type="submit">In Mein Space legen</button></form></div>`;
+      <div class="field"><label for="sa_ex">Bibliothek</label><select id="sa_ex"><option value="">Keine</option>${ex.map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>
+      <div class="field"><label for="sa_title">Eigener Titel</label><input id="sa_title" maxlength="300" placeholder="Linear Fills"></div>
+      <div class="field"><label for="sa_url">Link</label><input id="sa_url" type="url" inputmode="url" placeholder="YouTube"></div>
+      <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="sa_bpm">Ziel BPM</label><input id="sa_bpm" inputmode="numeric" placeholder="100"></div><div class="field" style="flex:1"><label for="sa_min">Minuten</label><input id="sa_min" inputmode="numeric" value="10"></div></div>
+      <button class="btn primary block" type="submit">Hinzufügen</button></form></div>`;
 }
 function logoutLocal() {
   if (S.self && store.get('teacher', null)) { const toks = store.get('selfTok', {}); delete toks[S.self]; store.set('selfTok', toks); selfBack(); render(); load(); return; }
@@ -604,8 +611,11 @@ function weekBars(list, big) {
   return `<span class="wk${big ? ' big' : ''}" role="img" aria-label="${sum} Minuten in den letzten 7 Tagen, an ${w.filter(Boolean).length} Tagen">${w.map((v) => `<i class="${v ? '' : 'no'}" style="height:${v ? Math.max(6, Math.round(v / max * h)) : 4}px"></i>`).join('')}</span>`;
 }
 function weekOf(sessions) { return [6, 5, 4, 3, 2, 1, 0].map((k) => { const d = new Date(); d.setDate(d.getDate() - k); const key = localDate(d); return mins(sessions.filter((x) => x.local_date === key).reduce((t, x) => t + x.seconds, 0)); }); }
+const ICON_MORE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const selfArt = () => `<span class="pr-thumb" style="aspect-ratio:2.4">${artSVG(S.self === 'guitar' ? 'neck' : 'all').replace('class="art"', 'class="art" style="width:100%;height:100%"')}</span>`;
+// Texte im neuen Design (Otis Regel 22.12.2026, Apple HIG): nur nötige Wörter, nichts doppelt, Nebensächliches erst nach Antippen
+const plusBtn = (act, label, attrs = '') => `<button class="round plus" data-act="${act}" aria-label="${label}" title="${label}" ${attrs}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
 function setPro(on) {
   const h = document.documentElement; if (h.classList.contains('pro') === on) return; h.classList.toggle('pro', on);
   const m = document.querySelectorAll('meta[name="theme-color"]'); if (m[0]) m[0].content = on ? '#f2f2f7' : '#ece6de'; if (m[1]) m[1].content = on ? '#000000' : '#1b1714';
@@ -655,12 +665,12 @@ const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 
 function pushCardHTML() {
   const st = S.pushState || 'unbekannt', ios = /iPhone|iPad/.test(navigator.userAgent);
   const hint = !pushOk() ? (ios && !STANDALONE ? 'Auf dem iPhone geht das nur in der App vom Home Bildschirm: Teilen, dann "Zum Home Bildschirm".' : 'Dieser Browser kann keine Benachrichtigungen.')
-    : st === 'an' ? 'An auf diesem Gerät. Du bekommst eine Meldung, wenn ein Schüler einen Beat vorschlägt.'
+    : st === 'an' ? 'An für neue Beats deiner Schüler'
     : typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'Blockiert. Erlaube Benachrichtigungen für Practice Hub in den Einstellungen deines Geräts.'
-    : 'Bekomme eine Meldung, wenn ein Schüler einen Beat vorschlägt.';
+    : 'Bei neuen Beats deiner Schüler';
   return `<section class="card" id="pushCard"><h3>Benachrichtigungen</h3><p class="small muted">${hint}</p>${pushOk() ? (st === 'an'
     ? `<div class="row" style="gap:8px"><button class="btn small" data-act="pushTest">Test senden</button><button class="btn small" data-act="pushOff">Ausschalten</button></div>`
-    : Notification.permission === 'denied' ? '' : `<button class="btn primary" data-act="pushOn">Benachrichtigungen an</button>`) : ''}</section>`;
+    : Notification.permission === 'denied' ? '' : `<button class="btn primary" data-act="pushOn">Einschalten</button>`) : ''}</section>`;
 }
 async function pushRefresh() { try { if (!pushOk()) return; const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); const v = sub ? 'an' : 'aus'; if (S.pushState !== v) { S.pushState = v; if (S.role === 'teacher' && S.tab === 'mehr' && !S.overlay) render(); } } catch (e) {} }
 async function pushOn() {
@@ -856,7 +866,7 @@ function newsCard() {
   if (!g.length) return '';
   const n = g.reduce((t, x) => t + x.items.length, 0);
   return `<section class="card" aria-label="Neu seit deinem letzten Besuch" id="newsCard">
-    <div class="row between"><h3>Neu seit deinem letzten Besuch <span class="pill">${n}</span></h3><button class="btn small" data-act="newsSeen">Alles gesehen</button></div>
+    <div class="row between"><h3>Neu <span class="pill">${n}</span></h3><button class="btn small" data-act="newsSeen">Gelesen</button></div>
     <div class="list">${g.map((x) => `<div class="item" style="align-items:flex-start"><button class="link t" data-act="newsOpen" data-id="${x.student_id}" style="text-align:left">
       <b>${esc(x.first_name)}</b><span class="col" style="gap:8px;margin-top:4px">${x.items.map(newsLine).join('')}</span></button></div>`).join('')}</div>
   </section>`;
@@ -879,40 +889,40 @@ function teacherView() {
     const cur = currentStudent(), list = todayStudents();
     const n = nowMinutes();
     const rest = list.filter((x) => !cur || x.id !== cur.id), news = newsCard();
-    html = `<div class="row between" style="flex-wrap:nowrap"><div class="col" style="gap:0"><span class="muted" style="font-weight:600">${esc(new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</span><h1>Heute</h1></div><button class="btn small" data-act="studentFind">Schüler suchen</button></div>
+    html = `<div class="row between" style="flex-wrap:nowrap"><div class="col" style="gap:0"><span class="muted" style="font-weight:600">${esc(new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</span><h1>Heute</h1></div><button class="round" style="background:var(--up)" data-act="studentFind" aria-label="Schüler suchen" title="Schüler suchen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
     ${cur ? `<section class="now" aria-label="Gerade dran">${artSVG(cur.instrument === 'Gitarre' ? 'neck' : 'all')}
       <div class="now-b"><div class="col" style="gap:6px"><span class="now-when">${(() => { const tt = toMin(cur.lesson_time); const bis = tt == null ? '' : `, ${esc(cur.lesson_time)} bis ${pad(Math.floor((tt + (cur.lesson_minutes || 45)) / 60))}:${pad((tt + (cur.lesson_minutes || 45)) % 60)}`; return (n >= tt - 10 ? 'Gerade dran' : 'Als Nächstes') + bis; })()}</span>
         <h2 class="now-name">${esc(cur.first_name)}</h2>
-        <span class="muted">${cur.minutes_since} Minuten geübt, an ${cur.days_7} von 7 Tagen${cur.task ? '. Aufgabe: ' + esc(cur.task) : ''}</span>${consentPill(cur)}</div>
-        <div class="col"><div class="row" style="flex-wrap:nowrap"><button class="btn primary" style="flex:1;max-width:280px" data-act="lesson" data-id="${cur.id}">Stunde starten</button><button class="round" style="width:48px;height:48px" data-act="preview" data-id="${cur.id}" aria-label="Schüleransicht von ${esc(cur.first_name)}">${ICON_EYE}</button></div>
-        ${cancelButtons(cur.id)}</div></div>
-    </section>` : list.length ? '' : `<div class="empty">Heute keine Stunden eingetragen.</div>`}
-    ${rest.length || news ? `<div class="home-grid${rest.length && news ? '' : ' one'}">${rest.length ? `<section class="col"><h2>${cur ? 'Weitere Stunden heute' : 'Stunden heute'}</h2><div class="card" style="padding:4px 16px">${rest.map((x) => studentRow(x, true)).join('')}</div></section>` : ''}${news}</div>` : ''}`;
+        <span class="muted">${cur.minutes_since} min geübt${cur.task ? '<br>' + esc(cur.task) : ''}</span>${consentPill(cur)}</div>
+        <div class="col"><div class="row" style="flex-wrap:nowrap"><button class="btn primary" style="flex:1;max-width:280px" data-act="lesson" data-id="${cur.id}">Stunde starten</button><details class="more"><summary class="round" aria-label="Mehr zu ${esc(cur.first_name)}">${ICON_MORE}</summary><div class="menu"><button data-act="preview" data-id="${cur.id}">Schüleransicht</button><button data-act="cancel" data-id="${cur.id}" data-k="schueler">Schüler sagt ab</button><button data-act="cancel" data-id="${cur.id}" data-k="kurzfristig">Kurzfristige Absage</button><button data-act="cancel" data-id="${cur.id}" data-k="lehrer">Ich sage ab</button></div></details></div>
+        </div></div>
+    </section>` : list.length ? '' : `<div class="empty">Heute keine Stunden</div>`}
+    ${rest.length || news ? `<div class="home-grid${rest.length && news ? '' : ' one'}">${rest.length ? `<section class="col"><h2>${cur ? 'Danach' : 'Stunden'}</h2><div class="card" style="padding:4px 16px">${rest.map((x) => studentRow(x, true)).join('')}</div></section>` : ''}${news}</div>` : ''}`;
   } else if (t === 'schueler') {
     const act = S.data.students, groups = [1, 2, 3, 4, 5, 6, 7, 0].map((d) => [d, act.filter((x) => (x.weekday || 0) === d)]).filter((g) => g[1].length);
-    html = `<div class="row between"><h1>Schüler</h1><button class="btn primary small" data-act="newStudent">Schüler anlegen</button></div>
-    ${act.length ? `<div class="field"><label for="stuQ" class="hidden">Schüler suchen</label><input id="stuQ" type="search" placeholder="Schüler suchen" autocomplete="off"></div>
-    ${groups.map(([d, l]) => `<section class="col stu-day"><h2>${d ? WD[d] : 'Ohne festen Tag'}</h2><div class="card" style="padding:4px 16px">${l.map((x) => studentRow(x)).join('')}</div></section>`).join('')}<p class="empty hidden" id="stuNone">Kein Schüler mit diesem Namen.</p>` : `<div class="empty">Noch keine Schüler. Lege den ersten an.</div>`}`;
+    html = `<div class="row between"><h1>Schüler</h1>${plusBtn('newStudent', 'Schüler anlegen')}</div>
+    ${act.length ? `<div class="field"><label for="stuQ" class="hidden">Schüler suchen</label><input id="stuQ" type="search" placeholder="Suchen" autocomplete="off"></div>
+    ${groups.map(([d, l]) => `<section class="col stu-day"><h2>${d ? WD[d] : 'Ohne festen Tag'}</h2><div class="card" style="padding:4px 16px">${l.map((x) => studentRow(x)).join('')}</div></section>`).join('')}<p class="empty hidden" id="stuNone">Niemand gefunden</p>` : `<div class="empty">Noch keine Schüler</div>`}`;
   } else if (t === 'songs') {
     html = songsTab(true);
   } else if (t === 'bibliothek') {
     const ex = S.exercises || [];
-    html = `<div class="row between"><h1>Bibliothek</h1><button class="btn primary small" data-act="newExercise">Übung anlegen</button></div>
+    html = `<div class="row between"><h1>Bibliothek</h1>${plusBtn('newExercise', 'Übung anlegen')}</div>
     ${libSeg('bibliothek')}
-    <div class="covers"><button class="cover" data-act="course" data-course="drums">${artSVG('all')}Kurs Drums</button><button class="cover" data-act="course" data-course="guitar">${artSVG('neck')}Kurs Gitarre</button><button class="cover" data-act="missions">${artSVG('ride')}Missionen</button></div>
-    ${ex.length ? `<div class="field"><label for="libQ" class="hidden">Bibliothek durchsuchen</label><input id="libQ" type="search" placeholder="Suchen: Titel, Kategorie, Hinweis" value="${esc(S.libQ || '')}" autocomplete="off"></div>
+    <div class="covers"><button class="cover" data-act="course" data-course="drums">${artSVG('all')}Drums</button><button class="cover" data-act="course" data-course="guitar">${artSVG('neck')}Gitarre</button><button class="cover" data-act="missions">${artSVG('ride')}Missionen</button></div>
+    ${ex.length ? `<div class="field"><label for="libQ" class="hidden">Bibliothek durchsuchen</label><input id="libQ" type="search" placeholder="Suchen" value="${esc(S.libQ || '')}" autocomplete="off"></div>
     <div class="row" style="gap:6px" id="libCats">${libCatsHTML(ex)}</div><div class="col" style="gap:12px" id="libList">${libListHTML(ex)}</div>`
-      : `<div class="empty">Noch keine Übungen. Lege Grooves, Fills, Rudiments oder Worship Songs mit Link oder Buchseite an.</div>`}`;
+      : `<div class="empty">Noch keine Übungen</div>`}`;
   } else {
     html = `<h1>Mehr</h1>
-    <section class="card"><div class="row between"><h3>Aktivität</h3><button class="btn small" data-act="feed">Laden</button></div><div id="feed" class="list">${S.feed ? S.feed.map((f) => `<div class="item"><span class="t">${esc(f.summary || f.action)}</span><span class="muted small">${esc(fmtDate(f.at))}</span></div>`).join('') || '<p class="muted">Noch nichts.</p>' : '<p class="muted small">Was Schüler zuletzt geübt und abgehakt haben.</p>'}</div></section>
-    <section class="card"><h3>Alte Notizen importieren</h3><p class="small muted">Datei "practice-hub-import" von deinem Mac wählen. Schüler, die es schon gibt, werden übersprungen.</p>
-      <label class="btn" for="importFile" style="cursor:pointer">Importdatei wählen</label><input type="file" id="importFile" accept=".json,.tgz,application/json" class="hidden">
+    <section class="card"><div class="row between"><h3>Aktivität</h3><button class="btn small" data-act="feed">Laden</button></div><div id="feed" class="list">${S.feed ? S.feed.map((f) => `<div class="item"><span class="t">${esc(f.summary || f.action)}</span><span class="muted small">${esc(fmtDate(f.at))}</span></div>`).join('') || '<p class="muted">Noch nichts.</p>' : ''}</div></section>
+    <section class="card"><h3>Notizen importieren</h3>
+      <label class="btn" for="importFile" style="cursor:pointer">Datei wählen</label><input type="file" id="importFile" accept=".json,.tgz,application/json" class="hidden">
       <p id="importStatus" class="small" aria-live="polite">${esc(S.importMsg || '')}</p></section>
     ${pushCardHTML()}
     <section class="card"><h3>Stimmgerät</h3>${Guitar.tunerHTML()}<button class="btn block" data-act="tuner">${S.tunerOn ? 'Stimmgerät stoppen' : 'Stimmgerät starten'}</button></section>
     <section class="card"><h3>Capo Helfer</h3>${capoHelper()}</section>
-    <section class="card"><a href="datenschutz.html">Datenschutzhinweise</a><button class="btn" data-act="logout">Auf diesem Gerät abmelden</button></section>`;
+    <section class="card"><a href="datenschutz.html">Datenschutz</a><button class="btn" data-act="logout">Abmelden</button></section>`;
   }
   return `<main class="wrap">${html}</main>`;
 }
@@ -925,7 +935,7 @@ function studentRow(s, withTime) {
   const c = withTime && cancelledToday(s.id);
   return `<div class="sr" data-name="${esc(s.first_name.toLowerCase())}"><button class="link" data-act="student" data-id="${s.id}">
     <b>${esc(s.first_name)}</b>${s.instrument && s.instrument !== 'Schlagzeug' ? ` <span class="small muted">${s.instrument === 'Gitarre' ? 'Gitarre' : 'Schlagzeug und Gitarre'}</span>` : ''}${s.status !== 'aktiv' ? ' <span class="muted small">(' + esc(s.status) + ')</span>' : ''}
-    <span class="sub muted small">${[s.lesson_time ? esc(s.lesson_time) : '', s.minutes_since + ' min geübt'].filter(Boolean).join(', ')}</span>${s.task ? `<span class="sub muted small">${esc(s.task)}</span>` : ''}${withTime ? '' : consentPill(s)}</button>
+    <span class="sub muted small">${s.lesson_time ? esc(s.lesson_time) : ''}<span class="only-s">${s.lesson_time ? ', ' : ''}${s.minutes_since} min</span></span>${s.task ? `<span class="sub muted small">${esc(s.task)}</span>` : ''}${withTime ? '' : consentPill(s)}</button>
     ${weekBars(s.week)}<span class="sr-min">${s.minutes_since} min</span>
     ${c ? `<span class="col" style="gap:4px;align-items:flex-end"><span class="small muted">${CANCEL[c]}</span><button class="btn small" data-act="cancelUndo" data-id="${s.id}">Zurücknehmen</button></span>`
       : `<button class="round" data-act="preview" data-id="${s.id}" aria-label="Schüleransicht von ${esc(s.first_name)}" title="Schüleransicht">${ICON_EYE}</button>${withTime ? `<button class="round" style="background:var(--accent);color:var(--accent-ink)" data-act="lesson" data-id="${s.id}" aria-label="Stunde mit ${esc(s.first_name)} starten" title="Stunde starten">${PLAY}</button>` : ''}`}</div>`;
@@ -974,14 +984,14 @@ function studentFileView() {
   const f = S.file, st = f.student;
   const open = f.assignments.filter((a) => a.status === 'offen');
   return `<div class="wrap">
-    <div class="row between"><button class="btn small" data-act="close">Zurück</button><div class="row"><button class="btn small" data-act="preview">Als Schüler ansehen</button><button class="btn primary small" data-act="lesson" data-id="${st.id}">Stunde starten</button></div></div>
-    <div class="col" style="gap:4px"><h1>${esc(st.first_name)}</h1><span class="muted">${esc(st.instrument_real || st.instrument || 'Schlagzeug')} · ${st.weekday ? WD[st.weekday] + ' ' + esc(st.lesson_time || '') + ' · ' : ''}${st.lesson_minutes || 45} min${st.birth_year ? ' · Jahrgang ' + st.birth_year : ' · Jahrgang fehlt'}${st.level ? ' · ' + esc(st.level) : ''} · ${esc(st.status)}</span></div>
+    <div class="row between"><button class="btn small" data-act="close">Zurück</button><div class="row"><button class="btn small" data-act="preview">Schüleransicht</button><button class="btn primary small" data-act="lesson" data-id="${st.id}">Stunde starten</button></div></div>
+    <div class="col" style="gap:4px"><h1>${esc(st.first_name)}</h1><span class="muted">${[st.weekday ? WD[st.weekday] + ' ' + esc(st.lesson_time || '') : '', (st.lesson_minutes || 45) + ' min', (st.instrument_real || st.instrument || 'Schlagzeug') !== 'Schlagzeug' ? esc(st.instrument_real || st.instrument) : '', st.level ? esc(st.level) : '', st.birth_year ? '' : 'Jahrgang fehlt', st.status !== 'aktiv' ? esc(st.status) : ''].filter(Boolean).join(', ')}</span></div>
     ${instrSwitch(st)}
     ${st.profile_note ? `<details class="card"><summary>Steckbrief</summary><p style="white-space:pre-line">${esc(st.profile_note)}</p></details>` : ''}
-    <section class="card"><div class="row between" style="flex-wrap:nowrap"><span class="col" style="gap:0"><b>Spielt im Lobpreis</b><span class="muted small">Wird gefragt, ob er am Wochenende spielt, und sieht dann die Setlist</span></span><button class="check ${f.worship ? 'on' : ''}" data-act="worship" aria-pressed="${!!f.worship}" aria-label="Spielt im Lobpreis">${f.worship ? '✓' : ''}</button></div></section>
+    <section class="card"><div class="row between" style="flex-wrap:nowrap"><span class="col" style="gap:0"><b>Spielt im Lobpreis</b><span class="muted small">Setlist am Wochenende</span></span><button class="check ${f.worship ? 'on' : ''}" data-act="worship" aria-pressed="${!!f.worship}" aria-label="Spielt im Lobpreis">${f.worship ? '✓' : ''}</button></div></section>
     <section class="card col">${cancelButtons(st.id)}${(f.cancellations || []).length ? `<details><summary class="small muted">Absagen (${f.cancellations.length})</summary><div class="list">${f.cancellations.map((c) => `<div class="item"><span class="t">${esc(fmtDate(c.date))}</span><span class="small muted">${CANCEL[c.kind] || c.kind}</span></div>`).join('')}</div></details>` : ''}</section>
     <section class="card"><h3>Übezeit pro Woche</h3>${weeksCircles(f.sessions)}
-      <div class="row" style="gap:6px;align-items:center;margin-top:10px"><span class="small muted">Serie: Tage pro Woche</span>${[1, 2, 3, 4, 5, 6, 7].map((v) => `<button class="chip" data-act="streakDays" data-v="${v}" aria-pressed="${(f.streak_days || 3) === v}">${v}</button>`).join('')}<span class="small muted">${(() => { const r = Progress.streak(f.sessions.map((x) => x.local_date), f.streak_days || 3, localDate()); return r.weeks + ' Wochen in Folge, längste ' + r.best; })()}</span></div></section>
+      <div class="row" style="gap:6px;align-items:center;margin-top:10px"><span class="small muted">Ziel: Tage pro Woche</span>${[1, 2, 3, 4, 5, 6, 7].map((v) => `<button class="chip" data-act="streakDays" data-v="${v}" aria-pressed="${(f.streak_days || 3) === v}">${v}</button>`).join('')}<span class="small muted">${(() => { const r = Progress.streak(f.sessions.map((x) => x.local_date), f.streak_days || 3, localDate()); return 'Serie ' + r.weeks + ', Rekord ' + r.best; })()}</span></div></section>
     ${fileCourseCard(f)}
     ${fileSessionsCard(f)}
     ${fileMissionsCard(f)}
@@ -995,17 +1005,17 @@ function studentFileView() {
     </div>
     <section class="card"><h3>Stunden <span class="muted small">(${f.lessons.length})</span></h3><div class="list">${f.lessons.length ? f.lessons.slice(0, S.allLessons ? 9999 : 10).map((l) => `<div class="item"><div class="t col" style="gap:2px"><b>${esc(fmtDate(l.date))}${l.date.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + l.date.slice(0, 4) : ''}</b>${l.notes_shared ? `<span style="white-space:pre-line">${esc(l.notes_shared)}</span>` : ''}${l.notes_teacher ? `<span class="muted small" style="white-space:pre-line">Privat: ${esc(l.notes_teacher)}</span>` : ''}</div></div>`).join('') : '<p class="muted">Noch keine Stunde.</p>'}</div>
       ${f.lessons.length > 10 && !S.allLessons ? '<button class="btn small" data-act="allLessons">Alle ' + f.lessons.length + ' Stunden anzeigen</button>' : ''}</section>
-    <section class="card col" style="gap:8px"><h3>Home Bildschirm App</h3><span class="small muted">Für Geschwister auf einem Gerät: eigener Name und Farbe. Gilt, wenn der Link danach neu zum Home Bildschirm hinzugefügt wird.</span>
+    <section class="card col" style="gap:8px"><h3>Home Bildschirm App</h3><span class="small muted">Name und Farbe gelten, sobald der Link neu zum Home Bildschirm hinzugefügt wird.</span>
       <form id="appForm" class="row" style="gap:8px;align-items:flex-end"><div class="field" style="flex:2;min-width:160px"><label for="app_name">Name</label><input id="app_name" maxlength="30" placeholder="Practice Hub" value="${esc((f.app && f.app.app_name) || '')}"></div>
       <div class="field" style="flex:1;min-width:110px"><label for="app_color">Farbe</label><select id="app_color">${[['', 'Grün'], ['pink', 'Pink'], ['blau', 'Blau']].map(([v, l]) => `<option value="${v}" ${((f.app && f.app.color) || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <button class="btn small primary" type="submit">Speichern</button></form></section>
     <section class="card"><div class="row between"><h3>Zugänge</h3><div class="row"><button class="btn small" data-act="newAccess" data-role="student">Schülerlink</button><button class="btn small" data-act="newAccess" data-role="parent">Elternlink</button></div></div>
-      ${S.newLink ? `<div class="col"><span class="small muted">Neuer Link, nur jetzt sichtbar. Schick ihn per Nachricht weiter:</span><div class="code" id="newLink">${esc(S.newLink)}</div><button class="btn small" data-act="copyLink">Link kopieren</button></div>` : ''}
+      ${S.newLink ? `<div class="col"><span class="small muted">Nur jetzt sichtbar</span><div class="code" id="newLink">${esc(S.newLink)}</div><button class="btn small" data-act="copyLink">Link kopieren</button></div>` : ''}
       <div class="list">${f.access.length ? f.access.map((a) => `<div class="item"><span class="t">${a.role === 'parent' ? 'Eltern' + (a.label ? ' (' + esc(a.label) + ')' : '') : 'Schüler'}<br><span class="muted small">${a.revoked_at ? 'gesperrt' : a.last_seen ? 'zuletzt ' + esc(fmtDate(a.last_seen)) : 'noch nicht geöffnet'}</span></span>${a.revoked_at ? '' : `<button class="btn small danger" data-act="revoke" data-id="${a.id}">Sperren</button>`}</div>`).join('') : '<p class="muted">Noch kein Link erzeugt.</p>'}</div>
-      ${st.is_minor ? (f.consents.length ? `<p class="small muted">Einwilligung gegeben am ${esc(fmtDate(f.consents[0].given_at))}${f.consents[0].access_id === 'lehrer' ? ' (von dir eingetragen)' : ''}</p>` : `<p class="small muted">Unter 16: Die Eltern geben die Einwilligung über ihren Link.</p><button class="btn small" data-act="teacherConsent">Einwilligung liegt mir schon vor</button>`) : ''}
+      ${st.is_minor ? (f.consents.length ? `<p class="small muted">Einwilligung gegeben am ${esc(fmtDate(f.consents[0].given_at))}${f.consents[0].access_id === 'lehrer' ? ' (von dir eingetragen)' : ''}</p>` : `<p class="small muted">Eltern stimmen über ihren Link zu.</p><button class="btn small" data-act="teacherConsent">Einwilligung liegt vor</button>`) : ''}
     </section>
     <section class="card"><div class="row"><button class="btn" data-act="editStudent">Daten bearbeiten</button><button class="btn danger" data-act="deleteStudent">Löschen</button></div>
-      <div id="confirmDelete" class="col hidden"><p>Alle Daten von ${esc(st.first_name)} werden sofort und endgültig gelöscht.</p><div class="row"><button class="btn danger" data-act="deleteStudentYes">Endgültig löschen</button><button class="btn" data-act="deleteStudentNo">Abbrechen</button></div></div></section>
+      <div id="confirmDelete" class="col hidden"><p>Alle Daten von ${esc(st.first_name)} werden endgültig gelöscht.</p><div class="row"><button class="btn danger" data-act="deleteStudentYes">Endgültig löschen</button><button class="btn" data-act="deleteStudentNo">Abbrechen</button></div></div></section>
   </div>`;
 }
 function practicedFor(a, sessions) {
@@ -1021,16 +1031,16 @@ function studentForm(st) {
   <form id="studentForm" class="card">
     <input type="hidden" name="id" value="${esc(st.id || '')}">
     <div class="field"><label for="f_first">Vorname</label><input id="f_first" name="first_name" required maxlength="60" value="${esc(st.first_name || '')}"></div>
-    <div class="field"><label for="f_birth">Geburtsjahr</label><input id="f_birth" name="birth_year" inputmode="numeric" maxlength="4" value="${esc(st.birth_year || '')}"><span class="small muted">Nur das Jahr. Unter 16 brauchen die Eltern einen eigenen Link.</span></div>
+    <div class="field"><label for="f_birth">Geburtsjahr</label><input id="f_birth" name="birth_year" inputmode="numeric" maxlength="4" value="${esc(st.birth_year || '')}"><span class="small muted">Unter 16 stimmen die Eltern zu.</span></div>
     <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       <div class="field"><label for="f_wd">Wochentag</label><select id="f_wd" name="weekday"><option value="">offen</option>${WD.slice(1).map((d, i) => `<option value="${i + 1}" ${st.weekday === i + 1 ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
       <div class="field"><label for="f_time">Uhrzeit</label><input id="f_time" name="lesson_time" type="time" value="${esc(st.lesson_time || '')}"></div>
       <div class="field"><label for="f_min">Dauer (min)</label><input id="f_min" name="lesson_minutes" inputmode="numeric" value="${esc(st.lesson_minutes || 45)}"></div>
     </div>
     <div class="field"><label for="f_instr">Instrument</label><select id="f_instr" name="instrument">${['Schlagzeug', 'Gitarre', 'Schlagzeug und Gitarre'].map((x) => `<option ${(st.instrument_real || st.instrument || 'Schlagzeug') === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-    <div class="field"><label for="f_profile">Steckbrief (nur du)</label><textarea id="f_profile" name="profile_note" maxlength="4000" placeholder="z. B. Ziel: in der Gemeinde spielen">${esc(st.profile_note || '')}</textarea></div>
+    <div class="field"><label for="f_profile">Steckbrief, nur für dich</label><textarea id="f_profile" name="profile_note" maxlength="4000" placeholder="z. B. Ziel: in der Gemeinde spielen">${esc(st.profile_note || '')}</textarea></div>
     <div class="field"><label for="f_level">Stufe (frei)</label><input id="f_level" name="level" maxlength="60" value="${esc(st.level || '')}" placeholder="z. B. Einsteiger, Band ready"></div>
-    ${st.id ? `<div class="field"><label for="f_status">Status</label><select id="f_status" name="status">${['aktiv', 'pausiert', 'archiviert'].map((x) => `<option ${st.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="small muted">Archivierte Schüler können sich nicht mehr anmelden und werden nach 12 Monaten automatisch gelöscht.</span></div>` : ''}
+    ${st.id ? `<div class="field"><label for="f_status">Status</label><select id="f_status" name="status">${['aktiv', 'pausiert', 'archiviert'].map((x) => `<option ${st.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="small muted">Archiviert: kein Zugang, nach 12 Monaten gelöscht</span></div>` : ''}
     <button class="btn primary block" type="submit">Speichern</button>
   </form></div>`;
 }
@@ -1047,12 +1057,12 @@ function exerciseForm(e) {
     <div class="field"><label for="e_title">Titel</label><input id="e_title" name="title" required maxlength="120" value="${esc(e.title || '')}"></div>
     <div class="field"><label for="e_cat">Kategorie</label><input id="e_cat" name="category" list="cats" maxlength="40" value="${esc(e.category || '')}"><datalist id="cats">${cats.map((c) => `<option value="${c}">`).join('')}</datalist></div>
     <div class="field"><label for="e_src">Quelle</label><select id="e_src" name="source_type">${[['youtube', 'YouTube'], ['musora', 'Musora (Song, Lektion, Playlist)'], ['instagram', 'Instagram'], ['drive', 'Google Drive (PDF, Noten)'], ['buch', 'Buch'], ['link', 'Anderer Link'], ['noten', 'Noten in der App']].map(([v, l]) => `<option value="${v}" ${e.source_type === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-    <div class="field"><label for="e_url">Link (https://)</label><input id="e_url" name="url" type="url" inputmode="url" value="${esc(e.url || '')}"><span class="small muted">Drive Dateien auf "Jeder mit dem Link" stellen. Nur Unterrichtsmaterial, nie Schülerdaten.</span></div>
+    <div class="field"><label for="e_url">Link</label><input id="e_url" name="url" type="url" inputmode="url" value="${esc(e.url || '')}"><span class="small muted">Drive: auf „Jeder mit dem Link“ stellen. Keine Schülerdaten.</span></div>
     <div class="field"><label for="e_book">Buch und Seite</label><input id="e_book" name="book_ref" maxlength="120" value="${esc(e.book_ref || '')}" placeholder="z. B. Stick Control, S. 5"></div>
     <div class="field"><label for="e_bpm">Ziel BPM</label><input id="e_bpm" name="target_bpm" inputmode="numeric" value="${esc(e.target_bpm || '')}"></div>
     <div class="field"><label for="e_notes">Hinweise</label><textarea id="e_notes" name="notes" maxlength="1000">${esc(e.notes || '')}</textarea></div>
-    ${gtTpl ? `<section class="col"><h3>Gitarre</h3>${S.gt && S.gt.gx ? Guitar.editorHTML(S.gt.gx, 'gx', S.gtSel) : '<button class="btn" type="button" data-act="addGuitar">Akkorde, Schlagmuster oder Tabs schreiben</button><span class="small muted">Ohne Noten, z. B. nur ein Video oder Backing Track: einfach leer lassen.</span>'}</section>`
-      : `<section class="col"><h3>Schlagzeug Noten</h3>${S.nt && S.nt.ex ? DrumNotation.editorHTML(S.nt.ex, 'ex') : '<button class="btn" type="button" data-act="addBeat">Beat schreiben</button><span class="small muted">Ohne Noten, z. B. nur ein Video oder Buch: einfach leer lassen.</span>'}</section>`}
+    ${gtTpl ? `<section class="col"><h3>Gitarre</h3>${S.gt && S.gt.gx ? Guitar.editorHTML(S.gt.gx, 'gx', S.gtSel) : '<button class="btn" type="button" data-act="addGuitar">Akkorde, Schlagmuster oder Tabs schreiben</button>'}</section>`
+      : `<section class="col"><h3>Schlagzeug Noten</h3>${S.nt && S.nt.ex ? DrumNotation.editorHTML(S.nt.ex, 'ex') : '<button class="btn" type="button" data-act="addBeat">Beat schreiben</button>'}</section>`}
     <button class="btn primary block" type="submit">Speichern</button>
     ${e.id ? '<button class="btn danger block" type="button" data-act="archiveExercise" data-id="' + e.id + '">Aus der Bibliothek nehmen</button>' : ''}
   </form></div>`;
@@ -1139,9 +1149,9 @@ function promotion(file) {
 function lessonTopCards(f) {
   if (isGuitarOnly(f.student)) return ''; // Liedpfad gibt es bisher nur für Schlagzeug
   const out = [], today = localDate();
-  if (!f.assessed && store.get('einLater_' + f.student.id, '') !== today) out.push(`<section class="card" id="einCard"><h3>Einstufung fehlt noch</h3><p class="small muted">Etwa 1 Minute: Songs antippen, Level bestätigen, Lücken markieren. Danach passen Songs und Vorschläge zum Stand.</p><div class="row" style="gap:8px"><button class="btn small primary" data-act="einStart">Jetzt einstufen</button><button class="btn small" data-act="einLater">Nächste Stunde</button></div></section>`);
+  if (!f.assessed && store.get('einLater_' + f.student.id, '') !== today) out.push(`<section class="card" id="einCard"><h3>Einstufung</h3><p class="small muted">1 Minute, dann passen die Vorschläge.</p><div class="row" style="gap:8px"><button class="btn small primary" data-act="einStart">Starten</button><button class="btn small" data-act="einLater">Später</button></div></section>`);
   const pr = promotion(f);
-  if (pr) out.push(`<section class="card" id="upCard"><h3>Aufstieg auf Level ${esc(pr.level)}?</h3><p class="small muted">${esc(pr.title)} abgeschlossen. Das passt zu ${esc(lvlLabel(pr.level))}.${gaps(f).length ? ' Offene Lücken: ' + gaps(f).length + '.' : ''}</p><div class="row" style="gap:8px"><button class="btn small primary" data-act="upYes" data-v="${esc(pr.level)}">Ja, Level ${esc(pr.level)}</button><button class="btn small" data-act="upNo">Nein, bleibt</button></div></section>`);
+  if (pr) out.push(`<section class="card" id="upCard"><h3>Aufstieg auf Level ${esc(pr.level)}?</h3><p class="small muted">${esc(pr.title)} geschafft${gaps(f).length ? ', ' + gaps(f).length + ' Lücken offen' : ''}</p><div class="row" style="gap:8px"><button class="btn small primary" data-act="upYes" data-v="${esc(pr.level)}">Aufsteigen</button><button class="btn small" data-act="upNo">Bleiben</button></div></section>`);
   return out.join('');
 }
 // Einstufungs Fragebogen: 1 Songs, 2 Level, 3 Lücken
@@ -1159,20 +1169,20 @@ function einView() {
     const sun = f.worship ? new Set(weekendItems().map((x) => x.song_id).filter(Boolean)) : new Set();
     const by = {}; for (const x of (S.songs ? S.songs.songs : []).filter((y) => y.level)) (by[x.level] = by[x.level] || []).push(x);
     return `<div class="wrap" style="max-width:720px;align-items:stretch">${head}
-      <p class="muted">Welche Songs kann ${esc(f.student.first_name)}? Antippen wechselt: Original, Easy, nicht. Vorausgewählt sind abgeschlossene Songs.${sun.size ? ' Songs der Wochenend Setlist sind markiert.' : ''}</p>
+      <p class="muted">Welche Songs kann ${esc(f.student.first_name)}? Antippen wechselt: Original, Easy, nicht.</p>
       ${LVL.filter((l) => by[l]).map((l) => `<section class="card"><h3>${esc(lvlLabel(l))}</h3><div class="row" style="gap:6px">${by[l].map((x) => { const v = E.songs[x.id]; return `<button type="button" class="chip${v ? ' ein-on' : ''}" data-act="einSong" data-id="${esc(x.id)}" aria-pressed="${!!v}">${esc(x.title)}${v ? ' · ' + v : ''}${sun.has(x.id) ? ' · Setlist' : ''}</button>`; }).join('')}</div></section>`).join('')}
       <button class="btn primary block" data-act="einNext">Weiter: Level</button></div>`;
   }
   if (E.step === 2) {
     const auto = einAuto(), cur = E.level || auto || '1';
     return `<div class="wrap" style="max-width:720px;align-items:stretch">${head}
-      <p class="muted">${auto ? 'Aus den Songs folgt ' + esc(lvlLabel(auto)) + '.' : 'Kein Song gewählt.'} Bestätige oder ändere das Level.</p>
+      <p class="muted">${auto ? 'Vorschlag: ' + esc(lvlLabel(auto)) : 'Level wählen'}</p>
       <div class="field"><label for="ein_lvl">Level</label><select id="ein_lvl">${LVL.map((l) => `<option value="${l}" ${cur === l ? 'selected' : ''}>${l} · ${esc(LVL_NAME[l])}</option>`).join('')}</select></div>
       <div class="row" style="gap:8px"><button class="btn" data-act="einBack">Zurück</button><button class="btn primary" style="flex:1" data-act="einNext">Weiter: Lücken</button></div></div>`;
   }
   const c = f.course, ls = lessonsUpTo(c, E.level), levels = (c && c.levels) || [];
   return `<div class="wrap" style="max-width:720px;align-items:stretch">${head}
-    <p class="muted">Lektionen bis ${esc(lvlLabel(E.level))}. Haken heißt: kann ${esc(f.student.first_name)}. Nimm den Haken raus, wo etwas fehlt. Das wird eine Lücke.</p>
+    <p class="muted">Was kann ${esc(f.student.first_name)} noch nicht? Haken entfernen.</p>
     ${ls.length ? levels.filter((lv) => ls.some((x) => x.level === lv.level)).map((lv) => `<section class="card"><h3>${esc(lv.name)}</h3><div class="list">${ls.filter((x) => x.level === lv.level).map((x) => { const on = !E.gap[x.id]; return `<div class="item"><span class="t">${esc(x.num + '. ' + x.title)}</span><button class="check ${on ? 'on' : ''}" data-act="einGap" data-id="${x.id}" aria-pressed="${on}" aria-label="${esc(x.title)}: ${on ? 'kann er' : 'Lücke'}">${on ? '✓' : ''}</button></div>`; }).join('')}</div></section>`).join('') : '<p class="muted">Keine Kurslektionen bis zu diesem Level.</p>'}
     <div class="row" style="gap:8px"><button class="btn" data-act="einBack">Zurück</button><button class="btn primary" style="flex:1" data-act="einSave">Einstufung speichern</button></div></div>`;
 }
@@ -1289,10 +1299,10 @@ function assignmentDetailView() {
     ${!n && a.song_id && songInstr() !== 'guitar' && S.song && S.song.parts.some((p) => p.notation) ? `<details class="card"><summary>Metronom und Tempo für die Bausteine</summary>${metronomeCard(a)}</details>` : ''}
     ${a.song_id ? `<button class="btn" data-act="song" data-id="${esc(a.song_id)}" data-v="${esc(a.song_version || '')}">Ganzen Song öffnen${a.song_version ? ' · ' + esc(a.song_version) : ''}</button>` : ''}
     ${S.asgEdit === a.id ? `<form id="asgEditForm" class="card col"><b>Bearbeiten</b>
-      ${a.part_id ? `<div class="field"><label for="ae_title">Baustein im Song</label><input id="ae_title" maxlength="120" value="${esc(a.part_title || '')}"></div><p class="small muted">Titel und Noten gehören zum Song Baustein. Änderungen gelten überall: im Song und bei allen Schülern mit diesem Baustein.</p>`
-        : a.exercise_id && !a.ex_archived ? `<div class="field"><label for="ae_title">Übung in der Bibliothek</label><input id="ae_title" maxlength="120" value="${esc(a.title || '')}"></div><p class="small muted">Titel und Noten gehören zur Bibliothek. Änderungen gelten überall: Bibliothek, Kurs und alle Schüler mit dieser Übung.</p>`
+      ${a.part_id ? `<div class="field"><label for="ae_title">Baustein im Song</label><input id="ae_title" maxlength="120" value="${esc(a.part_title || '')}"></div><p class="small muted">Änderungen gelten im Song und bei allen Schülern.</p>`
+        : a.exercise_id && !a.ex_archived ? `<div class="field"><label for="ae_title">Übung in der Bibliothek</label><input id="ae_title" maxlength="120" value="${esc(a.title || '')}"></div><p class="small muted">Änderungen gelten überall, auch bei allen Schülern.</p>`
         : `<div class="field"><label for="ae_text">Aufgabe</label><input id="ae_text" maxlength="300" value="${esc(a.free_text || a.title || '')}"></div>`}
-      ${isSongTask(a) ? `<p class="small muted">Tempo: ${tempoText(a)}. Song Hausaufgaben haben keinen Tempobereich, ändern kannst du das Original Tempo im Song.</p><input type="hidden" id="ae_from" value=""><input type="hidden" id="ae_to" value="${a.target_bpm || ''}"><div class="field" style="max-width:160px"><label for="ae_min">Min pro Tag</label><input id="ae_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div>` : `<div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="ae_from">Tempo von</label><input id="ae_from" inputmode="numeric" value="${a.start_bpm || ''}"></div><div class="field" style="flex:1"><label for="ae_to">Tempo bis</label><input id="ae_to" inputmode="numeric" value="${a.target_bpm || ''}"></div><div class="field" style="flex:1"><label for="ae_min">Min pro Tag</label><input id="ae_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div></div>`}
+      ${isSongTask(a) ? `<p class="small muted">Tempo: ${tempoText(a)}. Änderbar im Song.</p><input type="hidden" id="ae_from" value=""><input type="hidden" id="ae_to" value="${a.target_bpm || ''}"><div class="field" style="max-width:160px"><label for="ae_min">Min pro Tag</label><input id="ae_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div>` : `<div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="ae_from">Tempo von</label><input id="ae_from" inputmode="numeric" value="${a.start_bpm || ''}"></div><div class="field" style="flex:1"><label for="ae_to">Tempo bis</label><input id="ae_to" inputmode="numeric" value="${a.target_bpm || ''}"></div><div class="field" style="flex:1"><label for="ae_min">Min pro Tag</label><input id="ae_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div></div>`}
       ${S.nt && S.nt.ae ? DrumNotation.editorHTML(S.nt.ae, 'ae') : ''}
       <div class="row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="asgEditOff">Abbrechen</button></div></form>` : ''}
     <div class="row">
@@ -1383,7 +1393,7 @@ async function loadPartChoice(sg) {
     let g; try { g = songDetailCache[sg.id] = await api('/api/song', { id: sg.id }); } catch (e) { box.innerHTML = ''; return; }
     const gl = (g.links || []).filter((l) => l.instrument === 'guitar').sort((x, y) => GUITAR_VERSIONS.indexOf(x.version) - GUITAR_VERSIONS.indexOf(y.version));
     box.innerHTML = gl.length ? `<div class="col" style="gap:6px"><span class="small muted">Der Schüler sieht diese Videos:</span><div class="row" style="gap:10px">${gl.map((l) => `<a class="gt-vid" href="${esc(l.url)}" target="_blank" rel="noopener">${ytThumb(l.url) ? `<img src="${ytThumb(l.url)}" alt="" loading="lazy">` : ''}<span class="small"><b>${esc(l.version)}</b></span></a>`).join('')}</div></div>`
-      : '<p class="small warn" id="a_noVideo">Dieser Song hat noch keine Gitarrenvideos und kann erst danach aufgegeben werden. Im Song unter Videos bei Gitarre ein Playthrough und ein Tutorial hinzufügen.</p>';
+      : '<p class="small warn" id="a_noVideo">Erst im Song ein Playthrough und ein Tutorial für Gitarre hinzufügen.</p>';
     return;
   }
   let d; try { d = songDetailCache[sg.id] = await api('/api/song', { id: sg.id }); } catch (e) { box.innerHTML = ''; return; }
@@ -1392,7 +1402,7 @@ async function loadPartChoice(sg) {
   const parts = d.parts.filter((p) => !p.version || p.version.toLowerCase() === ver);
   // Ganzer Song nur mit Video (Oti 25.11.), Bausteine mit Noten gehen auch ohne Video
   const vids = (d.links || []).filter((l) => l.instrument !== 'guitar' && (!ver || String(l.version || '').toLowerCase() === ver));
-  const noVid = vids.length ? '' : `<p class="small warn" id="a_noVideo">Kein Video${ver ? ' in dieser Version' : ''}: Den ganzen Song kannst du erst aufgeben, wenn im Song ein Video hängt.${parts.length ? ' Bausteine gehen.' : ''}</p>`;
+  const noVid = vids.length ? '' : `<p class="small warn" id="a_noVideo">Kein Video${ver ? ' in dieser Version' : ''}. ${parts.length ? 'Nur Bausteine möglich.' : 'Erst im Song eins hinzufügen.'}</p>`;
   box.innerHTML = noVid + (parts.length ? `<div class="field"><label for="a_part">Aufgeben als</label><select id="a_part" data-song="${esc(sg.id)}"><option value="">Ganzer Song</option>${parts.map((p) => `<option value="${esc(p.id)}">Baustein: ${esc(p.title)}${p.version ? ' (' + esc(p.version) + ')' : ''}</option>`).join('')}</select></div>`
     : `<p class="small muted">${d.parts.length ? 'Keine Bausteine in dieser Version.' : 'Dieser Song hat noch keine Bausteine.'}</p>`);
 }
@@ -1465,7 +1475,7 @@ function newAsgRow(a, i, num) {
   const n = newAsgNotation(a), editText = !a.exercise_id && !a.song_id;
   return `<div class="item col" style="align-items:stretch;gap:10px"><div class="row between"><b>${esc(a.label)} <span class="pill">neu</span></b><button class="btn small" data-act="newAsgClose">Zuklappen</button></div>
     ${editText ? `<div class="field"><label for="na_text">Aufgabe</label><input id="na_text" maxlength="300" value="${esc(a.free_text || '')}"></div>` : ''}
-    ${isSongTask(a) ? `<p class="small muted">Tempo: ${tempoText(a)}. Song Hausaufgaben haben keinen Tempobereich, ändern kannst du das Original Tempo im Song.</p><input type="hidden" id="na_from" value=""><input type="hidden" id="na_to" value="${a.target_bpm || ''}"><div class="field" style="max-width:160px"><label for="na_min">Min pro Tag</label><input id="na_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div>` : `<div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="na_from">Tempo von</label><input id="na_from" inputmode="numeric" value="${a.start_bpm || ''}"></div><div class="field" style="flex:1"><label for="na_to">Tempo bis</label><input id="na_to" inputmode="numeric" value="${a.target_bpm || ''}"></div><div class="field" style="flex:1"><label for="na_min">Min pro Tag</label><input id="na_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div></div>`}
+    ${isSongTask(a) ? `<p class="small muted">Tempo: ${tempoText(a)}. Änderbar im Song.</p><input type="hidden" id="na_from" value=""><input type="hidden" id="na_to" value="${a.target_bpm || ''}"><div class="field" style="max-width:160px"><label for="na_min">Min pro Tag</label><input id="na_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div>` : `<div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="na_from">Tempo von</label><input id="na_from" inputmode="numeric" value="${a.start_bpm || ''}"></div><div class="field" style="flex:1"><label for="na_to">Tempo bis</label><input id="na_to" inputmode="numeric" value="${a.target_bpm || ''}"></div><div class="field" style="flex:1"><label for="na_min">Min pro Tag</label><input id="na_min" inputmode="numeric" value="${a.minutes_per_day || ''}"></div></div>`}
     ${n ? `<div class="nt-staff" id="na_staff">${DrumNotation.render(n, { cursor: true, label: 'Noten' })}</div><div class="row" style="gap:8px">${playBtn('newAsgPlay', `data-i="${i}"`, false, true)}${beatClickChip()}</div>` : ''}
     <div class="row" style="gap:8px"><button type="button" class="btn small primary" data-act="newAsgSave" data-i="${i}">Übernehmen</button><button class="btn small" data-act="rmAssign" data-i="${i}">Entfernen</button></div></div>`;
 }
@@ -1487,45 +1497,45 @@ function lessonView() {
       <button class="btn small lh-eye" data-act="preview" aria-label="Schüleransicht">${ICON_EYE}<span>Schüleransicht</span></button><button class="btn primary small lh-end" data-act="finishLessonTop">Stunde beenden</button></header>
     ${instrSwitch(st)}
     ${lessonTopCards(f)}
-    <p class="small muted row" style="gap:8px;align-items:center;margin:-8px 0 0">${S.lessonLive && S.lessonLive > new Date().toISOString() ? 'Unterrichtsmodus beim Schüler an: Üben zählt nicht. <button class="btn small" data-act="teacherLive" data-v="0">Aus</button>' : 'Unterrichtsmodus beim Schüler aus. <button class="btn small" data-act="teacherLive" data-v="1">An</button>'}</p>
+    ${(() => { const on = !!(S.lessonLive && S.lessonLive > new Date().toISOString()); return `<div class="row" style="gap:10px"><span>Unterrichtsmodus</span><button class="sw" role="switch" aria-checked="${on}" aria-label="Unterrichtsmodus: Üben zählt nicht" title="Üben zählt nicht" data-act="teacherLive" data-v="${on ? 0 : 1}"></button></div>`; })()}
     ${st.profile_note ? `<details class="card"><summary>Steckbrief</summary><p style="white-space:pre-line">${esc(st.profile_note)}</p></details>` : ''}
     ${lessonCourseCard(f)}
     <div class="lesson-grid">
       <div class="col" style="gap:16px">
-        <section class="card"><div class="row between"><h3>Hausaufgaben</h3><button class="btn small" data-act="giveTask">Aufgabe geben</button></div><div class="list" data-sort="asg">${open.length ? open.map((a, i) => { const on = L.close_assignments.includes(a.id); return `<div class="item asg" data-sort-id="${a.id}">${grip(i + 1, open.length + L.new_assignments.length > 1)}${taskThumb(a, gOnly)}<span class="t"><button class="link" data-act="asgDetail" data-id="${a.id}"><b>${esc(a.title || a.free_text)}</b></button><br><span class="muted small">${practicedFor(a, f.sessions)}${a.target_bpm ? ' · Ziel ' + a.target_bpm : ''}</span><br>${assignBadges(a)}</span><button class="check ${on ? 'on' : ''}" data-act="toggleClose" data-id="${a.id}" aria-pressed="${on}" aria-label="Als erledigt markieren">${on ? '✓' : ''}</button></div>`; }).join('') : ''}${lessonCourseRows(f)}${L.new_assignments.map((a, i) => newAsgRow(a, i, open.length + i + 1)).join('')}${!open.length && !L.new_assignments.length && !(f.open_lessons || []).length ? '<p class="muted">Keine offenen Hausaufgaben.</p>' : ''}</div>
-          </section><section class="card" id="assignCard"><h3>Aufgabe geben</h3><form id="assignForm" class="col">
-            ${!gOnly && (S.exercises || []).some((e) => e.category === 'Aufwärmen') ? `<details id="warmBox" ${S.warmOpen ? 'open' : ''}><summary class="small muted">Aufwärmen mit einem Tipp</summary><div class="row" style="gap:6px;margin-top:6px">${S.exercises.filter((e) => e.category === 'Aufwärmen').map((e) => `<button type="button" class="chip" data-act="warmAdd" data-id="${e.id}">${esc(e.title)}</button>`).join('')}</div></details>` : ''}
+        <section class="card"><div class="row between"><h3>Hausaufgaben</h3>${plusBtn('giveTask', 'Aufgabe geben')}</div><div class="list" data-sort="asg">${open.length ? open.map((a, i) => { const on = L.close_assignments.includes(a.id); return `<div class="item asg" data-sort-id="${a.id}">${grip(i + 1, open.length + L.new_assignments.length > 1)}${taskThumb(a, gOnly)}<span class="t"><button class="link" data-act="asgDetail" data-id="${a.id}"><b>${esc(a.title || a.free_text)}</b></button><br><span class="muted small">${practicedFor(a, f.sessions)}${a.target_bpm ? ' · Ziel ' + a.target_bpm : ''}</span><br>${assignBadges(a)}</span><button class="check ${on ? 'on' : ''}" data-act="toggleClose" data-id="${a.id}" aria-pressed="${on}" aria-label="Als erledigt markieren">${on ? '✓' : ''}</button></div>`; }).join('') : ''}${lessonCourseRows(f)}${L.new_assignments.map((a, i) => newAsgRow(a, i, open.length + i + 1)).join('')}${!open.length && !L.new_assignments.length && !(f.open_lessons || []).length ? '<p class="muted">Keine</p>' : ''}</div>
+          </section><section class="card" id="assignCard"><h3>Neue Aufgabe</h3><form id="assignForm" class="col">
+            ${!gOnly && (S.exercises || []).some((e) => e.category === 'Aufwärmen') ? `<details id="warmBox" ${S.warmOpen ? 'open' : ''}><summary class="small muted">Aufwärmen</summary><div class="row" style="gap:6px;margin-top:6px">${S.exercises.filter((e) => e.category === 'Aufwärmen').map((e) => `<button type="button" class="chip" data-act="warmAdd" data-id="${e.id}">${esc(e.title)}</button>`).join('')}</div></details>` : ''}
             <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div class="field" style="flex:1"><label for="a_song">Song</label><input id="a_song" list="a_songs" placeholder="Song suchen" autocomplete="off"><datalist id="a_songs">${(() => { const ls = levelSongs(f, true); return (ls && !S.allSongs ? ls : (S.songs ? S.songs.songs : [])).map((x) => `<option value="${esc(x.title)}">${x.level ? 'Level ' + esc(x.level) : ''}</option>`).join(''); })()}</datalist></div>${isGuitarOnly(S.file.student) ? '' : `<div style="width:170px">${versionField('a', 'Original')}</div>`}</div>
-            ${(() => { const ls = levelSongs(f, true); if (!ls) return '<p class="small muted" id="a_lvlHint">Noch kein Level: alle Songs zur Auswahl. Level oben antippen und setzen.</p>'; return `<p class="small muted row" id="a_lvlHint" style="gap:8px;align-items:center">${S.allSongs ? 'Alle Songs zur Auswahl.' : `${ls.length} Songs bis Level ${esc(studentLevel(f))} und eins drüber, mit Video.`} <button type="button" class="btn small" data-act="allSongs">${S.allSongs ? 'Nur passende' : 'Alle zeigen'}</button></p>`; })()}
+            ${(() => { const ls = levelSongs(f, true); if (!ls) return '<p class="small muted" id="a_lvlHint">Ohne Level: alle Songs</p>'; return `<p class="small muted row" id="a_lvlHint" style="gap:8px;align-items:center">${S.allSongs ? 'Alle Songs' : `${ls.length} passende Songs`} <button type="button" class="btn small" data-act="allSongs">${S.allSongs ? 'Nur passende' : 'Alle zeigen'}</button></p>`; })()}
             ${doneSongsHTML(S.file)}
             <div id="a_partBox"></div>
-            <div class="field"><label for="a_ex">Aus der Bibliothek</label><select id="a_ex"><option value="">Freie Aufgabe</option>${exOpts}</select></div>
+            <div class="field"><label for="a_ex">Übung</label><select id="a_ex"><option value="">Keine</option>${exOpts}</select></div>
             <div id="a_preview"></div>
             ${gOnly ? (S.gt && S.gt.lg ? `<div class="col" style="gap:8px"><b>Neue Gitarren Übung</b>${Guitar.editorHTML(S.gt.lg, 'lg', S.gtSel)}<label class="row" style="gap:8px"><input type="checkbox" id="a_lib" style="width:22px;min-height:22px"> Auch in meine Bibliothek</label><button type="button" class="btn small" data-act="lessonGuitarOff">Verwerfen</button></div>` : '<button type="button" class="btn small" data-act="lessonGuitar">Akkorde, Schlagmuster oder Tabs schreiben</button>') :
             S.nt && S.nt.lb ? `<div class="col" style="gap:8px"><b>Neuer Beat</b>${DrumNotation.editorHTML(S.nt.lb, 'lb')}<label class="row" style="gap:8px"><input type="checkbox" id="a_lib" style="width:22px;min-height:22px"> Auch in meine Bibliothek</label><button type="button" class="btn small" data-act="lessonBeatOff">Beat verwerfen</button></div>` : '<button type="button" class="btn small" data-act="lessonBeat">Beat schreiben</button>'}
-            <div class="field"><label for="a_free">Oder frei beschreiben</label><input id="a_free" maxlength="300" placeholder="z. B. Song Zentrum, Bridge mitspielen"></div>
-            <div class="field"><label for="a_url">${gOnly ? 'YouTube Link: Song, Backing Track oder Video (optional)' : 'Video oder Link (optional)'}</label><input id="a_url" type="url" inputmode="url" placeholder="YouTube Link einfügen"></div>
+            <div class="field"><label for="a_free">Eigene Aufgabe</label><input id="a_free" maxlength="300" placeholder="z. B. Song Zentrum, Bridge mitspielen"></div>
+            <div class="field"><label for="a_url">Link</label><input id="a_url" type="url" inputmode="url" placeholder="YouTube"></div>
             <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="a_from">Tempo von</label><input id="a_from" inputmode="numeric" placeholder="BPM" value="45"></div><div class="field" style="flex:1"><label for="a_bpm">Tempo bis</label><input id="a_bpm" inputmode="numeric" placeholder="BPM" value="100"></div><div class="field" style="flex:1"><label for="a_min">Min pro Tag</label><input id="a_min" inputmode="numeric" placeholder="10"></div></div><span class="small muted" id="a_songTempo" aria-live="polite"></span>
-            <button class="btn primary" type="submit">Hausaufgabe hinzufügen</button>
+            <button class="btn primary" type="submit">Aufgeben</button>
           </form></section>
         ${suggestBlock(f)}
       </div>
       <div class="col" style="gap:16px">
-        <section class="card"><h3>Seit ${last ? 'der letzten Stunde (' + esc(fmtDate(last.date)) + ')' : '7 Tagen'}</h3>
+        <section class="card"><h3>${last ? 'Seit ' + esc(fmtDate(last.date)) : 'Letzte 7 Tage'}</h3>
           <div class="row"><button class="ring-btn" data-act="practiceDays" aria-expanded="${!!S.practiceDays}" aria-controls="practiceDays" title="Tage und Zeiten anzeigen" aria-label="${total} Minuten an ${days} von 7 Tagen, antippen für Tage und Zeiten"><span id="lessonPractice"><span class="bignum">${total} min</span> <span class="muted">an ${days} von 7 Tagen</span></span>${weekBars(weekOf(f.sessions), true)}</button>
-          <span class="muted small" style="flex:1;min-width:120px">${recent.length} Übungssitzungen${recent.some((s) => s.feeling) ? ', Gefühl im Schnitt ' + (recent.filter((s) => s.feeling).reduce((t, s) => t + s.feeling, 0) / recent.filter((s) => s.feeling).length).toFixed(1) : recent.length ? ', ohne Angabe zum Gefühl' : ''}<br><button class="link small" data-act="practiceDays">${S.practiceDays ? 'Tage ausblenden' : 'Tage und Zeiten ansehen'}</button></span></div>
+          <span class="muted small" style="flex:1;min-width:120px">${recent.length} Sitzungen${recent.some((s) => s.feeling) ? ', Gefühl ' + (recent.filter((s) => s.feeling).reduce((t, s) => t + s.feeling, 0) / recent.filter((s) => s.feeling).length).toFixed(1) : ''}<br><button class="link small" data-act="practiceDays">${S.practiceDays ? 'Weniger' : 'Details'}</button></span></div>
           ${S.practiceDays ? practiceDaysHTML(f, sinceDate) : ''}
           ${last && last.notes_shared ? `<p class="small"><span class="muted">Letzte Notiz:</span> ${esc(last.notes_shared)}</p>` : ''}
-          ${last && last.notes_teacher ? `<details open><summary class="small muted">Letzte Stunde, deine Notiz</summary><p class="small" style="white-space:pre-line">${esc(last.notes_teacher)}</p></details>` : ''}
+          ${last && last.notes_teacher ? `<details open><summary class="small muted">Nur für dich</summary><p class="small" style="white-space:pre-line">${esc(last.notes_teacher)}</p></details>` : ''}
           ${historyBlock(f)}
         </section>
-        <section class="card"><h3>Ziele</h3><div class="list">${f.goals.filter((g) => g.status !== 'erreicht').map((g) => { const on = L.goals_reached.includes(g.id); return `<div class="item"><span class="t">${esc(g.title)}</span><button class="check ${on ? 'on' : ''}" data-act="toggleGoal" data-id="${g.id}" aria-pressed="${on}" aria-label="Ziel erreicht">${on ? '✓' : ''}</button></div>`; }).join('') || '<p class="muted small">Keine offenen Ziele.</p>'}
+        <section class="card"><h3>Ziele</h3><div class="list">${f.goals.filter((g) => g.status !== 'erreicht').map((g) => { const on = L.goals_reached.includes(g.id); return `<div class="item"><span class="t">${esc(g.title)}</span><button class="check ${on ? 'on' : ''}" data-act="toggleGoal" data-id="${g.id}" aria-pressed="${on}" aria-label="Ziel erreicht">${on ? '✓' : ''}</button></div>`; }).join('') || '<p class="muted small">Keine</p>'}
           ${L.new_goals.map((g, i) => `<div class="item"><span class="t">${esc(g.title)} <span class="pill">neu</span></span><button class="btn small" data-act="rmGoal" data-i="${i}">Entfernen</button></div>`).join('')}</div>
-          <form id="goalForm" class="row" style="flex-wrap:nowrap"><label for="g_title" class="hidden">Neues Ziel</label><input id="g_title" placeholder="Neues Ziel, z. B. Groove sauber auf 96" maxlength="160"><button class="btn small" type="submit">Hinzufügen</button></form></section>
+          <form id="goalForm" class="row" style="flex-wrap:nowrap"><label for="g_title" class="hidden">Neues Ziel</label><input id="g_title" placeholder="Neues Ziel" maxlength="160"><button class="btn small" type="submit">Hinzufügen</button></form></section>
         <section class="card">
-          <div class="field"><label for="l_shared">Notiz für ${esc(st.first_name)} (sichtbar${st.is_minor ? ', auch für Eltern' : ''})</label><textarea id="l_shared" data-draft="notes_shared" maxlength="3000">${esc(L.notes_shared)}</textarea></div>
-          <div class="field"><label for="l_priv">Private Notiz (nur du)</label><textarea id="l_priv" data-draft="notes_teacher" maxlength="3000">${esc(L.notes_teacher)}</textarea></div>
-          <button class="btn primary block" data-act="finishLesson">Stunde beenden und speichern</button>
+          <div class="field"><label for="l_shared">Notiz für ${esc(st.first_name)}${st.is_minor ? ' und Eltern' : ''}</label><textarea id="l_shared" data-draft="notes_shared" maxlength="3000">${esc(L.notes_shared)}</textarea></div>
+          <div class="field"><label for="l_priv">Nur für dich</label><textarea id="l_priv" data-draft="notes_teacher" maxlength="3000">${esc(L.notes_teacher)}</textarea></div>
+          <button class="btn primary block" data-act="finishLesson">Stunde beenden</button>
         </section>
       </div>
     </div></div>`;
@@ -1552,8 +1562,8 @@ function lessonCourseCard(f) {
   const label = (k) => COURSE_NAMES[k] || k;
   const onPath = c.path === c.course;
   const pathRow = onPath
-    ? `<div class="row between" style="gap:8px"><span class="small"><b>Läuft als Weg.</b> <span class="muted">Nach „Geschafft“ wird die nächste Lektion automatisch aufgegeben.</span></span><button class="btn small" data-act="lcPath" data-v="">Weg beenden</button></div>`
-    : `<div class="row between" style="gap:8px"><span class="small muted">${c.path ? 'Aktueller Weg: ' + esc(label(c.path)) + '. ' : ''}Ganzer Kurs: immer die nächste Lektion ist dran.</span><button class="btn small primary" data-act="lcPath" data-v="${c.course}">Ganzen Kurs aufgeben</button></div>`;
+    ? `<div class="row between" style="gap:8px"><span class="small"><b>Läuft.</b> <span class="muted">Nächste Lektion kommt automatisch.</span></span><button class="btn small" data-act="lcPath" data-v="">Weg beenden</button></div>`
+    : `<div class="row between" style="gap:8px"><span class="small muted">${c.path ? 'Läuft: ' + esc(label(c.path)) : 'Lektion für Lektion'}</span><button class="btn small primary" data-act="lcPath" data-v="${c.course}">Ganzen Kurs aufgeben</button></div>`;
   const cur = c.level ? c.level.level : null;
   const lv = c.levels.filter((l) => c.lessons.some((x) => x.level === l.level) || (l.songs || []).length).map((l) => {
     const ls = c.lessons.filter((x) => x.level === l.level);
@@ -1563,7 +1573,7 @@ function lessonCourseCard(f) {
       return `<div class="item"><span class="lesson-dot ${s8 || ''}" aria-label="${s8 === 'fertig' ? 'geschafft' : s8 === 'offen' ? 'aufgegeben' : 'noch nicht dran'}">${s8 === 'fertig' ? '✓' : x.num}</span><span class="t" style="flex:1;text-align:left">${esc(x.title)}${s8 === 'offen' ? ' <span class="pill">aufgegeben</span>' : ''}</span><button class="btn small${s8 === 'offen' ? ' primary' : ''}" data-act="lcState" data-id="${x.id}">${s8 === 'fertig' ? 'Zurücksetzen' : s8 === 'offen' ? 'Geschafft' : 'Aufgeben'}</button></div>`; }).join('')}${levelSongRows(c, l, 'lesson')}</div></details>`;
   }).join('');
   const openNow = c.lessons.filter((x) => st8(x) === 'offen').map((x) => x.level + '.' + x.num);
-  return `<details class="card col" id="lessonCourse" style="gap:10px"${S.lcBox ? ' open' : ''}><summary class="row between" style="gap:8px;cursor:pointer"><span>Kurs · ${esc(label(c.course))}${c.level ? ' · Level ' + c.level.level + ' ' + esc(c.level.name) : ''}</span><span class="small muted" style="font-family:var(--body)">${onPath ? 'läuft als Weg' + (openNow.length ? ', ' : '') : ''}${openNow.length ? 'aufgegeben: ' + openNow.join(', ') : onPath ? '' : 'antippen zum Aufgeben'}</span></summary>
+  return `<details class="card col" id="lessonCourse" style="gap:10px"${S.lcBox ? ' open' : ''}><summary class="row between" style="gap:8px;cursor:pointer"><span>${esc(label(c.course))}${c.level ? ', Level ' + c.level.level : ''}</span><span class="small muted" style="font-family:var(--body)">${[onPath ? 'Läuft' : '', openNow.join(', ')].filter(Boolean).join(', ')}</span></summary>
     <div class="col" style="gap:10px;margin-top:10px">${chips}${c.lessons.length ? pathRow + lv : '<p class="small muted">Dieser Kurs hat noch keine Lektionen.</p>'}</div></details>`;
 }
 
@@ -1587,18 +1597,18 @@ function streakOf(d, sessions) { return Progress.streak(sessions.map((x) => x.lo
 function streakBand(sessions, d = stuData()) {
   const r = streakOf(d, sessions), c = r.current;
   const names = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-  const msg = c.done ? 'Woche geschafft. Deine Serie läuft weiter.'
+  const msg = S.self ? (c.done ? 'Woche geschafft' : c.holiday ? 'Ferien, Serie pausiert' : 'Noch ' + r.left + (r.left === 1 ? ' Tag' : ' Tage')) : c.done ? 'Woche geschafft. Deine Serie läuft weiter.'
     : c.holiday ? `Ferienwoche: deine Serie macht Pause. Üben zählt trotzdem${r.left ? ', noch ' + r.left + ' ' + (r.left === 1 ? 'Tag' : 'Tage') + ' für diese Woche' : ''}.`
     : `Noch ${r.left} ${r.left === 1 ? 'Tag' : 'Tage'} diese Woche${r.weeks ? ', dann hältst du deine Serie.' : ', dann startet deine Serie.'}`;
   return `<section class="pr-streak" aria-label="Übe Serie">
     ${drumhead(Math.min(1, c.n / c.target), 84, r.weeks + ' Wochen in Folge', String(r.weeks), r.weeks === 1 ? 'Woche' : 'Wochen')}
-    <div class="col" style="gap:8px;flex:1;min-width:0"><span class="pr-eyebrow">Deine Serie · ${c.target} ${c.target === 1 ? 'Tag' : 'Tage'} pro Woche</span>
+    <div class="col" style="gap:8px;flex:1;min-width:0"><span class="pr-eyebrow">${S.self ? 'Serie' : `Deine Serie · ${c.target} ${c.target === 1 ? 'Tag' : 'Tage'} pro Woche`}</span>
       <div class="pr-days">${c.days.map((x, i) => `<span class="pr-day${x.played ? ' on' : ''}${x.today ? ' today' : ''}${x.holiday ? ' hol' : ''}" aria-label="${names[i]}${x.played ? ' geübt' : ''}${x.holiday ? ', Ferien' : ''}">${names[i]}</span>`).join('')}</div>
       <span class="small${c.done ? '' : ' muted'}">${esc(msg)}</span></div></section>`;
 }
 function nextStepCard(a, running, kid) {
   if (running) return `<button class="pr-next" data-act="resumePractice"><span class="pr-next-body"><span class="pr-eyebrow">Läuft gerade</span><b class="pr-next-title">Weiter üben</b></span><span class="pr-cta">Weiter</span></button>`;
-  if (!a) return `<button class="pr-next" data-act="practiceFree">${S.self ? selfArt() : ''}<span class="pr-next-body${S.self ? ' pad' : ''}"><span class="pr-eyebrow">Freies Üben</span><b class="pr-next-title">${kid ? 'Üben!' : 'Einfach spielen'}</b><span class="small">Keine offenen Aufgaben. Stoppuhr startet sofort.</span></span><span class="pr-cta">Üben</span></button>`;
+  if (!a) return `<button class="pr-next" data-act="practiceFree">${S.self ? selfArt() : ''}<span class="pr-next-body${S.self ? ' pad' : ''}">${S.self ? '' : '<span class="pr-eyebrow">Freies Üben</span>'}<b class="pr-next-title">${kid ? 'Üben!' : S.self ? 'Frei üben' : 'Einfach spielen'}</b>${S.self ? '' : '<span class="small">Keine offenen Aufgaben. Stoppuhr startet sofort.</span>'}</span><span class="pr-cta">Üben</span></button>`;
   const th = ytThumb(a.url);
   const meta = [a.target_bpm ? (isSongTask(a) ? a.target_bpm + ' BPM' : 'Ziel ' + a.target_bpm + ' BPM') : '', a.minutes_per_day ? a.minutes_per_day + ' Min. heute' : ''].filter(Boolean).join(' · ');
   return `<button class="pr-next${th ? ' has-thumb' : ''}" data-act="practiceTour">${th ? `<span class="pr-thumb"><img src="${th}" alt="" loading="lazy" onerror="this.parentNode.remove()"><span class="pr-play">${PLAY}</span></span>` : S.self ? selfArt() : ''}
@@ -1695,9 +1705,9 @@ function studentView(d = S.data, t = S.tab) {
     ${!S.preview && S.course && S.course.lessons.length && S.course.level ? pathCard(S.course) : ''}
 
     ${pending ? `<span class="pill" id="outboxPill">${pending} Sitzung${pending > 1 ? 'en' : ''} ${store.get('outbox', []).some((x) => x.tries) ? 'noch nicht gesendet, wird neu versucht' : 'wird gesendet, sobald Internet da ist'}</span>` : ''}
-    <section class="col"><div class="row between"><h2>${S.self ? 'Meine Übungen' : 'Deine Aufgaben'}</h2></div>
+    <section class="col"><div class="row between"><h2>${S.self ? 'Übungen' : 'Deine Aufgaben'}</h2></div>
       ${openLessonCards()}
-      ${open.length ? open.map((a, i) => assignmentCard(a, sessions, i + 1)).join('') : openLessonCards() ? '' : S.self ? '<div class="empty">Noch keine eigene Übung.<br><button class="btn primary" style="margin-top:12px" data-act="selfAdd">Übung anlegen</button></div>' : '<div class="empty">Keine offenen Aufgaben. Tipp oben auf Üben und spiel frei.</div>'}
+      ${open.length ? open.map((a, i) => assignmentCard(a, sessions, i + 1)).join('') : openLessonCards() ? '' : S.self ? '<div class="empty"><button class="btn primary" style="margin-top:12px" data-act="selfAdd">Übung anlegen</button></div>' : '<div class="empty">Keine offenen Aufgaben. Tipp oben auf Üben und spiel frei.</div>'}
     </section>
     ${(S.role === 'student' || S.preview) && !/^Gitarre$/.test(d.student.instrument || '') ? myBeatsSection(d) : ''}
     ${done.length ? `<details class="card"><summary>Erledigt (${done.length})</summary><div class="list">${done.map((a) => `<div class="item"><span class="t">${esc(a.title || a.free_text)}${a.status === 'erledigt' ? '<br><span class="small muted">Von Oti bestätigt</span>' : S.self ? '' : '<br><span class="small muted">Oti schaut es sich in der Stunde an</span>'}</span>${S.self ? `<button class="btn small" data-act="selfDel" data-id="${a.id}">Entfernen</button>` : ''}<button class="check on" data-act="toggleDone" data-id="${a.id}" aria-pressed="true" aria-label="Wieder öffnen">✓</button></div>`).join('')}</div></details>` : ''}
@@ -1791,7 +1801,7 @@ function myBeatView() {
       <div class="field"><label for="mb_song">Zu welchem Song? (optional)</label><input id="mb_song" list="mb_songs" value="${esc((songs.find((x) => x.id === b.song_id) || {}).title || '')}" placeholder="Leer lassen für einen freien Beat" autocomplete="off"><datalist id="mb_songs">${songs.map((x) => `<option value="${esc(x.title)}"></option>`).join('')}</datalist></div>
       ${DrumNotation.editorHTML(S.nt.mb, 'mb')}
       <button class="btn primary block" type="submit">Speichern</button>
-      ${b.teacher ? '<p class="small muted">Der Schüler sieht deine Änderung. Danach kannst du ihn übernehmen.</p>' : ''}
+      ${b.teacher ? '<p class="small muted">Dein Schüler sieht die Änderung.</p>' : ''}
       ${b.id && !b.teacher ? `<button class="btn danger" type="button" data-act="myBeatDelete" data-id="${b.id}">${S.mbConfirm === b.id ? 'Wirklich löschen?' : 'Löschen'}</button>` : ''}
     </form></div>`;
 }
@@ -1892,7 +1902,7 @@ function courseLessonView() {
     <h1>${esc(l.title)}</h1>${teacher && !S.fileCourseOpen ? `<button class="btn small" data-act="clEdit" data-id="${l.id}" style="align-self:flex-start">Lektion bearbeiten</button>` : ''}
     ${l.body ? `<p style="white-space:pre-line">${esc(l.body)}</p>` : ''}
     ${teacher && l.items.some((it) => it.kind === 'material') ? `<section class="card material"><b>Deine Unterlagen (nur du siehst das)</b><div class="list">${l.items.filter((it) => it.kind === 'material').map((it) => `<div class="item"><span class="t col" style="gap:0"><span>${esc(it.title)}</span>${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}</span><button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button></div>`).join('')}</div></section>` : ''}
-    ${teacher && l.items.filter((it) => it.kind !== 'material').length > 1 ? '<span class="small muted">Reihenfolge: Griff ⋮⋮ ziehen. So sehen die Schüler den Pfad.</span>' : ''}
+    ${teacher && l.items.filter((it) => it.kind !== 'material').length > 1 ? '<span class="small muted">Zum Sortieren ⋮⋮ ziehen</span>' : ''}
     <div class="col" style="gap:12px" data-sort-kind="lessonItems">${l.items.filter((it) => it.kind !== 'material').map((it, i, all) => it.kind === 'exercise' ? exerciseItem(it, teacher, i, all.length)
       : it.kind === 'video' ? `<section class="card col"${sid(it)}>${hd(it, i, all, `<b>${esc(it.title)}</b>`)}${ytEmbed(it.url) || `<a class="btn small" href="${esc(it.url)}" target="_blank" rel="noopener">Link öffnen</a>`}${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</section>`
       : it.kind === 'song' ? `<section class="card"${sid(it)}><div class="row task-row" style="gap:12px;align-items:center">${teacher ? grip(i + 1, all.length > 1) : ''}<span class="task-icon" aria-hidden="true">${ICON_NOTE}</span><div class="col" style="gap:0;flex:1;min-width:0"><span class="small muted">Song</span><b>${esc(it.title)}</b>${it.notes ? `<span class="small muted">${esc(it.notes)}</span>` : ''}</div>${it.song_id || teacher ? `<div class="task-acts">${it.song_id ? `<button class="btn small" data-act="song" data-id="${esc(it.song_id)}">Öffnen</button>` : ''}${teacher ? `<button class="btn small danger" data-act="itemDelete" data-id="${it.id}">Entfernen</button>` : ''}</div>` : ''}</div></section>`
@@ -1983,7 +1993,7 @@ function fileMissionsCard(f) {
   const fit = pick ? pick.list.filter((m) => msFits(f.student, m.instrument) && m.steps.length && !act.some((x) => x.mission_id === m.id)) : [];
   return `<section class="card col" style="gap:10px"><div class="row between"><h3>Missionen</h3><button class="btn small primary" data-act="msPick">Mission aufgeben</button></div>
     ${pick ? (fit.length ? `<div class="row" style="flex-wrap:nowrap;gap:8px"><label for="ms_pick" class="hidden">Mission wählen</label><select id="ms_pick" style="flex:1">${fit.map((m) => `<option value="${m.id}">${esc(m.title)} (${m.steps.length} Schritte)</option>`).join('')}</select><button class="btn small primary" data-act="msAssignOne">Aufgeben</button></div>`
-      : `<p class="small muted">Keine passende Mission. Bau eine unter Bibliothek, Missionen.</p>`) : ''}
+      : `<p class="small muted">Keine passende Mission</p>`) : ''}
     ${act.length ? act.map((m) => { const cur = msCurrent(m); return `<div class="col ms-file" style="gap:6px"><div class="row" style="flex-wrap:nowrap;gap:12px">${ring(m.done / Math.max(1, m.total), 44, 5, 'var(--ring)', m.done + ' von ' + m.total + ' Schritten geschafft', m.done + '/' + m.total)}<b>${esc(m.title)}</b></div>
       ${cur ? `<div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="small">Schritt ${m.done + 1}: ${esc(msLabel(cur))}${cur.reported ? ' <span class="pill">gemeldet</span>' : ''}</span><button class="btn small primary" data-act="msStepDone" data-id="${cur.assignment_id}">Geschafft</button></div>` : ''}
       <div class="row" style="gap:6px"><button class="btn small" data-act="msFileOpen" data-id="${m.id}">Alle Schritte</button>${S.msCancel === m.id ? `<button class="btn small danger" data-act="msCancelYes" data-id="${m.id}">Wirklich beenden</button>` : `<button class="btn small" data-act="msCancel" data-id="${m.id}">Beenden</button>`}</div></div>`; }).join('') : (pick ? '' : '<p class="muted small">Keine laufende Mission.</p>')}
@@ -1999,7 +2009,7 @@ function fileMissionView() {
 function missionsListView() {
   const list = S.missions || [];
   return `<div class="wrap" style="max-width:760px;align-items:stretch"><div class="row between"><button class="btn small" data-act="close">Zurück</button></div>
-    <div class="col" style="gap:4px"><h1>Missionen</h1><p class="muted">Ein Ziel, mehrere Schritte. Der Schüler sieht immer den nächsten Schritt als Hausaufgabe. Wenn du ihn abhakst, ist der nächste frei.</p></div>
+    <div class="col" style="gap:4px"><h1>Missionen</h1><p class="muted">Haken schaltet den nächsten Schritt frei.</p></div>
     <form id="msNewForm" class="card col" style="gap:10px"><b>Neue Mission</b>
       <div class="field"><label for="ms_title">Name</label><input id="ms_title" required maxlength="80" placeholder="z. B. Thank God I'm Free spielen"></div>
       <div class="field"><label for="ms_goal">Ziel (sieht der Schüler)</label><input id="ms_goal" maxlength="300" placeholder="z. B. Den ganzen Song mit Video spielen"></div>
@@ -2098,10 +2108,9 @@ function songsTab(teacher) {
   const sg = S.songs;
   if (!sg) return (teacher ? '<h1>Bibliothek</h1>' + libSeg('songs') : '<h1>Songs</h1>') + '<div class="empty">Songs werden geladen …</div>';
   const byId = Object.fromEntries(sg.songs.map((x) => [x.id, x]));
-  return `<div class="row between"><h1>${teacher ? 'Bibliothek' : 'Songs'}</h1></div>
-    ${teacher ? libSeg('songs') + `<div class="row"><button class="btn small primary" data-act="songNew">Song anlegen</button><button class="btn small" data-act="songCand">Aus Notizen finden</button><button class="btn small" data-act="songSync">Jetzt abgleichen</button></div>` : ''}
+  return `<div class="row between"><h1>${teacher ? 'Bibliothek' : 'Songs'}</h1>${teacher ? plusBtn('songNew', 'Song anlegen') : ''}</div>
+    ${teacher ? libSeg('songs') + `<div class="row"><button class="btn small" data-act="songSync">Abgleichen</button><button class="btn small" data-act="songCand">Aus Notizen</button><span class="small muted">${sg.synced ? esc(fmtDate(sg.synced.at)) : ''}</span></div>` : ''}
     ${teacher && S.songNew ? `<form id="songNewForm" class="card row" style="flex-wrap:nowrap"><input id="sn_title" maxlength="160" placeholder="Songtitel, z. B. Yellow" aria-label="Songtitel" style="flex:1"><button class="btn primary small" type="submit">Anlegen</button></form>` : ''}
-    ${teacher ? `<p class="small muted">${sg.synced ? 'Zuletzt abgeglichen ' + esc(new Date(sg.synced.at).toLocaleString('de-DE')) + ': ' + sg.synced.files + ' Dateien, ' + sg.synced.sundays + ' Setlists.' : 'Noch nicht abgeglichen. Tipp auf Jetzt abgleichen.'} Quelle: Lobpreis Ordner Lieder in Drive, täglich automatisch.</p>` : ''}
     ${setlistBox(teacher)}
     ${teacher ? '' : pathBox()}
     ${teacher ? '' : `<section class="col"><h2>Meine Setlist</h2>${sg.mine.length ? `<section class="card"><div class="list">${sg.mine.map((id) => byId[id]).filter(Boolean).map((x) => songRow(x, true)).join('')}</div></section>` : '<div class="empty">Noch leer. Such dir unten Songs aus und tipp auf +.</div>'}</section>`}
@@ -2153,7 +2162,7 @@ function pathBox() {
 function songSuggestBox() {
   const list = S.songSug;
   return `<details class="card" id="songSugBox" ${S.songSugOpen ? 'open' : ''}><summary><b>Vorschläge aus deinen Notizen</b>${list ? ' <span class="muted small">(' + list.length + ')</span>' : ''}</summary>
-    ${!list ? '<p class="small muted">Wird geladen …</p>' : list.length ? `<p class="small muted">Lieder, die in Stundennotizen oder Hausaufgaben am Zeilenanfang stehen. Setlisten werden übersprungen.</p><div class="list">${list.map((x, i) => `<div class="item"><span class="t"><b>${esc(x.title)}</b><br><span class="small muted">${x.lessons} ${x.lessons === 1 ? 'Stunde' : 'Stunden'}, ${x.students} ${x.students === 1 ? 'Schüler' : 'Schüler'} · „${esc(x.line)}“</span></span><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small primary" data-act="sugSongAdd" data-i="${i}">Hinzufügen</button><button class="btn small" data-act="sugSongHide" data-i="${i}">Ausblenden</button></div></div>`).join('')}</div>` : '<p class="small muted">Keine weiteren Vorschläge.</p>'}</details>`;
+    ${!list ? '<p class="small muted">Wird geladen …</p>' : list.length ? `<p class="small muted">Aus Notizen und Hausaufgaben</p><div class="list">${list.map((x, i) => `<div class="item"><span class="t"><b>${esc(x.title)}</b><br><span class="small muted">${x.lessons} ${x.lessons === 1 ? 'Stunde' : 'Stunden'}, ${x.students} ${x.students === 1 ? 'Schüler' : 'Schüler'} · „${esc(x.line)}“</span></span><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small primary" data-act="sugSongAdd" data-i="${i}">Hinzufügen</button><button class="btn small" data-act="sugSongHide" data-i="${i}">Ausblenden</button></div></div>`).join('')}</div>` : '<p class="small muted">Keine weiteren Vorschläge.</p>'}</details>`;
 }
 document.addEventListener('toggle', (ev) => { const d = ev.target && ev.target.dataset && ev.target.dataset.set; if (d) (S.setOpen = S.setOpen || {})[d] = ev.target.open; }, true);
 document.addEventListener('toggle', async (ev) => {
@@ -2337,10 +2346,10 @@ function songView() {
           <div class="field"><label for="pe_notes">Hinweis</label><input id="pe_notes" maxlength="500" value="${esc(p.notes || '')}"></div>
           ${teacher && songVersions(d).length ? `<div class="field"><label for="pe_ver">Version</label><select id="pe_ver"><option value="">Alle Versionen</option>${songVersions(d).map((v) => `<option ${v === p.version ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>` : ''}
           ${S.nt && S.nt.pe ? DrumNotation.editorHTML(S.nt.pe, 'pe') : '<button type="button" class="btn small" data-act="peNew">Noten schreiben</button>'}
-          <p class="small muted">${teacher ? 'Änderungen gelten überall: im Song und bei allen Schülern, die diesen Baustein als Hausaufgabe haben.' : 'Deine Änderung gilt für alle, die diesen Song spielen. Oti sieht jede Änderung und kann den alten Stand zurückholen.'}</p>
+          <p class="small muted">${teacher ? 'Gilt im Song und bei allen Schülern.' : 'Deine Änderung gilt für alle, die diesen Song spielen. Oti sieht jede Änderung und kann den alten Stand zurückholen.'}</p>
           <div class="row"><button class="btn primary" type="submit">Speichern</button><button class="btn" type="button" data-act="partEditOff">Abbrechen</button></div></form>` : ''}
         ${S.partEdit === p.id ? '' : p.notation ? `<div id="pn_${p.id}">${notationPreview(p.notation, p.title)}</div><div class="ctl-row">${playBtn('partPlay', `data-id="${p.id}"`, false, false, true)}${beatClickChip(false, true)}${countInChip()}${S.role === 'student' ? `<button class="btn small primary" data-act="partPractice" data-id="${p.id}">Üben</button>` : ''}</div>` : S.role === 'student' ? `<div class="ctl-row"><button class="btn small primary" data-act="partPractice" data-id="${p.id}">Üben</button></div>` : ''}
-        ${p.url && !ytId(p.url) ? `<a class="btn small" href="${esc(p.url)}" target="_blank" rel="noopener">Link öffnen</a>` : ''}</section>`).join('')}</div>${teacher && partsFor(d, songCurVersion(d)).length > 1 ? '<p class="small muted">Reihenfolge ändern: am Griff ⋮⋮ links ziehen. Gilt auch bei den Schülern.</p>' : ''}` : `<div class="empty">${teacher ? 'Noch keine Bausteine. Leg unten den ersten an, z. B. Groove Vers.' : 'Oti hat für diesen Song noch keine Videos.'}</div>`}
+        ${p.url && !ytId(p.url) ? `<a class="btn small" href="${esc(p.url)}" target="_blank" rel="noopener">Link öffnen</a>` : ''}</section>`).join('')}</div>${teacher && partsFor(d, songCurVersion(d)).length > 1 ? '<p class="small muted">Zum Sortieren ⋮⋮ ziehen, gilt auch bei Schülern</p>' : ''}` : `<div class="empty">${teacher ? 'Noch keine Bausteine. Leg unten den ersten an, z. B. Groove Vers.' : 'Oti hat für diesen Song noch keine Videos.'}</div>`}
       ${!teacher && (S.role === 'student' || S.preview) && stuData() ? myBeatsSection(stuData(), d.song.id) : ''}
       ${teacher ? `<form id="partForm" class="card col"><b>Baustein hinzufügen</b>
         <div class="field"><label for="pt_title">Titel</label><input id="pt_title" maxlength="120" placeholder="z. B. Groove Vers, Fill in den Chorus"></div>
@@ -2364,7 +2373,7 @@ function songEditorsSection(d) {
   return `<section class="col" style="gap:8px" aria-label="Freigabe"><h3>Freigabe</h3>
     ${eds.length ? `<div class="list">${eds.map((e) => `<div class="item"><span class="t">${esc(e.first_name)} darf Beats und Bausteine bearbeiten und hinzufügen</span><button class="btn small" data-act="songEditor" data-id="${esc(e.id)}" data-v="0">Entziehen</button></div>`).join('')}</div>` : '<p class="small muted">Nur du bearbeitest diesen Song.</p>'}
     ${rest.length ? `<div class="row" style="gap:8px;flex-wrap:nowrap"><select id="se_student" aria-label="Schüler freischalten" style="flex:1"><option value="">Schüler wählen</option>${rest.map((st) => `<option value="${esc(st.id)}">${esc(st.first_name)}</option>`).join('')}</select><button class="btn small" data-act="songEditor" data-v="1">Freigeben</button></div>` : ''}
-    <p class="small muted">Löschen, Reihenfolge, Videos und Versionen bleiben bei dir. Jede Änderung siehst du unter „Neu“ und kannst sie im Verlauf zurückholen.</p></section>`;
+    <p class="small muted">Löschen kannst nur du. Änderungen lassen sich im Verlauf zurückholen.</p></section>`;
 }
 function partHistoryHTML(d, p) {
   const c = (d.part_changes || []).find((x) => x.part_id === p.id);
@@ -2469,7 +2478,7 @@ function linkVideoView() {
 function songCandView() {
   const c = S.songCand || [];
   return `<div class="wrap" style="max-width:720px;align-items:stretch"><div class="row between"><button class="btn small" data-act="close">Zurück</button></div>
-    <h1>Songs aus deinen Notizen</h1><p class="muted">Das sind freie Hausaufgaben Texte. Tipp bei jedem echten Song auf "Als Song anlegen". Nichts wird automatisch übernommen.</p>
+    <h1>Songs aus deinen Notizen</h1><p class="muted">Echte Songs als Song anlegen</p>
     <section class="card"><div class="list">${c.length ? c.map((x, i) => `<div class="item"><span class="t">${esc(x.t)} <span class="small muted">${x.n}x</span></span><button class="btn small" data-act="candAdd" data-i="${i}">Als Song anlegen</button></div>`).join('') : '<p class="muted">Keine Kandidaten.</p>'}</div></section></div>`;
 }
 function partVideoView() {
@@ -3192,6 +3201,7 @@ function parentView() {
 }
 
 // ---------- Ereignisse ----------
+document.addEventListener('click', (ev) => { document.querySelectorAll('details.more[open]').forEach((d) => { if (!d.contains(ev.target)) d.open = false; }); });
 document.addEventListener('click', async (ev) => {
   const ptab = ev.target.closest('[data-ptab]');
   if (ptab && S.preview) { S.preview.tab = S.tab = ptab.dataset.ptab; render(); window.scrollTo(0, 0); return; }
@@ -3963,7 +3973,7 @@ document.addEventListener('submit', async (ev) => {
       if (!exId && !title) { toast('Wähle eine Übung oder schreib einen Titel.'); return; }
       const r = await selfTeacherApi('/api/t/assignments/new', { student_id: 'self-' + S.self, items: [{ exercise_id: exId || null, free_text: exId ? null : title, url: $('#sa_url').value.trim() || null, target_bpm: num($('#sa_bpm').value), minutes_per_day: num($('#sa_min').value) }] });
       if (!r.ids || !r.ids.length) { toast('Diese Übung liegt schon in Mein Space.'); return; }
-      S.data = await api('/api/home'); S.tab = 'ueben'; closeOverlay(); toast('Liegt in Mein Space');
+      S.data = await api('/api/home'); S.tab = 'ueben'; closeOverlay(); toast('Hinzugefügt');
     } else if (fid === 'songNewForm') {
       const title = $('#sn_title').value.trim(); if (!title) return;
       const r = await api('/api/t/song/create', { title }); S.songNew = false; S.songs = await api('/api/songs'); await openSong(r.id); toast('Song angelegt');

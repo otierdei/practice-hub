@@ -27,8 +27,9 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
     const tag = w + ' ' + scheme, p = await open(w, hgt, scheme); const shot = async (x) => { if (shots) await p.screenshot({ path: `${shots}-${w}-${scheme}-${x}.png` }); };
     ok(await p.evaluate(() => document.documentElement.classList.contains('pro')), tag + ': neues Design an');
     ok((await p.locator('.nav button').allTextContents()).join('|') === 'Heute|Schüler|Bibliothek|Mein Space|Mehr', tag + ': fünf Punkte in der Leiste');
-    ok(await p.locator('section[aria-label="Gerade dran"] h2').textContent() === 'Lena' && /95 Minuten geübt, an 4 von 7 Tagen/.test(await p.textContent('.now')), tag + ': Lena ist dran, mit Übezeit');
+    ok(await p.locator('section[aria-label="Gerade dran"] h2').textContent() === 'Lena' && /95 min geübt/.test(await p.textContent('.now')), tag + ': Lena ist dran, mit Übezeit');
     ok(await p.locator('.sr').count() === 2 && await over(p) <= 0, tag + ': zwei weitere Stunden, nichts läuft über'); await shot('1heute');
+    await p.click('.more summary'); ok(await p.locator('.menu [data-act=cancel]').count() === 3 && await p.locator('.menu').isVisible() && await over(p) <= 0, tag + ': Absagen im Menü'); await p.click('h1'); ok(!(await p.locator('.menu').isVisible()), tag + ': Menü schließt');
     await p.click('.nav [data-tab=schueler]'); ok(await p.locator('.sr').count() === 4 && await over(p) <= 0, tag + ': Schüler nach Tagen'); await shot('2schueler');
     await p.fill('#stuQ', 'pau'); ok(await p.locator('.sr:visible').count() === 1, tag + ': Suche findet Paul');
     await p.click('.nav [data-tab=bibliothek]'); ok(await p.locator('.cover').count() === 3 && await over(p) <= 0, tag + ': Bibliothek mit Kursen'); await shot('3bib');
