@@ -417,11 +417,11 @@ html.pro{
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=160"></script>
-<script src="guitar.js?v=160"></script>
-<script src="roadmap.js?v=160"></script>
-<script src="progress.js?v=160"></script>
-<script src="transpose.js?v=160"></script>
+<script src="notation.js?v=161"></script>
+<script src="guitar.js?v=161"></script>
+<script src="roadmap.js?v=161"></script>
+<script src="progress.js?v=161"></script>
+<script src="transpose.js?v=161"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -1003,7 +1003,7 @@ function studentFileView() {
       ${f.lessons.length > 10 && !S.allLessons ? '<button class="btn small" data-act="allLessons">Alle ' + f.lessons.length + ' Stunden anzeigen</button>' : ''}</section>
     <section class="card col" style="gap:8px"><h3>Home Bildschirm App</h3><span class="small muted">Name und Farbe gelten, sobald der Link neu zum Home Bildschirm hinzugefügt wird.</span>
       <form id="appForm" class="row" style="gap:8px;align-items:flex-end"><div class="field" style="flex:2;min-width:160px"><label for="app_name">Name</label><input id="app_name" maxlength="30" placeholder="Practice Hub" value="${esc((f.app && f.app.app_name) || '')}"></div>
-      <div class="field" style="flex:1;min-width:110px"><label for="app_color">Farbe</label><select id="app_color">${[['', 'Grün'], ['pink', 'Pink'], ['blau', 'Blau']].map(([v, l]) => `<option value="${v}" ${((f.app && f.app.color) || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field" style="flex:1;min-width:110px"><label for="app_color">Farbe</label><select id="app_color">${[['', 'Gold'], ['pink', 'Pink'], ['blau', 'Blau']].map(([v, l]) => `<option value="${v}" ${((f.app && f.app.color) || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <button class="btn small primary" type="submit">Speichern</button></form></section>
     <section class="card"><div class="row between"><h3>Zugänge</h3><div class="row"><button class="btn small" data-act="newAccess" data-role="student">Schülerlink</button><button class="btn small" data-act="newAccess" data-role="parent">Elternlink</button></div></div>
       ${S.newLink ? `<div class="col"><span class="small muted">Nur jetzt sichtbar</span><div class="code" id="newLink">${esc(S.newLink)}</div><button class="btn small" data-act="copyLink">Link kopieren</button></div>` : ''}
