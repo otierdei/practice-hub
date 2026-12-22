@@ -16,7 +16,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.click('#lessonCourse summary'); await p.waitForTimeout(200);
   ok((await p.locator('#lessonCourse [data-act=lcSwitch]').allTextContents()).join('|') === 'Grundkurs|Indie|Funk', 'Chips Grundkurs, Indie, Funk');
   await p.click('#lessonCourse [data-act=lcSwitch][data-v=funk]'); await p.waitForTimeout(400);
-  ok(/Kurs · Funk Gitarre/.test(await p.textContent('#lessonCourse')), 'Funk gewählt, ohne die Stunde zu verlassen');
+  ok(/Funk Gitarre/.test(await p.textContent('#lessonCourse')), 'Funk gewählt, ohne die Stunde zu verlassen');
   ok(await p.evaluate(() => S.overlay === lessonView), 'immer noch in der Stunde');
   // Einzelne Lektion aufgeben (Level 2, 1. Lektion)
   const l21 = await p.evaluate(() => S.file.course.lessons.find((l) => l.level === 2 && l.num === 1).id);
@@ -26,7 +26,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   // Ganzen Kurs als Weg
   await p.click('#lessonCourse [data-act=lcPath][data-v=funk]'); await p.waitForTimeout(500);
   const c = await p.evaluate(() => S.file.course); const l11 = c.lessons.find((l) => l.level === 1 && l.num === 1).id, l12 = c.lessons.find((l) => l.level === 1 && l.num === 2).id;
-  ok(c.path === 'funk' && /Läuft als Weg/.test(await p.textContent('#lessonCourse')), 'Ganzer Kurs läuft als Weg');
+  ok(c.path === 'funk' && /Läuft\./.test(await p.textContent('#lessonCourse')), 'Ganzer Kurs läuft als Weg');
   ok(c.progress[l11] && c.progress[l11].status === 'offen', 'Lektion 1.1 automatisch aufgegeben');
   const rows = await p.locator('.lc-row').allTextContents();
   ok(rows.length === 2 && rows.some((t) => /16tel zählen/.test(t) && /Kurs Funk Gitarre · Level 1/.test(t)), 'ph-v140: aufgegebene Kurslektionen stehen in der Hausaufgaben Liste der Stunde');

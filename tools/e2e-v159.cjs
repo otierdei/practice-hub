@@ -1,0 +1,64 @@
+// E2E ph-v159 Neues Design Lehreransicht und Mein Space. Optional: Pfad für Screenshots als Argument.
+const { chromium } = require('playwright');
+const APP = 'http://localhost:8080', shots = process.argv[2]; let n = 0;
+const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': ' + m); process.exit(1); } console.log('ok ' + n + ' ' + m); };
+(async () => {
+  const api = async (tok, p, b) => { const r = await fetch(APP + p, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: APP, ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: JSON.stringify(b || {}) }); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + JSON.stringify(j)); return j; };
+  const t = (await api(null, '/api/login', { code: 'LEHRER2345XY' })).token;
+  const wd = ((new Date().getDay() + 6) % 7) + 1, h = new Date().getHours(), hh = (x) => String(Math.min(23, x)).padStart(2, '0');
+  const ex = await api(t, '/api/t/exercise/save', { title: 'Paradiddle Groove', category: 'Technik', source_type: 'link', url: 'https://example.com/a', target_bpm: 90 });
+  await api(t, '/api/t/exercise/save', { title: 'Linear Fill', category: 'Fills', source_type: 'link', url: 'https://example.com/b', target_bpm: 110 });
+  const add = async (first_name, by, day, time, instrument, tasks, days) => {
+    const { id } = await api(t, '/api/t/student/save', { first_name, birth_year: by, weekday: day, lesson_time: time, instrument, lesson_minutes: 45 });
+    await api(t, '/api/t/consent', { student_id: id, how: 'liegt vor' }).catch(() => {});
+    if (tasks.length) await api(t, '/api/t/assignments/new', { student_id: id, items: tasks });
+    const { code } = await api(t, '/api/t/access/create', { student_id: id, role: 'student' }); const tok = (await api(null, '/api/login', { code })).token;
+    for (const [k, m] of days) { const d = new Date(Date.now() - k * 864e5); await api(tok, '/api/session/add', { client_id: first_name + k, seconds: m * 60, local_date: d.toISOString().slice(0, 10), started_at: d.toISOString(), ended_at: d.toISOString() }); }
+    return { id, code };
+  };
+  const lena = await add('Lena', 2005, wd, hh(h) + ':00', 'Schlagzeug', [{ exercise_id: ex.id, target_bpm: 90 }, { free_text: 'Way Maker: Groove Strophe', url: 'https://youtu.be/dQw4w9WgXcQ' }, { free_text: 'Fill in den Chorus' }], [[1, 25], [2, 30], [4, 18], [5, 22]]);
+  await add('Maximilian', 2008, wd, hh(h + 1) + ':00', 'Gitarre', [{ free_text: 'Akkordwechsel G und C' }], [[0, 20], [3, 40]]);
+  await add('Jana', 2016, wd, hh(h + 2) + ':00', 'Schlagzeug', [{ free_text: 'Ghost Notes ganz leise' }], [[4, 8]]);
+  await add('Paul', 2009, wd % 7 + 1, '17:15', 'Schlagzeug und Gitarre', [], []);
+  const b = await chromium.launch(); const errs = [];
+  const open = async (w, hgt, scheme) => { const c = await b.newContext({ viewport: { width: w, height: hgt }, colorScheme: scheme, deviceScaleFactor: w < 500 ? 2 : 1 }); const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.route('https://i.ytimg.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#53606b"/></svg>' })); await p.goto(APP); await p.fill('#code', 'LEHRER2345XY'); await p.press('#code', 'Enter'); await p.waitForFunction(() => typeof S !== 'undefined' && S.role === 'teacher' && S.data && S.songs !== undefined && S.exercises); await p.waitForTimeout(300); return p; };
+  const over = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  for (const [w, hgt, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1440, 900, 'dark'], [1440, 900, 'light'], [820, 1180, 'light']]) {
+    const tag = w + ' ' + scheme, p = await open(w, hgt, scheme); const shot = async (x) => { if (shots) await p.screenshot({ path: `${shots}-${w}-${scheme}-${x}.png` }); };
+    ok(await p.evaluate(() => document.documentElement.classList.contains('pro')), tag + ': neues Design an');
+    ok((await p.locator('.nav button').allTextContents()).join('|') === 'Heute|Schüler|Bibliothek|Mein Space|Mehr', tag + ': fünf Punkte in der Leiste');
+    ok(await p.locator('section[aria-label="Gerade dran"] h2').textContent() === 'Lena' && /95 min geübt/.test(await p.textContent('.now')), tag + ': Lena ist dran, mit Übezeit');
+    ok(await p.locator('.sr').count() === 2 && await over(p) <= 0, tag + ': zwei weitere Stunden, nichts läuft über'); await shot('1heute');
+    await p.click('.more summary'); ok(await p.locator('.menu [data-act=cancel]').count() === 3 && await p.locator('.menu').isVisible() && await over(p) <= 0, tag + ': Absagen im Menü'); await p.click('h1'); ok(!(await p.locator('.menu').isVisible()), tag + ': Menü schließt');
+    await p.click('.nav [data-tab=schueler]'); ok(await p.locator('.sr').count() === 4 && await over(p) <= 0, tag + ': Schüler nach Tagen'); await shot('2schueler');
+    await p.fill('#stuQ', 'pau'); ok(await p.locator('.sr:visible').count() === 1, tag + ': Suche findet Paul');
+    await p.click('.nav [data-tab=bibliothek]'); ok(await p.locator('.cover').count() === 3 && await over(p) <= 0, tag + ': Bibliothek mit Kursen'); await shot('3bib');
+    await p.click('.seg [data-tab=songs]'); ok(await p.locator('.nav [aria-current=page]').textContent() === 'Bibliothek' && await p.locator('#songQ').count() === 1 && await over(p) <= 0, tag + ': Songs in der Bibliothek'); await shot('4songs');
+    await p.click('.nav [data-tab=mehr]'); ok(await over(p) <= 0, tag + ': Mehr'); await shot('5mehr');
+    await p.click('.nav [data-tab=heute]'); await p.click('.now [data-act=lesson]'); await p.waitForSelector('#lessonClock');
+    ok(await p.locator('.item.asg .lt').count() === 3 && await over(p) <= 0, tag + ': Stunde mit Bild pro Aufgabe'); await shot('6stunde');
+    ok(await p.locator('.lh-end').isVisible() === (w >= 700), tag + ': Stunde beenden oben nur auf großem Bildschirm');
+    await p.click('[data-act=giveTask]'); ok(await p.evaluate(() => document.activeElement.id) === 'a_song', tag + ': Aufgabe geben springt zum Song');
+    await p.click('[data-act=closeLesson]'); await p.click('.nav [data-tab=schueler]'); await p.click('[data-act=student]:has-text("Lena")'); await p.waitForSelector('.weeks'); ok(await p.evaluate(() => { const s = document.querySelector('.sheet'); return s.scrollWidth <= s.clientWidth; }), tag + ': Akte'); await shot('7akte');
+    await p.click('.sheet [data-act=preview]'); await p.waitForSelector('.preview-bar'); ok(!(await p.evaluate(() => document.documentElement.classList.contains('pro'))), tag + ': Schüleransicht behält bisheriges Design');
+    await p.click('[data-act=endPreview]'); await p.waitForFunction(() => S.role === 'teacher'); await p.evaluate(() => closeOverlay());
+    await p.click('.nav [data-act=selfOpen]'); await p.waitForSelector('.self-head'); await p.waitForFunction(() => S.data && S.course);
+    ok(await p.locator('.nav [aria-current=page]').textContent() === 'Mein Space' && await over(p) <= 0, tag + ': Mein Space'); await shot('8space');
+    await p.click('.nav [data-act=selfBack][data-v=bibliothek]'); await p.locator('.cover').first().waitFor(); ok(await p.locator('.cover').count() === 3, tag + ': zurück direkt in die Bibliothek');
+    await p.context().close();
+  }
+  // Mein Space: eigene Übungen
+  const p = await open(390, 844, 'dark');
+  await p.click('.nav [data-act=selfOpen]'); await p.waitForSelector('.self-head'); await p.waitForFunction(() => S.data && S.course);
+  await p.click('.round[data-act=selfAdd]'); await p.waitForSelector('#selfAddForm'); await p.click('#selfAddForm button[type=submit]'); ok(await p.locator('#selfAddForm').count() === 1, 'leere Übung wird nicht angelegt');
+  await p.selectOption('#sa_ex', { label: 'Fills: Linear Fill' }); await p.fill('#sa_bpm', '110'); await p.click('#selfAddForm button[type=submit]'); await p.locator('.card.task:has-text("Linear Fill")').waitFor(); ok(true, 'Übung aus der Bibliothek liegt in Mein Space');
+  await p.click('.round[data-act=selfAdd]'); await p.fill('#sa_title', 'Moeller Bewegung'); await p.fill('#sa_url', 'https://youtu.be/dQw4w9WgXcQ'); await p.click('#selfAddForm button[type=submit]'); await p.locator('.card.task:has-text("Moeller Bewegung")').waitFor(); ok(await p.locator('.card.task').count() === 2, 'eigene Übung mit Video angelegt');
+  if (shots) await p.screenshot({ path: shots + '-space-voll.png', fullPage: true });
+  await p.click('.card.task:has-text("Moeller") [data-act=toggleDone]'); await p.click('details summary:has-text("Erledigt")'); await p.click('[data-act=selfDel]'); await p.getByText('Entfernt').waitFor(); ok(await p.locator('text=Moeller Bewegung').count() === 0, 'erledigte Übung entfernt');
+  await p.reload(); await p.waitForSelector('.self-head'); ok(await p.locator('.card.task').count() === 1, 'bleibt nach Neuladen');
+  ok(!(await api(t, '/api/home')).students.some((x) => /^self/.test(x.id)), 'Mein Space taucht nicht in der Schülerliste auf');
+  // Schüler: unverändert
+  const c = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c.newPage(); q.on('pageerror', (e) => errs.push(e.message)); await q.goto(APP + '/#c=' + lena.code); await q.locator('h1:has-text("Heute üben")').waitFor();
+  ok(!(await q.evaluate(() => document.documentElement.classList.contains('pro'))) && (await q.locator('.nav button').allTextContents()).join('|') === 'Üben|Songs|Fortschritt|Stunden', 'Schüler sieht die bisherige Ansicht');
+  ok(errs.length === 0, 'keine Konsolenfehler ' + errs.join(' | ')); console.log('ALLE ' + n + ' E2E V159 SCHRITTE GRÜN'); await b.close();
+})().catch((e) => { console.error(e); process.exit(1); });

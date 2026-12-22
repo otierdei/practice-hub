@@ -8,7 +8,7 @@ let n = 0; const ok = (m) => console.log('ok ' + (++n) + ' ' + m);
   const b = await chromium.launch(); const errors = [];
   const t = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage(); t.on('pageerror', (e) => errors.push(e.message));
   await t.goto(APP); await t.fill('#code', 'LEHRER2345XY'); await t.click('button[type=submit]'); await t.getByRole('heading', { name: 'Heute', exact: true }).waitFor();
-  await t.click('[data-tab=bibliothek]'); await t.click('[data-act=newBeat]');
+  await t.click('nav [data-tab=bibliothek]'); await t.click('[data-act=newBeat]');
   await t.locator('.nt-editor').waitFor(); ok('Editor öffnet mit Grundbeat');
   assert.equal(await t.locator('.nt-cell[aria-pressed=true]').count(), 12);
   await t.click('.nt-cell[data-k=bd][data-i="10"]'); await t.click('.nt-cell[data-k=ho][data-i="14"]');

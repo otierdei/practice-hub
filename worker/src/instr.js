@@ -1,4 +1,4 @@
-// Zwei Instrumente (07.12.2026, Otis Wunsch für Andrei): Schüler mit Schlagzeug und Gitarre schalten oben zwischen Drums und Gitarre um.
+// Zwei Instrumente (07.12.2026, Otis Wunsch): Schüler mit Schlagzeug und Gitarre schalten oben zwischen Drums und Gitarre um.
 // Jede Hausaufgabe gehört zu genau einem Instrument. Neue Hausaufgaben bekommen das Instrument, das Oti in der Stunde gewählt hat;
 // alte werden abgeleitet (Mission, Gitarrennoten, Baustein, Videos des Songs), Oti kann sie in der Hausaufgabe umstellen.
 export const INSTR_SCHEMA = `

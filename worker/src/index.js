@@ -266,7 +266,7 @@ async function addSession(s, who, b) {
   if (!clientId) throw new HttpError(400, 'client_id fehlt.');
   const seconds = int(b.seconds, 1, 6 * 3600);
   if (!seconds) throw new HttpError(400, 'Die Übezeit fehlt.');
-  // ph-v158 (21.12.2026): kaputte Zeitangaben retten statt ablehnen; eine abgelehnte Sitzung blockierte am Handy alle folgenden (Fall Silas K.)
+  // ph-v158 (21.12.2026): kaputte Zeitangaben retten statt ablehnen; eine abgelehnte Sitzung blockierte am Handy alle folgenden
   let started = str(b.started_at, 40), ended = str(b.ended_at, 40);
   if (!ended || isNaN(Date.parse(ended))) ended = now();
   if (!started || isNaN(Date.parse(started))) started = new Date(Date.parse(ended) - seconds * 1000).toISOString();
@@ -356,12 +356,18 @@ async function teacherOverview(s) {
   const consented = new Set(consents.map((r) => r.student_id));
   const parents = await s.all(`SELECT DISTINCT student_id FROM access WHERE role = 'parent' AND revoked_at IS NULL`);
   const hasParent = new Set(parents.map((r) => r.student_id));
+  // Neues Design (22.12.2026): Minuten pro Tag der letzten 7 Tage (letzter Eintrag heute) und die erste offene Aufgabe
+  const days7 = [6, 5, 4, 3, 2, 1, 0].map((k) => new Date(Date.now() - k * DAY).toISOString().slice(0, 10));
+  const tasks = await s.all(`SELECT a.student_id, COALESCE(a.free_text, e.title) AS title FROM assignments a LEFT JOIN exercises e ON e.id = a.exercise_id LEFT JOIN assignment_order o ON o.assignment_id = a.id WHERE a.status = 'offen' ORDER BY COALESCE(o.sort, -1), a.created_at DESC`);
+  const task = {}; for (const x of tasks) if (x.title && !task[x.student_id]) task[x.student_id] = x.title;
   for (const st of students) {
     const from = last[st.id] || weekAgoDate;
     const mine = sessions.filter((x) => x.student_id === st.id);
     st.last_lesson = last[st.id] || null;
     st.minutes_since = Math.round(mine.filter((x) => x.local_date >= from).reduce((t, x) => t + x.seconds, 0) / 60);
     st.days_7 = new Set(mine.filter((x) => x.local_date > weekAgoDate).map((x) => x.local_date)).size;
+    st.week = days7.map((d) => Math.round(mine.filter((x) => x.local_date === d).reduce((t, x) => t + x.seconds, 0) / 60));
+    st.task = task[st.id] || null;
     st.consent = consented.has(st.id);
     st.has_parent = hasParent.has(st.id);
   }
