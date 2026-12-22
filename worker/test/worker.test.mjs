@@ -1834,3 +1834,17 @@ test('Testzugang: nur Songs mit Bausteinen und aufgegebene Songs, andere Schüle
   await w.call('/api/t/student/trial', { id: w.a, on: false }, w.t);
   assert.ok((await ids(w.ta)).includes(ohne));
 });
+
+test('Testzugang: Elternteil stimmt im Schülerlink zu, normale Schüler unter 16 weiter nicht', async () => {
+  const w = await world();
+  const me = async () => (await w.call('/api/home', {}, w.ta)).data;
+  const version = (await me()).consentVersion;
+  assert.equal((await me()).parent_consent, false);
+  assert.equal((await w.call('/api/consent', { version, parent: true }, w.ta)).status, 403, 'ohne Testzugang nur über Elternlink');
+  await w.call('/api/t/student/trial', { id: w.a, on: true }, w.t);
+  assert.equal((await me()).parent_consent, true);
+  assert.equal((await w.call('/api/consent', { version }, w.ta)).status, 403, 'nur mit Bestätigung als Elternteil');
+  assert.equal((await w.call('/api/consent', { version, parent: true }, w.ta)).status, 200);
+  const d = await me(); assert.equal(d.parent_consent, false); assert.ok(d.consent);
+  assert.match((await w.call('/api/t/student', { id: w.a }, w.t)).data.consents[0].version_text, /Elternteil im Testzugang/);
+});

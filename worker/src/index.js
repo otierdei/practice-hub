@@ -256,7 +256,8 @@ async function studentView(s, studentId, role, mode) {
   const lvRow = await s.first('SELECT level FROM student_level WHERE student_id = ?', studentId);
   const open_lessons = await openLessons(s, studentId);
   await tagAssignments(s, st.id, assignments);
-  return applyMode({ trial_songs: trial.length ? trial : null, open_lessons, level: lvRow ? lvRow.level : null, game_time, streak_days, push, role, app: app || null, icon: instrIcon(st.instrument), changes, missions: mis, student: st, assignments, sessions, goals, lessons, my_beats, lesson_live: live, consent: consent ? consent.given_at : null, consentVersion: CONSENT_VERSION, canGoal: role === 'student' && canSetGoals(st) }, mode);
+  const parent_consent = role === 'student' && !!st.is_minor && !consent && !!(await s.first('SELECT 1 AS t FROM trial_students WHERE student_id = ?', studentId));
+  return applyMode({ parent_consent, trial_songs: trial.length ? trial : null, open_lessons, level: lvRow ? lvRow.level : null, game_time, streak_days, push, role, app: app || null, icon: instrIcon(st.instrument), changes, missions: mis, student: st, assignments, sessions, goals, lessons, my_beats, lesson_live: live, consent: consent ? consent.given_at : null, consentVersion: CONSENT_VERSION, canGoal: role === 'student' && canSetGoals(st) }, mode);
 }
 
 // Alle Schüler dürfen eigene Ziele eintragen (Altersgrenze auf Otis Wunsch entfernt)
@@ -1086,14 +1087,17 @@ async function route(env, req, path, body) {
     return { ok: true, student_done: done };
   }
   if (path === '/api/consent') {
+    let viaTrial = false;
     if (who.role !== 'parent') {
       const st = await s.first('SELECT is_minor FROM students WHERE id = ?', who.studentId || '');
-      if (who.role !== 'student' || !st || st.is_minor) throw new HttpError(403, 'Bei Schülern unter 16 stimmen die Eltern zu.');
+      // Testzugang (Otis Wunsch 22.12.2026): ein Elternteil stimmt direkt im Schülerlink zu, ohne eigenen Elternlink
+      viaTrial = who.role === 'student' && !!st && !!st.is_minor && body.parent === true && !!(await s.first('SELECT 1 AS t FROM trial_students WHERE student_id = ?', who.studentId));
+      if (who.role !== 'student' || !st || (st.is_minor && !viaTrial)) throw new HttpError(403, 'Bei Schülern unter 16 stimmen die Eltern zu.');
     }
     if (body.version !== CONSENT_VERSION) throw new HttpError(400, 'Bitte die Seite neu laden, der Text hat sich geändert.');
     const id = uid();
     await s.batch([
-      ["INSERT INTO consents (id, student_id, access_id, kind, version_text, given_at) VALUES (?, ?, ?, 'app', ?, ?)", [id, who.studentId, who.accessId, CONSENT_VERSION, now()]],
+      ["INSERT INTO consents (id, student_id, access_id, kind, version_text, given_at) VALUES (?, ?, ?, 'app', ?, ?)", [id, who.studentId, who.accessId, CONSENT_VERSION + (viaTrial ? ' · als Elternteil im Testzugang bestätigt' : ''), now()]],
       logRow(who, 'consent', 'consents', id, 'Einwilligung gegeben'),
     ]);
     return { ok: true };

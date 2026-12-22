@@ -417,11 +417,11 @@ html.pro{
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=162"></script>
-<script src="guitar.js?v=162"></script>
-<script src="roadmap.js?v=162"></script>
-<script src="progress.js?v=162"></script>
-<script src="transpose.js?v=162"></script>
+<script src="notation.js?v=163"></script>
+<script src="guitar.js?v=163"></script>
+<script src="roadmap.js?v=163"></script>
+<script src="progress.js?v=163"></script>
+<script src="transpose.js?v=163"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -780,12 +780,17 @@ function render() {
   if (!S.data) body = `<div class="wrap"><p class="muted">${S.loadError ? esc(S.loadError) + ' <button class="btn small" data-act="reload">Nochmal</button>' : 'Lädt …'}</p></div>`;
   else if (S.preview) body = `<div class="preview-bar"><span>Simulation als ${esc(S.preview.data.student.first_name)}: tippen erlaubt, nichts wird gespeichert</span><button class="btn small" data-act="endPreview">Beenden</button></div>` + studentView(S.preview.data, S.preview.tab);
   else if (S.role === 'teacher') body = teacherView();
+  else if (S.role === 'student' && S.data.parent_consent) { document.body.classList.remove('kid'); document.body.style.overflow = ''; S.overlay = null; app.innerHTML = trialConsentView(); return; }
   else if (S.role === 'student') body = studentView();
   else body = parentView();
   if (!S.data || (!S.preview && S.role !== 'student')) document.body.classList.remove('kid');
   app.innerHTML = body + (S.preview ? previewNav() : nav()) + (S.overlay ? `<div class="sheet" role="dialog" aria-modal="true">${S.overlay()}</div>` : '');
   document.body.style.overflow = S.overlay ? 'hidden' : '';
   if (S.afterRender) { const f = S.afterRender; S.afterRender = null; f(); }
+}
+// Testzugang: ein Elternteil stimmt einmal zu, danach startet die App
+function trialConsentView() {
+  return `<div class="wrap col" style="gap:16px;max-width:560px;margin:0 auto;padding-top:max(32px,env(safe-area-inset-top,0px))"><h1>Willkommen bei Practice Hub</h1><section class="card col"><h2 style="font-size:1.2rem">Einwilligung der Eltern</h2><p>${esc(CONSENT_TEXT)}</p><a class="small" href="datenschutz.html">Datenschutzhinweise lesen</a><button class="btn primary block" data-act="consent" data-parent="1">Ich bin Elternteil und stimme zu</button></section></div>`;
 }
 function openOverlay(fn) { S.overlay = fn; render(); const sh = $('.sheet'); if (sh) sh.scrollTop = 0; }
 function closeOverlay() { S.overlay = null; stopTick(); if (DrumNotation.resetModes) DrumNotation.resetModes(); render(); }
@@ -3800,7 +3805,7 @@ document.addEventListener('click', async (ev) => {
         const a = S.data.assignments.find((x) => x.id === id); const done = !a.student_done_at;
         await api('/api/assignment/toggle', { id, done }); a.student_done_at = done ? new Date().toISOString() : null; render(); if (done) toast('Abgehakt. Oti sieht es in der Stunde.'); break;
       }
-      case 'consent': await api('/api/consent', { version: S.data.consentVersion }); toast('Danke, gespeichert'); load(); break;
+      case 'consent': await api('/api/consent', { version: S.data.consentVersion, parent: el.dataset.parent === '1' }); toast('Danke, gespeichert'); load(); break;
     }
   } catch (e) { toast(e.message); el.disabled = false; }
 });
