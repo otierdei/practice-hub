@@ -417,11 +417,11 @@ html.pro{
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=163"></script>
-<script src="guitar.js?v=163"></script>
-<script src="roadmap.js?v=163"></script>
-<script src="progress.js?v=163"></script>
-<script src="transpose.js?v=163"></script>
+<script src="notation.js?v=164"></script>
+<script src="guitar.js?v=164"></script>
+<script src="roadmap.js?v=164"></script>
+<script src="progress.js?v=164"></script>
+<script src="transpose.js?v=164"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -510,12 +510,12 @@ async function api(path, body, real = false) {
   if (window.__pv && !real) return previewApi(path, body || {});
   if (MODE_PATHS.has(path) && !(body && body.mode)) body = { ...(body || {}), mode: instrModeFor(body && (body.student_id || body.id)) };
   const headers = { 'Content-Type': 'application/json' };
-  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  const tok = S.token; if (tok) headers.Authorization = 'Bearer ' + tok;
   let res;
   try { res = await fetch(API + path, { method: 'POST', headers, body: JSON.stringify(body || {}) }); }
   catch (e) { const err = new Error('Keine Verbindung. Bitte Internet prüfen.'); err.offline = true; throw err; }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && path !== '/api/login') { logoutLocal(); throw new Error(data.error || 'Bitte neu anmelden.'); }
+  if (res.status === 401 && path !== '/api/login') { if (S.token === tok) logoutLocal(); /* späte Antwort einer alten Anmeldung wirft die neue nicht raus */ throw new Error(data.error || 'Bitte neu anmelden.'); }
   if (!res.ok) throw new Error(data.error || 'Fehler ' + res.status);
   return data;
 }
@@ -524,7 +524,7 @@ function selfBack() {
   const tk = store.get('teacher', null); if (!tk) return false;
   S.token = tk.token; S.role = 'teacher'; S.name = tk.name; S.self = null; S.data = null; S.course = null; S.songs = null; S.stuCourseKey = null; S.overlay = null; S.tab = TABS.teacher[0][0];
   if (teacherKeep) Object.assign(S, teacherKeep);
-  store.set('token', tk.token); store.set('role', 'teacher'); store.set('name', tk.name); store.del('teacher'); store.del('self');
+  store.set('token', tk.token); store.set('role', 'teacher'); store.set('name', tk.name); store.del('teacher'); store.del('self'); store.del('sid');
   return true;
 }
 let teacherKeep = null; // Lehrerdaten merken, damit der Wechsel zurück sofort da ist und im Hintergrund auffrischt
@@ -535,7 +535,7 @@ async function selfOpen(k) {
   if (!toks[k]) { S.token = tk.token; const r = await api('/api/t/self/open', { instrument: k }); toks[k] = r.token; store.set('selfTok', toks); }
   store.set('teacher', tk); store.set('self', k);
   S.token = toks[k]; S.role = 'student'; S.name = 'Oti'; S.self = k; store.set('selfLast', k); store.set('token', toks[k]); store.set('role', 'student'); store.set('name', 'Oti');
-  S.data = null; S.course = null; S.songs = null; S.stuCourseKey = null; S.overlay = null; S.tab = 'ueben';
+  store.del('sid'); S.data = null; S.course = null; S.songs = null; S.stuCourseKey = null; S.overlay = null; S.tab = 'ueben';
   render(); await load(); flushOutbox();
 }
 // Kopf von Mein Space (22.12.2026): fester Punkt in der Leiste, oben Instrument und eigene Bereiche
@@ -564,7 +564,7 @@ function selfAddView() {
 }
 function logoutLocal() {
   if (S.self && store.get('teacher', null)) { const toks = store.get('selfTok', {}); delete toks[S.self]; store.set('selfTok', toks); selfBack(); render(); load(); return; }
-  store.del('selfTok'); S.token = null; S.role = null; S.data = null; store.del('token'); store.del('role'); store.del('name'); store.del('code'); store.del('unterricht'); if (typeof setManifest === 'function') setManifest(); render(); }
+  store.del('selfTok'); store.del('sid'); S.token = null; S.role = null; S.data = null; store.del('token'); store.del('role'); store.del('name'); store.del('code'); store.del('unterricht'); if (typeof setManifest === 'function') setManifest(); render(); }
 
 // Kreis: value 0..1
 function ring(value, size, stroke, color, label, inner, sub) {
@@ -697,7 +697,8 @@ async function boot() {
 async function doLogin(code) {
   code = linkCode(code);
   const r = await api('/api/login', { code });
-  if (S.token && S.token !== r.token) { try { await api('/api/logout'); } catch (e) {} }
+  if (S.token && S.token !== r.token) { await flushOutbox(); try { await api('/api/logout'); } catch (e) {} }
+  S.data = null; store.del('sid');
   S.token = r.token; S.role = r.role; S.name = r.name; S.tab = TABS[r.role][0][0];
   store.set('token', r.token); store.set('role', r.role); store.set('name', r.name);
   if (r.role === 'teacher') store.del('code'); else store.set('code', code);
@@ -722,9 +723,24 @@ function loginView() {
     </div></div>`;
 }
 
+// ph-v164: Wartende Sitzungen und die laufende Übung gehören einem Schüler, nicht dem Gerät (Geschwister, Mein Üben). sid = Schüler ID aus /api/home
+const mySid = () => (S.data && S.data.student && S.data.student.id) || store.get('sid', null);
+const myOutbox = () => { const me = mySid(); return store.get('outbox', []).filter((x) => !x.sid || x.sid === me); };
+function pushOutbox(entry, r) { const ob = store.get('outbox', []); ob.push({ ...entry, sid: (r && r.sid) || mySid() }); store.set('outbox', ob); }
+function claimDevice() {
+  if (S.role !== 'student' || !S.data || !S.data.student) return;
+  store.set('sid', S.data.student.id);
+  const r = store.get('run', null); if (!r || !r.sid || r.sid === S.data.student.id) return;
+  // Laufende Übung eines anderen Schülers: gemessene Zeit für ihn aufheben, hier nicht weiterlaufen lassen
+  if (r.runningSince) { r.accumulated += Math.max(0, (r.hb || r.runningSince) - r.runningSince); r.runningSince = null; }
+  const el = runElapsed(r); store.del('run'); stopTick(); releaseWake();
+  if (el >= 1000) pushOutbox({ client_id: r.cid || newCid(), assignment_id: r.assignment_id || null, started_at: r.startedAt, ended_at: new Date(r.hb || Date.now()).toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.max(1, Math.round(el / 1000)), bpm_reached: null, feeling: null, note: runNote(r) }, r);
+}
 async function load() {
+  const tok = S.token;
   try {
-    S.data = await api('/api/home');
+    const home = await api('/api/home'); if (S.token !== tok) return; // inzwischen andere Anmeldung
+    S.data = home; claimDevice();
     setManifest();
     if (S.role === 'student' || S.role === 'teacher') {
       try { S.songs = await api('/api/songs'); } catch (e) { S.songs = null; }
@@ -732,7 +748,7 @@ async function load() {
     }
     if (S.role === 'teacher' && !S.exercises) S.exercises = (await api('/api/t/exercises')).exercises;
     S.loadError = null;
-  } catch (e) { S.loadError = e.message; }
+  } catch (e) { if (S.token !== tok) return; S.loadError = e.message; }
   render();
 }
 
@@ -1582,7 +1598,7 @@ function lessonCourseCard(f) {
 
 // ---------- Schüler ----------
 function weekStart() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return localDate(d); }
-function allSessions(d = S.data) { return (d.sessions || []).concat(store.get('outbox', []).filter((o) => !d.sessions.some((s) => s.client_id === o.client_id))); }
+function allSessions(d = S.data) { return (d.sessions || []).concat(myOutbox().filter((o) => !d.sessions.some((s) => s.client_id === o.client_id))); }
 const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 // ===== Proberaum Design (Muster, 23.11.2026): Drumeo Aufbau, Otis Erdtöne, Fortschritt als Trommelfell =====
 // Trommelfell: Fortschritt als Spannreifen, 8 Stimmschrauben als Signatur
@@ -1689,7 +1705,7 @@ function studentView(d = S.data, t = S.tab) {
   const weekMin = mins(sessions.filter((s) => s.local_date >= ws).reduce((x, s) => x + s.seconds, 0));
   const open = d.assignments.filter((a) => a.status === 'offen' && !a.student_done_at);
   const dailyGoal = Math.max(10, open.reduce((x, a) => x + (a.minutes_per_day || 0), 0) || 20);
-  const pending = store.get('outbox', []).length;
+  const pending = myOutbox().length;
   const running = store.get('run', null);
   let html = '';
   if (t === 'ueben') {
@@ -1707,7 +1723,7 @@ function studentView(d = S.data, t = S.tab) {
     ${missionCards(d)}
     ${!S.preview && S.course && S.course.lessons.length && S.course.level ? pathCard(S.course) : ''}
 
-    ${pending ? `<span class="pill" id="outboxPill">${pending} Sitzung${pending > 1 ? 'en' : ''} ${store.get('outbox', []).some((x) => x.tries) ? 'noch nicht gesendet, wird neu versucht' : 'wird gesendet, sobald Internet da ist'}</span>` : ''}
+    ${pending ? `<span class="pill" id="outboxPill">${pending} Sitzung${pending > 1 ? 'en' : ''} ${myOutbox().some((x) => x.tries) ? 'noch nicht gesendet, wird neu versucht' : 'wird gesendet, sobald Internet da ist'}</span>` : ''}
     <section class="col"><div class="row between"><h2>${S.self ? 'Übungen' : 'Deine Aufgaben'}</h2></div>
       ${openLessonCards()}
       ${open.length ? open.map((a, i) => assignmentCard(a, sessions, i + 1)).join('') : openLessonCards() ? '' : S.self ? '<div class="empty"><button class="btn primary" style="margin-top:12px" data-act="selfAdd">Übung anlegen</button></div>' : '<div class="empty">Keine offenen Aufgaben. Tipp oben auf Üben und spiel frei.</div>'}
@@ -1761,7 +1777,7 @@ function practiceWriteHTML(r, a) {
 // Beats schreiben zählt als Übezeit (Otis Wahl 25.11.2026), in der Sitzung markiert mit "Beat geschrieben"
 function startWriteRun() {
   if (S.role !== 'student' || store.get('run', null)) return;
-  const n = Date.now(); store.set('run', { cid: newCid(), assignment_id: null, part: { id: 'write', title: 'Beat schreiben', notation: null, notes: '' }, startedAt: new Date(n).toISOString(), accumulated: 0, runningSince: n, hb: n, wrote: true, writeOnly: true });
+  const n = Date.now(); store.set('run', { cid: newCid(), sid: mySid(), assignment_id: null, part: { id: 'write', title: 'Beat schreiben', notation: null, notes: '' }, startedAt: new Date(n).toISOString(), accumulated: 0, runningSince: n, hb: n, wrote: true, writeOnly: true });
   GUARD.last = n;
 }
 function endWriteRun() {
@@ -1769,7 +1785,7 @@ function endWriteRun() {
   pauseRun(r, null); store.del('run');
   const el = runElapsed(r); if (el < 60000 || (inLessonMode() && !S.preview)) return;
   const s = { client_id: r.cid || newCid(), assignment_id: null, started_at: r.startedAt, ended_at: new Date().toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.round(el / 1000), bpm_reached: null, feeling: null, note: 'Beat geschrieben' };
-  const ob = store.get('outbox', []); ob.push(s); store.set('outbox', ob); toast(mins(s.seconds) + ' min Beat schreiben gespeichert'); flushOutbox();
+  pushOutbox(s, r); toast(mins(s.seconds) + ' min Beat schreiben gespeichert'); flushOutbox();
 }
 function backToPracticeFromBeat() { S.myBeatBack = false; if (!store.get('run', null)) { closeOverlay(); return; } openOverlay(practiceView); clearInterval(tickTimer); tickTimer = setInterval(updateClock, 250); }
 function myBeatItem(b, teacher) {
@@ -2664,7 +2680,7 @@ const clockPaused = (r) => !r.runningSince && !(r.unconfSince && unconfMs(r) < U
 function runTask(r) {
   if (!r) return null;
   if (r.part) return { id: null, title: r.part.title, notation: r.part.notation, exercise_notes: r.part.notes, url: r.part.url || null, minutes_per_day: 10, start_bpm: r.part.start_bpm || null, target_bpm: r.part.target_bpm || null };
-  return S.data.assignments.find((x) => x.id === r.assignment_id);
+  return ((S.data && S.data.assignments) || []).find((x) => x.id === r.assignment_id);
 }
 const runKey = (assignmentId, part) => (part ? 'p:' + part.id : assignmentId || null);
 const runKeyOf = (r) => (r ? runKey(r.assignment_id, r.part) : null);
@@ -2685,7 +2701,7 @@ function startPractice(assignmentId, part = null) {
     const a = S.data.assignments.find((x) => x.id === assignmentId), n = part && DrumNotation.parse(part.notation);
     const best = Math.max(0, ...allSessions().filter((s) => s.assignment_id === assignmentId).map((s) => s.bpm_reached || 0));
     S.loopPick = false; S.loopAnchor = null;
-    store.set('run', { cid: newCid(), assignment_id: assignmentId || null, part: part || null, startedAt: new Date().toISOString(), accumulated: 0, runningSince: null, bpm: part ? part.bpm || (n && n.bpm) || 80 : a && a.song_id && a.song_bpm ? a.song_bpm : best || (a && (a.start_bpm || a.target_bpm && Math.round(a.target_bpm * 0.8))) || 80 });
+    store.set('run', { cid: newCid(), sid: mySid(), assignment_id: assignmentId || null, part: part || null, startedAt: new Date().toISOString(), accumulated: 0, runningSince: null, bpm: part ? part.bpm || (n && n.bpm) || 80 : a && a.song_id && a.song_bpm ? a.song_bpm : best || (a && (a.start_bpm || a.target_bpm && Math.round(a.target_bpm * 0.8))) || 80 });
   }
   const run = store.get('run');
   if (!run.runningSince && !run.accumulated) { run.runningSince = Date.now(); run.hb = Date.now(); store.set('run', run); requestWake(); }
@@ -2964,8 +2980,8 @@ function finishOrphan(r) {
   store.del('run'); stopTick(); releaseWake();
   const el = runElapsed(r);
   if (el >= 1000 && !(inLessonMode() && !S.preview)) {
-    const ob = store.get('outbox', []); ob.push({ client_id: r.cid || newCid(), assignment_id: r.assignment_id || null, started_at: r.startedAt, ended_at: new Date(r.hb || Date.now()).toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.max(1, Math.round(el / 1000)), bpm_reached: null, feeling: null, note: runNote(r) });
-    store.set('outbox', ob); toast(mins(Math.round(el / 1000)) + ' min von der letzten Sitzung gespeichert'); flushOutbox();
+    pushOutbox({ client_id: r.cid || newCid(), assignment_id: r.assignment_id || null, started_at: r.startedAt, ended_at: new Date(r.hb || Date.now()).toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.max(1, Math.round(el / 1000)), bpm_reached: null, feeling: null, note: runNote(r) }, r);
+    toast(mins(Math.round(el / 1000)) + ' min von der letzten Sitzung gespeichert'); flushOutbox();
   }
   if (S.overlay === practiceView || S.overlay === finishForm) { S.overlay = null; } render();
 }
@@ -3002,7 +3018,7 @@ function guardTick() {
   if (r.runningSince) { GUARD.ytAtHb = ytPlaying(); store.set('run', r); if (now - (r.syncedAt || 0) >= DRAFT_EVERY) syncDraft(r); }
   else if (S.role === 'student' && !r.writeOnly && now - (r.hb || Date.parse(r.startedAt) || now) > ORPHAN_AFTER && !(S.overlay === finishForm && document.visibilityState === 'visible')) {
     // Lange außerhalb der App (z. B. mit Spotify geübt): beim Zurückkommen gleich nachfragen statt nur die gemessene Zeit zu speichern
-    if (r.unconfSince && now - r.unconfSince <= GAP_ASK_WITHIN && !inLessonMode()) { if (document.visibilityState === 'visible') { toFinish(r); return; } }
+    if (r.unconfSince && now - r.unconfSince <= GAP_ASK_WITHIN && !inLessonMode()) { if (document.visibilityState === 'visible' && S.data) { toFinish(r); return; } } // ohne S.data (Kaltstart) kennt die Frage die Aufgabe noch nicht
     else { finishOrphan(r); return; }
   }
   if (r.writeOnly && S.overlay !== myBeatView) { endWriteRun(); return; }
@@ -3162,7 +3178,7 @@ function saveSession(feeling) {
   const s = { client_id: r.cid || newCid(), assignment_id: r.assignment_id, started_at: r.startedAt, ended_at: new Date().toISOString(), local_date: localDate(new Date(r.startedAt)), seconds: Math.max(1, Math.round(el / 1000)), bpm_reached: finBpmValue(), feeling: feeling || null, note: [r.titles && r.titles.length > 1 ? 'Bausteine: ' + r.titles.join(', ') : r.part ? (r.part.kind === 'exercise' ? 'Übung: ' : 'Baustein: ') + r.part.title : '', r.wrote ? 'Beat geschrieben' : '', ucNote, $('#fin_note').value.trim()].filter(Boolean).join(' · ') || null };
   const back = r.next ? null : runSongBack(r), nextId = r.next || null;
   if (inLessonMode() && !S.preview) { store.del('run'); stopTick(); S.overlay = null; render(); toast('Unterricht: zählt nicht als Übungszeit'); if (nextId) goTask(nextId); else if (back) songBack(back); return; }
-  const ob = store.get('outbox', []); ob.push(s); store.set('outbox', ob);
+  pushOutbox(s, r);
   store.del('run'); stopTick();
   S.overlay = null; render(); toast(mins(s.seconds) + ' min gespeichert'); const fl = flushOutbox();
   if (nextId) goTask(nextId); else if (back) songBack(back, fl);
@@ -3190,9 +3206,10 @@ async function flushOutbox() {
   if (flushing || S.role !== 'student') return;
   flushing = true;
   try {
-    let ob = store.get('outbox', []);
-    for (const s of ob.slice()) {
-      try { const r = await api('/api/session/add', s); ob = store.get('outbox', []).filter((x) => x.client_id !== s.client_id); store.set('outbox', ob); if (r && r.in_lesson) toast('Im Unterricht geübt, zählt nicht als Übungszeit'); else if (r && r.trimmed) toast('Nur die Zeit vor der Stunde zählt als Übungszeit'); }
+    let ob; const me = S.token;
+    for (const s of myOutbox()) {
+      if (S.token !== me) break; // Anmeldung hat gewechselt
+      try { const { sid, ...body } = s; const r = await api('/api/session/add', body); ob = store.get('outbox', []).filter((x) => x.client_id !== s.client_id); store.set('outbox', ob); if (r && r.in_lesson) toast('Im Unterricht geübt, zählt nicht als Übungszeit'); else if (r && r.trimmed) toast('Nur die Zeit vor der Stunde zählt als Übungszeit'); }
       catch (e) {
         if (e.offline || !S.token) break;
         if (/gehört nicht|Konflikt/.test(e.message)) { ob = store.get('outbox', []).filter((x) => x.client_id !== s.client_id); store.set('outbox', ob); continue; }
@@ -3200,12 +3217,12 @@ async function flushOutbox() {
         ob = store.get('outbox', []).map((x) => (x.client_id === s.client_id ? { ...x, tries: (x.tries || 0) + 1, err: String(e.message || '').slice(0, 120) } : x)); store.set('outbox', ob);
       }
     }
-    if (S.data) S.data = await api('/api/home');
+    if (S.data) { const home = await api('/api/home'); if (S.token === me) S.data = home; }
   } catch (e) {} finally { flushing = false; if (!S.overlay) render(); }
 }
 window.addEventListener('online', () => setTimeout(flushOutbox, 800));
-setInterval(() => { if (navigator.onLine !== false && store.get('outbox', []).length) flushOutbox(); }, 20000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && store.get('outbox', []).length) flushOutbox(); });
+setInterval(() => { if (navigator.onLine !== false && myOutbox().length) flushOutbox(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && myOutbox().length) flushOutbox(); });
 
 // ---------- Eltern ----------
 // Spielzeit in Lernspielen (extra Zeitkontingent, 25.11.2026): Minuten ab Datum, optional nur ein Spiel
@@ -3261,10 +3278,10 @@ document.addEventListener('click', async (ev) => {
       case 'newAccess': {
         const r = await api('/api/t/access/create', { student_id: S.file.student.id, role: el.dataset.role, label: el.dataset.role === 'parent' ? 'Eltern' : null });
         S.newLink = location.origin + location.pathname + '#c=' + r.code;
-        S.file = await api('/api/t/student', { id: S.file.student.id }); render(); break;
+        await reloadFile(); render(); break;
       }
       case 'copyLink': try { await navigator.clipboard.writeText(S.newLink); toast('Link kopiert'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('#newLink')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Link markiert, jetzt kopieren'); } break;
-      case 'revoke': await api('/api/t/access/revoke', { id }); S.file = await api('/api/t/student', { id: S.file.student.id }); render(); toast('Gesperrt'); break;
+      case 'revoke': await api('/api/t/access/revoke', { id }); await reloadFile(); render(); toast('Gesperrt'); break;
       case 'newExercise': S.nt = {}; S.gt = {}; S.exTpl = 'drums'; S.exDraft = null; openOverlay(() => exerciseForm(S.exDraft)); break;
       case 'exTpl': {
         // Vorlage wechseln, eingegebene Felder bleiben
@@ -3442,7 +3459,7 @@ document.addEventListener('click', async (ev) => {
       case 'saveLink': {
         const url = document.getElementById('lki_' + id).value.trim(); if (!url) { toast('Link einfügen'); break; }
         el.disabled = true; await api('/api/t/assignment/link', { id, url });
-        S.file = await api('/api/t/student', { id: S.file.student.id }); openOverlay(studentFileView); toast('Link gespeichert'); break;
+        await reloadFile(); openOverlay(studentFileView); toast('Link gespeichert'); break;
       }
       case 'metroOpen': openOverlay(metronomeView); break;
       case 'sugEx': {
@@ -3837,8 +3854,7 @@ document.addEventListener('click', (ev) => {
   } else if (actBtn.dataset.ntAct === 'stick') {
     DrumNotation.autoStick(n, actBtn.dataset.p || ''); refreshEditor(id, true, ntBar(id));
     } else if (actBtn.dataset.ntAct === 'clear') {
-    const pb = DrumNotation.perBar(n.sig), bar = ntBar(id);
-    for (const k in n.tracks) n.tracks[k] = n.tracks[k].filter((i) => i < bar * pb || i >= (bar + 1) * pb);
+    const bar = ntBar(id); DrumNotation.clearBar(n, bar);
     refreshEditor(id, true, bar);
   }
 });
@@ -3851,7 +3867,7 @@ document.addEventListener('change', (ev) => {
   if (ctl === 'mark') { const v = ev.target.value.trim(); if (v) n.marks[bar] = v.slice(0, 30); else delete n.marks[bar]; refreshEditor(id, true, bar); return; }
   if (ctl === 'repeat') { n.repeat = ev.target.checked ? [...new Set(n.repeat.concat(bar))] : n.repeat.filter((b) => b !== bar); refreshEditor(id, true, bar); return; }
   const wasPlaying = DrumNotation.isPlaying(); DrumNotation.stop();
-  if (ctl === 'sig' && ev.target.value !== n.sig) { const e = DrumNotation.empty(ev.target.value, n.bars, n.bpm); n.sig = e.sig; n.tracks = e.tracks; n.stick = {}; n.repeat = []; n.trip = []; n.tup = []; n.tupn = {}; }
+  if (ctl === 'sig' && ev.target.value !== n.sig) { const e = DrumNotation.empty(ev.target.value, n.bars, n.bpm); n.sig = e.sig; n.tracks = e.tracks; n.stick = {}; n.repeat = []; n.trip = []; n.tup = []; n.tupn = {}; n.dyn = {}; n.flam = {}; n.tdyn = {}; n.tflam = {}; n.tstick = {}; }
   if (ctl === 'bars') {
     const oldBars = n.bars, newBars = Number(ev.target.value);
     DrumNotation.setBars(n, newBars);
@@ -3949,7 +3965,7 @@ document.addEventListener('submit', async (ev) => {
     else if (fid === 'studentForm') {
       const data = Object.fromEntries(new FormData(f)); if (!data.id) delete data.id;
       const r = await api('/api/t/student/save', data); toast('Gespeichert'); await load();
-      if (data.id) { S.file = await api('/api/t/student', { id: r.id }); openOverlay(studentFileView); } else openStudent(r.id);
+      await openStudent(r.id);
     } else if (fid === 'exerciseForm') {
       const data = Object.fromEntries(new FormData(f)); if (!data.id) delete data.id;
       for (const k of Object.keys(data)) if (k.startsWith('nt_')) delete data[k];

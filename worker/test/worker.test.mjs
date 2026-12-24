@@ -1848,3 +1848,110 @@ test('Testzugang: Elternteil stimmt im Schülerlink zu, normale Schüler unter 1
   const d = await me(); assert.equal(d.parent_consent, false); assert.ok(d.consent);
   assert.match((await w.call('/api/t/student', { id: w.a }, w.t)).data.consents[0].version_text, /Elternteil im Testzugang/);
 });
+
+// ---------- Fehlerprüfung v164 ----------
+const NOTEN = { bars: 1, sig: '4/4', tracks: { hh: [0, 4, 8, 12], sn: [4, 12], bd: [0, 8] } };
+
+test('Löschen eines Schülers lässt in keiner Tabelle Daten zurück (gilt auch für künftige Tabellen)', async () => {
+  const w = await world(); const db = w.env.DB.raw;
+  const all = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((r) => r.name);
+  const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all();
+  const aid = db.prepare('SELECT id FROM assignments WHERE student_id = ?').get(w.a).id;
+  db.exec('PRAGMA foreign_keys = OFF');
+  // Jede Tabelle mit student_id oder assignment_id bekommt mindestens eine Zeile dieses Schülers
+  const want = []; let nr = 0;
+  for (const t of all) for (const [col, val] of [['student_id', w.a], ['assignment_id', aid]]) {
+    const cs = cols(t); if (!cs.some((c) => c.name === col)) continue;
+    want.push([t, col, val]);
+    if (db.prepare(`SELECT 1 FROM ${t} WHERE ${col} = ?`).get(val)) continue;
+    const use = cs.filter((c) => c.name === col || c.pk || (c.notnull && c.dflt_value === null));
+    db.prepare(`INSERT INTO ${t} (${use.map((c) => c.name).join(', ')}) VALUES (${use.map(() => '?').join(', ')})`)
+      .run(...use.map((c) => (c.name === col ? val : c.name === 'student_mission_id' ? db.prepare('SELECT id FROM student_missions WHERE student_id = ?').get(w.a).id : c.name === 'student_id' ? w.a : /INT/i.test(c.type) ? 900 + ++nr : 'x-' + ++nr)));
+  }
+  assert.ok(want.length > 20);
+  const song = (await w.call('/api/t/song/create', { title: 'Freigabe Song' }, w.t)).data.id;
+  assert.equal((await w.call('/api/t/song/editor', { song_id: song, student_id: w.a, on: true }, w.t)).status, 200);
+  assert.equal((await w.call('/api/t/student/delete', { id: w.a }, w.t)).status, 200);
+  const left = want.filter(([t, col, val]) => db.prepare(`SELECT 1 FROM ${t} WHERE ${col} = ?`).get(val)).map(([t, col]) => t + '.' + col);
+  assert.deepEqual(left, []);
+  // Auch der Name darf nirgends stehen bleiben, etwa im Protokoll
+  const names = all.filter((t) => JSON.stringify(db.prepare(`SELECT * FROM ${t}`).all()).includes('Anna'));
+  assert.deepEqual(names, []);
+});
+
+test('Hausaufgabe löschen entfernt auch die Baustein Verknüpfung', async () => {
+  const w = await world(); const db = w.env.DB.raw;
+  const sid = (await w.call('/api/t/song/create', { title: 'Testsong' }, w.t)).data.id;
+  const pid = (await w.call('/api/t/song/part/save', { song_id: sid, title: 'Chorus', notation: NOTEN }, w.t)).data.id;
+  const aid = (await w.call('/api/t/assignment/add', { student_id: w.a, part_id: pid }, w.t)).data.id;
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM assignment_parts').get().n, 1);
+  assert.equal((await w.call('/api/t/assignment/delete', { id: aid }, w.t)).status, 200);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM assignment_parts').get().n, 0);
+});
+
+test('Doppelte Hausaufgabe wird auch mit großem Umlaut erkannt', async () => {
+  const w = await world();
+  assert.equal((await w.call('/api/t/assignment/add', { student_id: w.a, free_text: 'Übung Ärmel ÖFFNEN' }, w.t)).status, 200);
+  assert.equal((await w.call('/api/t/assignment/add', { student_id: w.a, free_text: 'Übung Ärmel ÖFFNEN' }, w.t)).status, 409);
+});
+
+test('Bearbeitet Oti einen Schüler Beat, meldet Neu keine Änderung durch den Schüler', async () => {
+  const w = await world(); const db = w.env.DB.raw;
+  const r = await w.call('/api/my/beat/save', { title: 'Mein Beat', notation: NOTEN }, w.tb);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  db.prepare("UPDATE student_beats SET created_at = '2026-12-20T10:00:00.000Z', updated_at = '2026-12-20T10:00:00.000Z'").run();
+  const id = db.prepare('SELECT id FROM student_beats').get().id;
+  assert.equal((await w.call('/api/t/student/beat/update', { id, title: 'Mein Beat', notation: NOTEN }, w.t)).status, 200);
+  const b = db.prepare('SELECT created_at, updated_at FROM student_beats').get();
+  assert.equal(b.updated_at, b.created_at);
+});
+
+test('Level entfernen verschiebt die Abschlusslieder mit', async () => {
+  const w = await world(); const db = w.env.DB.raw;
+  const A = (await w.call('/api/t/song/create', { title: 'Lied A' }, w.t)).data.id, B = (await w.call('/api/t/song/create', { title: 'Lied B' }, w.t)).data.id;
+  db.exec("DELETE FROM course_lessons WHERE course = 'funk'; DELETE FROM course_level_songs");
+  for (const [level, song_ids] of [[1, [A]], [2, [B]], [3, [A, B]], [4, [A]]]) assert.equal((await w.call('/api/t/course/levelsongs', { course: 'funk', level, song_ids }, w.t)).status, 200);
+  assert.equal((await w.call('/api/t/course/level/remove', { course: 'funk', level: 2 }, w.t)).status, 200);
+  const rows = db.prepare("SELECT level, song_id FROM course_level_songs WHERE course = 'funk' ORDER BY level, sort").all().map((r) => r.level + (r.song_id === A ? 'A' : 'B'));
+  assert.deepEqual(rows, ['1A', '2A', '2B', '3A']);
+});
+
+test('Songs zusammenführen nimmt Level und "kann der Schüler" mit', async () => {
+  const w = await world(); const db = w.env.DB.raw;
+  const f = (await w.call('/api/t/song/create', { title: 'Way Maker' }, w.t)).data.id, i = (await w.call('/api/t/song/create', { title: 'Wegbereiter' }, w.t)).data.id;
+  await w.call('/api/t/song/level', { song_id: f, level: '4' }, w.t);
+  db.prepare('INSERT INTO student_known_songs (student_id, song_id, version, at) VALUES (?, ?, ?, ?)').run(w.a, f, 'Easy', 'x');
+  assert.equal((await w.call('/api/t/song/merge', { from_id: f, into_id: i }, w.t)).status, 200);
+  assert.equal((db.prepare('SELECT level FROM song_level WHERE song_id = ?').get(i) || {}).level, '4');
+  assert.deepEqual(db.prepare('SELECT song_id, version FROM student_known_songs WHERE student_id = ?').all(w.a).map((r) => ({ ...r })), [{ song_id: i, version: 'Easy' }]);
+});
+
+test('Zweite Stunde am selben Tag schneidet keine Notizen ab', async () => {
+  const w = await world();
+  const lang = (z) => Array.from({ length: 40 }, (_, k) => `${z} Zeile ${k} ` + 'x'.repeat(55)).join('\n').slice(0, 2900);
+  const eins = lang('Eins'), zwei = lang('Zwei') + '\nLETZTE ZEILE';
+  for (const n of [eins, zwei]) assert.equal((await w.call('/api/t/lesson/finish', { student_id: w.a, date: '2026-12-01', notes_teacher: n, notes_shared: n }, w.t)).status, 200);
+  const l = w.env.DB.raw.prepare("SELECT notes_teacher, notes_shared FROM lessons WHERE student_id = ? AND date = '2026-12-01'").all(w.a);
+  assert.equal(l.length, 1);
+  assert.match(l[0].notes_teacher, /LETZTE ZEILE$/); assert.match(l[0].notes_shared, /LETZTE ZEILE$/);
+});
+
+test('Heute Übersicht rechnet nach Mitternacht mit dem Berliner Tag', async (tc) => {
+  const w = await world();
+  tc.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-10T23:30:00Z') }); // 00:30 Uhr am 11.12. in Berlin
+  const t = (await w.call('/api/login', { code: 'LEHRER2345XY' })).data.token;
+  assert.equal((await w.call('/api/session/add', { client_id: 'nacht-1', started_at: '2026-12-10T23:10:00Z', ended_at: '2026-12-10T23:20:00Z', local_date: '2026-12-11', seconds: 600 }, w.tb)).status, 200);
+  const st = (await w.call('/api/home', {}, t)).data.students.find((x) => x.id === w.b);
+  assert.equal(st.week[6], 10, JSON.stringify(st.week));
+});
+
+test('Link zu einer Hausaufgabe hinzufügen behält ihre Noten und Hinweise', async () => {
+  const w = await world();
+  const ex = (await w.call('/api/t/exercise/save', { title: 'Groove mit Noten', category: 'Grooves', source_type: 'noten', notes: 'Hi Hat leise', target_bpm: 90, notation: NOTEN }, w.t)).data.id;
+  const aid = (await w.call('/api/t/assignments/new', { student_id: w.b, items: [{ exercise_id: ex }] }, w.t)).data.ids[0];
+  const get = async () => (await w.call('/api/home', {}, w.tb)).data.assignments.find((x) => x.id === aid);
+  const vorher = await get(); assert.ok(vorher.notation);
+  assert.equal((await w.call('/api/t/assignment/link', { id: aid, url: 'https://www.youtube.com/watch?v=abc' }, w.t)).status, 200);
+  const nachher = await get();
+  assert.match(nachher.url, /youtube/); assert.equal(nachher.notation, vorher.notation); assert.equal(nachher.exercise_notes, vorher.exercise_notes);
+});

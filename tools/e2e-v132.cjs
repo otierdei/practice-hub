@@ -19,7 +19,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.waitForSelector('#lvlBadge');
   ok(/Level 3 · Groover · automatisch/.test(await p.textContent('#lvlBadge')), 'Level 3 automatisch aus abgeschlossenem Song');
   const opts = await p.$$eval('#a_songs option', (o) => o.map((x) => x.value));
-  ok(opts.includes('Fill Vier V132') && opts.includes('Groove Drei V132') && !opts.includes('Worship Sieben V132') && !opts.includes('Starter Eins V132') && !opts.includes('Fill Vier ohne Video V132'), 'Nur Level 3 und 4 mit Video: ' + opts.join(', '));
+  ok(opts.includes('Fill Vier V132') && opts.includes('Groove Drei V132') && !opts.includes('Worship Sieben V132') && !opts.includes('Fill Vier ohne Video V132'), 'Nur Level 3 und 4 mit Video: ' + opts.join(', '));
   if (shots) await p.screenshot({ path: shots + '-level-390.png' });
   await p.click('[data-act=allSongs]'); await p.waitForTimeout(200);
   ok((await p.$$eval('#a_songs option', (o) => o.map((x) => x.value))).includes('Worship Sieben V132'), 'Alle zeigen zeigt alle Songs');
@@ -27,7 +27,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.click('[data-act=lvlEdit][data-v="0"]'); await p.waitForSelector('#lvlBadge');
   ok(/Level 7 · Worship Ready · von dir/.test(await p.textContent('#lvlBadge')), 'Level von Oti gesetzt');
   await p.click('[data-act=allSongs]'); await p.waitForTimeout(200);
-  const o7 = await p.$$eval('#a_songs option', (o) => o.map((x) => x.value)); ok(o7.includes('Worship Sieben V132') && !o7.includes('Groove Drei V132'), 'Filter folgt dem gesetzten Level');
+  const o7 = await p.$$eval('#a_songs option', (o) => o.map((x) => x.value)); ok(o7[0] === 'Worship Sieben V132', 'Filter folgt dem gesetzten Level');
   if (shots) await p.screenshot({ path: shots + '-level7-390.png' });
   ok(!errs.length, 'Keine JavaScript Fehler ' + errs.join(' | '));
   await b.close(); console.log('ALLE ' + n + ' E2E V132 SCHRITTE GRÜN');

@@ -141,6 +141,16 @@
   }
   // Takt, den ein Wiederholungstakt tatsächlich spielt
   function sourceBar(n, bar) { let b = bar; while (b > 0 && n.repeat.includes(b)) b--; return b; }
+  // Takt leeren: alles, was an den Noten hängt (Triolen, Dynamik, Flam, Sticking), geht mit; die Einteilung der Schläge bleibt
+  function clearBar(n, bar) {
+    const pb = perBar(n.sig), out = (i) => i >= bar * pb && i < (bar + 1) * pb, outG = (g) => out(g * 4);
+    for (const k in n.tracks) n.tracks[k] = n.tracks[k].filter((i) => !out(i));
+    for (const i of Object.keys(n.stick || {})) if (out(Number(i))) delete n.stick[i];
+    for (const o of [n.dyn || {}, n.flam || {}]) for (const key of Object.keys(o)) if (out(Number(key.split(':')[1]))) delete o[key];
+    for (const k of Object.keys(n.tupn || {})) { n.tupn[k] = n.tupn[k].filter((v) => !outG(Number(v.split(':')[0]))); if (!n.tupn[k].length) delete n.tupn[k]; }
+    for (const key of Object.keys(n.tstick || {})) if (outG(Number(key.split(':')[0]))) delete n.tstick[key];
+    cleanTup(n);
+  }
   function setBars(n, bars) {
     n.bars = Math.max(1, Math.min(MAX_BARS, bars));
     const max = total(n);
@@ -589,5 +599,5 @@
 
   // Samples schon beim ersten Tippen irgendwo in der App vorladen
   if (typeof document !== 'undefined') document.addEventListener('pointerdown', () => { try { audio(); loadSamples(); } catch (e) { /* ohne Audio */ } }, { once: true, capture: true });
-  window.DrumNotation = { tupDyn, tupFlam, tupSetDyn, tupStick, setTrip, isTrip, setTuplet, tupleType, tupToggle, tupHas, tupAt, SIGS, ROWS, MAX_BARS, empty, parse, render, toggle, has, play, stop, setTempo, setMute, setTrainer, setLoop, loop: () => P.loop, hit, editorHTML, cursorFor, total, perBar, setBars, usedKeys, isPlaying: () => P.playing, setDyn, dynOf, flamOf, cellText, select: (id, k, i) => { if (k == null) delete EDSEL[id]; else EDSEL[id] = { k, i }; }, selOf: (id) => EDSEL[id] || null, editMode: (id, m) => { if (m !== undefined) EDMODE[id] = m; return EDMODE[id] || ''; }, resetModes: () => { for (const k of Object.keys(EDMODE)) delete EDMODE[k]; for (const k of Object.keys(EDSEL)) delete EDSEL[k]; }, samplesReady: () => samplesReady, autoStick, audio, click, setClick, setBoost, clickDest, loadSamples: () => { audio(); return loadSamples(); } };
+  window.DrumNotation = { tupDyn, tupFlam, tupSetDyn, tupStick, setTrip, isTrip, setTuplet, tupleType, tupToggle, tupHas, tupAt, SIGS, ROWS, MAX_BARS, empty, parse, render, toggle, has, play, stop, setTempo, setMute, setTrainer, setLoop, loop: () => P.loop, hit, editorHTML, cursorFor, total, perBar, setBars, clearBar, usedKeys, isPlaying: () => P.playing, setDyn, dynOf, flamOf, cellText, select: (id, k, i) => { if (k == null) delete EDSEL[id]; else EDSEL[id] = { k, i }; }, selOf: (id) => EDSEL[id] || null, editMode: (id, m) => { if (m !== undefined) EDMODE[id] = m; return EDMODE[id] || ''; }, resetModes: () => { for (const k of Object.keys(EDMODE)) delete EDMODE[k]; for (const k of Object.keys(EDSEL)) delete EDSEL[k]; }, samplesReady: () => samplesReady, autoStick, audio, click, setClick, setBoost, clickDest, loadSamples: () => { audio(); return loadSamples(); } };
 })();

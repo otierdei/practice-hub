@@ -9,7 +9,7 @@ import { SCHEMA } from './schema.js';
 import { newVapidKeys, sendPush } from './webpush.js';
 import { MISSION_SCHEMA, missionApi, missionDeleteStudentStatements } from './missions.js';
 import { ROADMAP_SCHEMA, cleanRoadmap } from './roadmap.js';
-import { PROGRESS_SCHEMA, PUSH_SCHEMA, DEFAULT_PREFS, cleanPrefs, studentReminders, streakDays } from './progress.js';
+import { PROGRESS_SCHEMA, PUSH_SCHEMA, DEFAULT_PREFS, cleanPrefs, studentReminders, streakDays, berlinNow } from './progress.js';
 
 const DAY = 86400000;
 const TOKEN_DAYS = 180;
@@ -350,7 +350,8 @@ async function advancePath(s, who, sid, course) {
 async function teacherOverview(s) {
   const students = await s.all(`SELECT id, first_name, birth_year, is_minor, weekday, lesson_time, lesson_minutes, level, instrument, status FROM students WHERE status NOT IN ('archiviert', 'selbst') ORDER BY weekday, lesson_time, first_name`);
   const weekAgo = new Date(Date.now() - 7 * DAY);
-  const weekAgoDate = weekAgo.toISOString().slice(0, 10);
+  const today12 = Date.parse(berlinNow().date + 'T12:00:00Z'); // Berliner Tag wie local_date der App, sonst fehlt nach Mitternacht der heutige
+  const weekAgoDate = new Date(today12 - 7 * DAY).toISOString().slice(0, 10);
   const lastLessons = await s.all('SELECT student_id, MAX(date) AS last FROM lessons GROUP BY student_id');
   const last = Object.fromEntries(lastLessons.map((r) => [r.student_id, r.last]));
   const sessions = await s.all('SELECT student_id, local_date, seconds FROM practice_sessions WHERE started_at > ?', new Date(Date.now() - 45 * DAY).toISOString());
@@ -359,7 +360,7 @@ async function teacherOverview(s) {
   const parents = await s.all(`SELECT DISTINCT student_id FROM access WHERE role = 'parent' AND revoked_at IS NULL`);
   const hasParent = new Set(parents.map((r) => r.student_id));
   // Neues Design (22.12.2026): Minuten pro Tag der letzten 7 Tage (letzter Eintrag heute) und die erste offene Aufgabe
-  const days7 = [6, 5, 4, 3, 2, 1, 0].map((k) => new Date(Date.now() - k * DAY).toISOString().slice(0, 10));
+  const days7 = [6, 5, 4, 3, 2, 1, 0].map((k) => new Date(today12 - k * DAY).toISOString().slice(0, 10));
   const tasks = await s.all(`SELECT a.student_id, COALESCE(a.free_text, e.title) AS title FROM assignments a LEFT JOIN exercises e ON e.id = a.exercise_id LEFT JOIN assignment_order o ON o.assignment_id = a.id WHERE a.status = 'offen' ORDER BY COALESCE(o.sort, -1), a.created_at DESC`);
   const task = {}; for (const x of tasks) if (x.title && !task[x.student_id]) task[x.student_id] = x.title;
   for (const st of students) {
@@ -450,11 +451,16 @@ async function deleteStudent(s, who, id) {
 }
 function deleteStudentStatements(id) {
   return [
+    // Zuerst das Protokoll: Vornamen stehen auch in Einträgen zu Stunden, Zugängen usw., deren IDs gleich gelöscht werden
+    // Einzeln statt per UNION: D1 begrenzt verknüpfte SELECTs stärker als das lokale SQLite
+    ...['lessons', 'access', 'assignments', 'goals', 'consents', 'cancellations', 'student_beats', 'student_missions'].map((t) => [`UPDATE log SET summary = NULL WHERE entity_id IN (SELECT id FROM ${t} WHERE student_id = ?)`, [id]]),
+    ["UPDATE log SET summary = NULL WHERE entity = 'song_editors' AND instr(summary, (SELECT first_name FROM students WHERE id = ?) || ' darf ') = 1", [id]],
     ...missionDeleteStudentStatements(id),
     ['DELETE FROM news_seen WHERE student_id = ?', [id]],
     ['DELETE FROM song_editors WHERE student_id = ?', [id]],
     ['UPDATE song_part_history SET student_id = NULL WHERE student_id = ?', [id]],
     ['DELETE FROM assignment_songs WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
+    ['DELETE FROM assignment_parts WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_review WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_instr WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
     ['DELETE FROM assignment_checks WHERE assignment_id IN (SELECT id FROM assignments WHERE student_id = ?)', [id]],
@@ -475,6 +481,7 @@ function deleteStudentStatements(id) {
     ['DELETE FROM goals WHERE student_id = ?', [id]],
     ['DELETE FROM lessons WHERE student_id = ?', [id]],
     ['DELETE FROM student_songs WHERE student_id = ?', [id]],
+    ['DELETE FROM student_level WHERE student_id = ?', [id]], ['DELETE FROM student_assessment WHERE student_id = ?', [id]], ['DELETE FROM student_known_songs WHERE student_id = ?', [id]],
     ['DELETE FROM student_lessons WHERE student_id = ?', [id]],
     ['DELETE FROM student_course_path WHERE student_id = ?', [id]],
     ['DELETE FROM cancellations WHERE student_id = ?', [id]],
@@ -540,8 +547,10 @@ async function linkAssignment(s, who, b) {
   const url = cleanUrl(b.url);
   if (!url) throw new HttpError(400, 'Link fehlt.');
   const exId = uid();
+  // Noten, Hinweise und Zieltempo der bisherigen Übung mitnehmen, sonst verschwinden sie beim Schüler
+  const old = (a.exercise_id && await s.first('SELECT notation, notes, target_bpm FROM exercises WHERE id = ?', a.exercise_id)) || {};
   await s.batch([
-    ['INSERT INTO exercises (id, title, category, source_type, url, archived, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [exId, str(a.title || a.free_text, 120) || 'Übung', 'Hausaufgaben', sourceFor(url), url, now()]],
+    ['INSERT INTO exercises (id, title, category, source_type, url, notation, notes, target_bpm, archived, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)', [exId, str(a.title || a.free_text, 120) || 'Übung', 'Hausaufgaben', sourceFor(url), url, old.notation || null, old.notes || null, old.target_bpm || null, now()]],
     ['UPDATE assignments SET exercise_id = ? WHERE id = ?', [exId, a.id]],
     logRow(who, 'update', 'assignments', a.id, 'Link ergänzt'),
   ]);
@@ -700,7 +709,7 @@ export function mergeNotes(a, b) {
   if (!a) return b || null; if (!b) return a;
   const have = new Set(a.split('\n').map((x) => x.trim().toLowerCase()).filter(Boolean));
   const add = b.split('\n').filter((x) => x.trim() && !have.has(x.trim().toLowerCase()));
-  return (add.length ? a + '\n' + add.join('\n') : a).slice(0, 3000);
+  return add.length ? a + '\n' + add.join('\n') : a; // nicht kürzen: beide Teile sind schon begrenzt, importierte Notizen dürfen länger sein
 }
 
 // Neue Hausaufgaben hinten anhängen: aktuelle Anzeige Reihenfolge festschreiben, dann die neuen in ihrer Reihenfolge dahinter
@@ -788,7 +797,7 @@ async function newAssignmentStatements(s, st, lessonId, items, closing, t, stmts
 async function finishLesson(s, who, b) {
   const st = await s.first('SELECT id, first_name FROM students WHERE id = ?', b.student_id);
   if (!st) throw new HttpError(404, 'Schüler nicht gefunden.');
-  const date = isDate(b.date) ? b.date : new Date().toISOString().slice(0, 10);
+  const date = isDate(b.date) ? b.date : berlinNow().date;
   const t = now();
   // Gibt es am selben Tag schon eine Stunde, wird sie ergänzt statt doppelt angelegt
   const same = await s.first('SELECT id, minutes, notes_teacher, notes_shared FROM lessons WHERE student_id = ? AND date = ? ORDER BY created_at DESC LIMIT 1', st.id, date);
@@ -1204,6 +1213,9 @@ async function route(env, req, path, body) {
         ['UPDATE student_beats SET song_id = ? WHERE song_id = ?', [i, f]],
         ['INSERT OR IGNORE INTO student_songs (student_id, song_id, added_at) SELECT student_id, ?, added_at FROM student_songs WHERE song_id = ?', [i, f]],
         ['DELETE FROM student_songs WHERE song_id = ?', [f]],
+        ['INSERT OR IGNORE INTO student_known_songs (student_id, song_id, version, at) SELECT student_id, ?, version, at FROM student_known_songs WHERE song_id = ?', [i, f]],
+        ['DELETE FROM student_known_songs WHERE song_id = ?', [f]],
+        ['INSERT OR IGNORE INTO song_level (song_id, level, updated_at) SELECT ?, level, updated_at FROM song_level WHERE song_id = ?', [i, f]],
         ['INSERT OR IGNORE INTO song_teaching (song_id, state, kind, updated_at) SELECT ?, state, kind, updated_at FROM song_teaching WHERE song_id = ?', [i, f]],
         ['INSERT OR IGNORE INTO song_meta (song_id, bpm, bpm_source) SELECT ?, bpm, bpm_source FROM song_meta WHERE song_id = ?', [i, f]],
         ['INSERT OR IGNORE INTO song_guitar (song_id, notation, sheet, key_sig, updated_at) SELECT ?, notation, sheet, key_sig, updated_at FROM song_guitar WHERE song_id = ?', [i, f]],
@@ -1329,6 +1341,10 @@ async function route(env, req, path, body) {
         ['DELETE FROM course_levels WHERE course = ? AND level = ?', [course, level]],
         ['UPDATE course_levels SET level = level - 1 WHERE course = ? AND level > ?', [course, level]],
         ['UPDATE course_lessons SET level = level - 1 WHERE course = ? AND level > ?', [course, level]],
+        // Abschlusslieder rücken mit. Über negative Werte, sonst kollidiert der Schlüssel (Kurs, Level, Song), wenn ein Song in zwei Leveln steht
+        ['DELETE FROM course_level_songs WHERE course = ? AND level = ?', [course, level]],
+        ['UPDATE course_level_songs SET level = 1 - level WHERE course = ? AND level > ?', [course, level]],
+        ['UPDATE course_level_songs SET level = -level WHERE course = ? AND level < 0', [course]],
         logRow(who, 'update', 'course_levels', String(level), 'Level entfernt'),
       ]);
       return { ok: true };
@@ -1462,7 +1478,8 @@ async function route(env, req, path, body) {
       const nt = cleanNotation(body.notation); const no = nt && JSON.parse(nt); if (!no || no.kind || !Object.values(no.tracks).some((t) => t.length)) throw new HttpError(400, 'Der Beat ist leer.');
       const songId = body.song_id ? String(body.song_id) : null;
       if (songId && !(await s.first('SELECT id FROM songs WHERE id = ?', songId))) throw new HttpError(404, 'Song nicht gefunden.');
-      await s.batch([['UPDATE student_beats SET title = ?, song_id = ?, notation = ?, updated_at = ? WHERE id = ?', [title, songId, nt, now(), b.id]], logRow(who, 'update', 'student_beats', b.id, 'Schüler Beat bearbeitet: ' + title)]);
+      // updated_at bleibt: "Neu" meldet daran Änderungen des Schülers
+      await s.batch([['UPDATE student_beats SET title = ?, song_id = ?, notation = ? WHERE id = ?', [title, songId, nt, b.id]], logRow(who, 'update', 'student_beats', b.id, 'Schüler Beat bearbeitet: ' + title)]);
       return { ok: true };
     }
     case '/api/t/student/beat/approve': {
@@ -1655,8 +1672,9 @@ async function route(env, req, path, body) {
       const title = str(body.free_text, 300) || (part ? part.song_title + ': ' + part.title : null);
       if (!title) throw new HttpError(400, 'Aufgabe fehlt.');
       const nt = body.notation ? cleanNotation(body.notation) : null; // Baustein Noten werden verlinkt, nicht kopiert
-      const open = await s.all("SELECT LOWER(TRIM(free_text)) AS ft FROM assignments WHERE student_id = ? AND status = 'offen'", st.id);
-      if (open.some((r) => r.ft === title.trim().toLowerCase())) throw new HttpError(409, 'Du hast die Hausaufgabe schon aufgegeben.');
+      const open = await s.all("SELECT free_text FROM assignments WHERE student_id = ? AND status = 'offen'", st.id);
+      // Vergleich in JS: LOWER() in SQLite kennt keine Umlaute
+      if (open.some((r) => String(r.free_text || '').trim().toLowerCase() === title.trim().toLowerCase())) throw new HttpError(409, 'Du hast die Hausaufgabe schon aufgegeben.');
       const t = now(), aid = uid(); const ops = []; let exId = null;
       if (nt) { exId = uid(); ops.push(['INSERT INTO exercises (id, title, category, source_type, notes, target_bpm, notation, archived, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)', [exId, title.slice(0, 120), 'Hausaufgaben', 'noten', part ? part.notes : null, int(body.target_bpm, 20, 400), nt, t]]); }
       if (part) ops.push(['INSERT INTO assignment_songs (assignment_id, song_id, version) VALUES (?, ?, ?)', [aid, part.song_id, str(body.version, 40)]], ['INSERT INTO assignment_parts (assignment_id, part_id) VALUES (?, ?)', [aid, part.id]]);
@@ -1710,6 +1728,7 @@ async function route(env, req, path, body) {
         ['DELETE FROM assignment_checks WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignment_order WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignment_songs WHERE assignment_id = ?', [a.id]],
+        ['DELETE FROM assignment_parts WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignment_review WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignment_instr WHERE assignment_id = ?', [a.id]],
         ['DELETE FROM assignments WHERE id = ?', [a.id]],
