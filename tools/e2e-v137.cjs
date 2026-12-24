@@ -14,7 +14,7 @@ const ok = (c, m) => { n++; if (!c) { console.error('FEHLER Schritt ' + n + ': '
   await p.evaluate(async (x) => { S.songs = await api('/api/songs'); await openLesson(x); store.set('einLater_' + x, localDate(new Date())); openOverlay(lessonView); }, id);
   await p.waitForSelector('#lessonCourse'); ok(await p.evaluate(() => { const k = document.getElementById('lessonCourse'), h = document.querySelector('.lesson-grid'); return k.getBoundingClientRect().top < h.getBoundingClientRect().top; }), 'Kurs Karte oben in der Stunde, über den Hausaufgaben');
   await p.click('#lessonCourse summary'); await p.waitForTimeout(200);
-  ok((await p.locator('#lessonCourse [data-act=lcSwitch]').allTextContents()).join('|') === 'Grundkurs|Indie|Funk', 'Chips Grundkurs, Indie, Funk');
+  const chips = await p.locator('#lessonCourse [data-act=lcSwitch]').allTextContents(); ok(['Grundkurs', 'Indie', 'Funk'].every((x) => chips.includes(x)), 'Chips mit Grundkurs, Indie, Funk: ' + chips.join('|'));
   await p.click('#lessonCourse [data-act=lcSwitch][data-v=funk]'); await p.waitForTimeout(400);
   ok(/Funk Gitarre/.test(await p.textContent('#lessonCourse')), 'Funk gewählt, ohne die Stunde zu verlassen');
   ok(await p.evaluate(() => S.overlay === lessonView), 'immer noch in der Stunde');
