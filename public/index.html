@@ -846,7 +846,7 @@ function currentStudent() {
 // Ordner für Übungen (Otis Wunsch 25.12.2026): dieselbe Struktur in Bibliothek und Auswahl (Stunde, Kurs, Mission, Mein Space)
 const LIB_ORDER = ['Aufwärmen', 'Grooves', 'Fills', 'Technik', 'Noten und Gehör', 'Worship Songs', 'Gitarre', 'Backing Tracks', 'Kurs Drums'];
 const FOLDER_ORDER = ['Einsteiger', 'Mittel', 'Profi', 'Akkorde', 'Schlagmuster', 'Zahlensystem', 'Tonleitern', 'Licks', 'Grundlagen', 'Zum Mitspielen'];
-const FOLDER_FLAT = 12; // bis hierhin keine Unterordner, sondern kleine Überschriften
+const FOLDER_FLAT = 15; // bis hierhin keine Unterordner, sondern kleine Überschriften
 const FOLDER_IN = { 'Eigene Beats': 'Grooves', 'Schüler Beats': 'Grooves', 'Beat + Fill': 'Grooves', Build: 'Grooves', Rudiments: 'Technik', Technik: 'Technik', 'Noten lesen': 'Noten und Gehör', Lesen: 'Noten und Gehör', 'Gehörbildung': 'Noten und Gehör', Songform: 'Noten und Gehör' };
 const exSource = (e) => (/\(\d+ Fills, ([^)]+)\)/.exec(e.title || '') || [])[1] || '';
 let drumCourse = null; // Lektionen für den Ordner Kurs Drums, auch wenn gerade ein anderer Kurs offen ist
