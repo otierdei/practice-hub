@@ -9,6 +9,7 @@ import { SCHEMA } from './schema.js';
 import { newVapidKeys, sendPush } from './webpush.js';
 import { MISSION_SCHEMA, missionApi, missionDeleteStudentStatements } from './missions.js';
 import { ROADMAP_SCHEMA, cleanRoadmap } from './roadmap.js';
+import { countLeftovers, cleanLeftovers } from './leftovers.js';
 import { PROGRESS_SCHEMA, PUSH_SCHEMA, DEFAULT_PREFS, cleanPrefs, studentReminders, streakDays, berlinNow } from './progress.js';
 
 const DAY = 86400000;
@@ -1745,6 +1746,13 @@ async function route(env, req, path, body) {
     case '/api/t/mission/steps/reorder': return missions(s, who).stepsReorder(body);
     case '/api/t/mission/assign': return missions(s, who).assign(body);
     case '/api/t/mission/cancel': return missions(s, who).cancel(body);
+    case '/api/t/leftovers': return countLeftovers(s); // nur lesen
+    case '/api/t/leftovers/clean': {
+      const found = await countLeftovers(s);
+      if (body.confirm !== true || body.total !== found.total) throw new HttpError(409, 'Nicht bestätigt oder die Zahl hat sich geändert. Bitte neu zählen.');
+      if (!found.total) return { removed: 0, left: found };
+      return { removed: found.total, left: await cleanLeftovers(s, logRow(who, 'delete', 'leftovers', null, 'Reste gelöschter Schüler entfernt: ' + found.total)) };
+    }
     case '/api/t/feed': return { feed: await s.all('SELECT at, by_role, action, entity, summary FROM log ORDER BY at DESC LIMIT 60') };
   }
   throw new HttpError(404, 'Unbekannte Aktion.');

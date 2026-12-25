@@ -1955,3 +1955,41 @@ test('Link zu einer Hausaufgabe hinzufügen behält ihre Noten und Hinweise', as
   const nachher = await get();
   assert.match(nachher.url, /youtube/); assert.equal(nachher.notation, vorher.notation); assert.equal(nachher.exercise_notes, vorher.exercise_notes);
 });
+
+// ---------- Reste früher gelöschter Schüler (25.12.2026) ----------
+test('Reste gelöschter Schüler: zählen ändert nichts, entfernen nur mit Bestätigung, lebende Schüler bleiben unberührt', async () => {
+  const { LEFTOVER_RULES } = await import('../src/leftovers.js');
+  const w = await world(); const db = w.env.DB.raw;
+  const all = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((r) => r.name);
+  const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all();
+  const dump = () => Object.fromEntries(all.map((t) => [t, db.prepare(`SELECT * FROM ${t}`).all().map((r) => JSON.stringify(r)).sort()]));
+  // Jede Tabelle mit Schülerbezug hat eine Regel, auch künftige
+  const ruled = new Set(LEFTOVER_RULES.map((r) => r[1]));
+  for (const t of all) if (cols(t).some((c) => ['student_id', 'assignment_id', 'student_mission_id', 'access_id', 'beat_id'].includes(c.name))) assert.ok(ruled.has(t), 'Regel fehlt: ' + t);
+  assert.deepEqual((await w.call('/api/t/leftovers', {}, w.t)).data, { total: 0, parts: {} }, 'lebende Schüler zählen nie als Rest');
+  const before = dump();
+  // Alter Löschweg: Schüler weg, Zeilen und Namen bleiben
+  db.exec('PRAGMA foreign_keys = OFF');
+  let nr = 0;
+  for (const t of all) { const cs = cols(t); if (!cs.some((c) => c.name === 'student_id')) continue;
+    const use = cs.filter((c) => c.name === 'student_id' || c.pk || (c.notnull && c.dflt_value === null));
+    db.prepare(`INSERT INTO ${t} (${use.map((c) => c.name).join(', ')}) VALUES (${use.map(() => '?').join(', ')})`).run(...use.map((c) => (c.name === 'student_id' ? 'weg' : /INT/i.test(c.type) ? 900 + ++nr : 'alt-' + ++nr))); }
+  const lost = db.prepare("SELECT id FROM assignments WHERE student_id = 'weg'").get().id;
+  db.prepare('INSERT INTO assignment_parts (assignment_id, part_id) VALUES (?, ?)').run(lost, 'p');
+  const log = db.prepare('INSERT INTO log (at, by_role, action, entity, entity_id, summary) VALUES (?, ?, ?, ?, ?, ?)');
+  log.run('2026-01-01', 'teacher', 'lesson', 'lessons', 'fort', 'Stunde mit Zacharias'); log.run('2026-01-01', 'teacher', 'grant', 'song_editors', 'x', 'Zacharias darf Song'); log.run('2026-01-01', 'teacher', 'delete', 'students', 'weg', 'gelöscht');
+  const dirty = dump();
+  const c = (await w.call('/api/t/leftovers', {}, w.t)).data;
+  assert.ok(c.total > 25); assert.equal(c.parts.student_level, 1); assert.equal(c.parts['log: lessons'], 1); assert.equal(c.parts['log: song_editors'], 1); assert.ok(!JSON.stringify(c).includes('Zacharias'));
+  assert.equal((await w.call('/api/t/leftovers/clean', {}, w.t)).status, 409); assert.equal((await w.call('/api/t/leftovers/clean', { confirm: true, total: c.total + 1 }, w.t)).status, 409);
+  assert.equal((await w.call('/api/t/leftovers', {}, w.ta)).status, 403); assert.equal((await w.call('/api/t/leftovers/clean', { confirm: true, total: c.total }, w.ta)).status, 403);
+  assert.deepEqual(dump(), dirty, 'bis hier nichts verändert');
+  const r = await w.call('/api/t/leftovers/clean', { confirm: true, total: c.total }, w.t);
+  assert.equal(r.status, 200); assert.deepEqual(r.data.left, { total: 0, parts: {} });
+  const after = dump();
+  assert.ok(!JSON.stringify(after).includes('Zacharias'));
+  for (const t of all) if (!['log', 'song_part_history', 'devices'].includes(t)) assert.deepEqual(after[t], before[t], t);
+  for (const row of before.log) assert.ok(after.log.includes(row), 'Protokoll lebender Schüler bleibt');
+  for (const row of before.devices) assert.ok(after.devices.includes(row), 'Anmeldungen von Oti und lebenden Schülern bleiben');
+  assert.equal((await w.call('/api/home', {}, w.t)).status, 200); assert.equal((await w.call('/api/home', {}, w.ta)).status, 200);
+});
