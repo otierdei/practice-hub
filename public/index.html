@@ -155,7 +155,20 @@ textarea{min-height:80px;resize:vertical}
 .beats{flex-wrap:wrap}
 input[type=range]{accent-color:var(--ring);width:100%;min-height:32px}
 .lib-sub{border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px}
-.lib-sub>summary{cursor:pointer}
+.lib-sub>summary{cursor:pointer;min-height:36px}
+.lib-h{margin:12px 0 4px;font-size:.92rem;color:var(--muted);font-weight:600}
+.ep{position:relative}.ep-l{font-size:.88rem;color:var(--muted)}.ep-sel{position:absolute;left:0;bottom:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+.ep-top{display:flex;gap:8px}.ep-btn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ep-btn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep svg{flex:none;color:var(--muted)}
+.ep-x{width:48px;min-height:48px;border:0;border-radius:12px;background:var(--sunk);color:var(--ink);font-size:1.3rem;cursor:pointer}
+.ep-panel{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px}.ep-panel.hidden{display:none}
+.ep-list{max-height:min(52vh,430px);overflow-y:auto;overscroll-behavior:contain}
+.ep-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ep-row:last-child{border-bottom:0}.ep-row .t{flex:1;min-width:0;display:flex;flex-direction:column}.ep-row>.small{flex:none}.ep-flip{display:flex;transform:rotate(180deg)}
+.ep-back{position:sticky;top:0;background:var(--surface);z-index:1}
+.song-dir{border-bottom:1px solid var(--line)}.song-dir>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px}.song-dir>summary .lvl-group{margin:0;flex:1}.song-dir.sub{margin-left:14px}.song-dir:last-child{border-bottom:0}
+.fold-go{display:flex;color:var(--muted)}details[open]>summary>.fold-go{transform:rotate(90deg)}.song-dir>summary{list-style:none}.song-dir>summary::-webkit-details-marker{display:none}
+.lv-fold>summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;list-style:none}.lv-fold>summary::-webkit-details-marker{display:none}.lv-fold>summary h2{flex:1;display:flex;align-items:center;gap:10px}
 .clock-mini{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}
 .clock-mini b{font-size:1.05rem;font-variant-numeric:tabular-nums}
 .clock-mini .clock-state{font-size:.8rem;color:var(--muted);margin-left:2px}
@@ -417,11 +430,11 @@ html.pro{
 </head>
 <body>
 <div id="app"><div class="wrap"><p class="muted">Lädt …</p></div></div>
-<script src="notation.js?v=164"></script>
-<script src="guitar.js?v=164"></script>
-<script src="roadmap.js?v=164"></script>
-<script src="progress.js?v=164"></script>
-<script src="transpose.js?v=164"></script>
+<script src="notation.js?v=165"></script>
+<script src="guitar.js?v=165"></script>
+<script src="roadmap.js?v=165"></script>
+<script src="progress.js?v=165"></script>
+<script src="transpose.js?v=165"></script>
 <script>
 'use strict';
 // ---------- Grundlagen ----------
@@ -556,7 +569,7 @@ function selfAddView() {
   const ex = (S.selfEx || []).filter((e) => e.category === 'Backing Tracks' || isGt(e) === gt);
   return `<div class="wrap" style="max-width:640px"><div class="row between"><h1>Neue Übung</h1><button class="btn small" data-act="close">Abbrechen</button></div>
     <form id="selfAddForm" class="card">
-      <div class="field"><label for="sa_ex">Bibliothek</label><select id="sa_ex"><option value="">Keine</option>${ex.map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>
+      ${exPick('sa_ex', 'Bibliothek', ex)}
       <div class="field"><label for="sa_title">Eigener Titel</label><input id="sa_title" maxlength="300" placeholder="Linear Fills"></div>
       <div class="field"><label for="sa_url">Link</label><input id="sa_url" type="url" inputmode="url" placeholder="YouTube"></div>
       <div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:1"><label for="sa_bpm">Ziel BPM</label><input id="sa_bpm" inputmode="numeric" placeholder="100"></div><div class="field" style="flex:1"><label for="sa_min">Minuten</label><input id="sa_min" inputmode="numeric" value="10"></div></div>
@@ -723,7 +736,7 @@ function loginView() {
     </div></div>`;
 }
 
-// ph-v164: Wartende Sitzungen und die laufende Übung gehören einem Schüler, nicht dem Gerät (Geschwister, Mein Üben). sid = Schüler ID aus /api/home
+// ph-v165: Wartende Sitzungen und die laufende Übung gehören einem Schüler, nicht dem Gerät (Geschwister, Mein Üben). sid = Schüler ID aus /api/home
 const mySid = () => (S.data && S.data.student && S.data.student.id) || store.get('sid', null);
 const myOutbox = () => { const me = mySid(); return store.get('outbox', []).filter((x) => !x.sid || x.sid === me); };
 function pushOutbox(entry, r) { const ob = store.get('outbox', []); ob.push({ ...entry, sid: (r && r.sid) || mySid() }); store.set('outbox', ob); }
@@ -830,39 +843,114 @@ function currentStudent() {
   return list.find((s) => { const t = toMin(s.lesson_time); return t != null && n >= t - 10 && n < t + (s.lesson_minutes || 45); })
     || list.find((s) => (toMin(s.lesson_time) || 0) > n) || null;
 }
-// Bibliothek: Hauptkategorien, Suche, Kurs nach Lektionen
-const LIB_ORDER = ['Aufwärmen', 'Grooves', 'Eigene Beats', 'Fills', 'Beat + Fill', 'Rudiments', 'Technik', 'Build', 'Lesen', 'Worship Songs', 'Gitarre', 'Backing Tracks', 'Kurs'];
-const libMain = (e) => (/^Kurs L\d+/.test(e.category || '') ? 'Kurs' : e.category || 'Ohne Kategorie');
+// Ordner für Übungen (Otis Wunsch 25.12.2026): dieselbe Struktur in Bibliothek und Auswahl (Stunde, Kurs, Mission, Mein Space)
+const LIB_ORDER = ['Aufwärmen', 'Grooves', 'Fills', 'Technik', 'Noten und Gehör', 'Worship Songs', 'Gitarre', 'Backing Tracks', 'Kurs Drums'];
+const FOLDER_ORDER = ['Einsteiger', 'Mittel', 'Profi', 'Akkorde', 'Schlagmuster', 'Zahlensystem', 'Tonleitern', 'Licks', 'Grundlagen', 'Zum Mitspielen'];
+const FOLDER_FLAT = 12; // bis hierhin keine Unterordner, sondern kleine Überschriften
+const FOLDER_IN = { 'Eigene Beats': 'Grooves', 'Schüler Beats': 'Grooves', 'Beat + Fill': 'Grooves', Build: 'Grooves', Rudiments: 'Technik', Technik: 'Technik', 'Noten lesen': 'Noten und Gehör', Lesen: 'Noten und Gehör', 'Gehörbildung': 'Noten und Gehör', Songform: 'Noten und Gehör' };
+const exSource = (e) => (/\(\d+ Fills, ([^)]+)\)/.exec(e.title || '') || [])[1] || '';
+let drumCourse = null; // Lektionen für den Ordner Kurs Drums, auch wenn gerade ein anderer Kurs offen ist
+function courseWhere() {
+  if (S.course && S.course.course === 'drums') drumCourse = S.course;
+  const co = drumCourse || { levels: [], lessons: [] }, by = {};
+  for (const l of co.lessons) for (const it of l.items || []) if (it.kind === 'exercise' && !by[it.url]) by[it.url] = l;
+  return { co, by };
+}
+function libPath(e, w) {
+  const c = e.category || '', t = e.title || '';
+  if (/^Kurs L\d+/.test(c)) {
+    w = w || courseWhere(); const n = Number(c.replace(/\D/g, '')), l = w.by[e.id] || w.co.lessons.find((x) => x.num === n);
+    if (!l) return ['Kurs Drums', 'Lektion ' + n];
+    const lv = w.co.levels.find((x) => x.level === l.level);
+    return ['Kurs Drums', 'Level ' + l.level + (lv && lv.name ? ' · ' + lv.name : ''), 'Lektion ' + l.num + (l.title ? ' · ' + l.title : '')];
+  }
+  if (/^Fills /.test(c)) return ['Fills', c.slice(6), exSource(e)].filter(Boolean);
+  if (c === 'Gitarre Licks') return ['Gitarre', 'Licks', /^Brewster/.test(t) ? 'Lincoln Brewster' : /^Orbit/.test(t) ? 'Orbit Method' : ''].filter(Boolean);
+  if (c === 'Gitarre Tonleitern') return ['Gitarre', 'Tonleitern'];
+  if (c === 'Gitarre') return ['Gitarre', /^Zahlen/.test(t) ? 'Zahlensystem' : /^(Akkord|Powerchord)/.test(t) ? 'Akkorde' : /^Schlagmuster/.test(t) ? 'Schlagmuster' : /Pentatonik|Tonleiter/.test(t) ? 'Tonleitern' : /Backing|Playalong/i.test(t) ? 'Zum Mitspielen' : 'Grundlagen'];
+  if (c !== 'Backing Tracks' && window.Guitar && Guitar.parse(e.notation)) return ['Gitarre', c || 'Grundlagen'];
+  if (FOLDER_IN[c]) return FOLDER_IN[c] === c ? [c] : [FOLDER_IN[c], c];
+  return [c || 'Ohne Kategorie'];
+}
+const byFolder = (order) => (a, b) => ((order.indexOf(a.name) + 1) || 99) - ((order.indexOf(b.name) + 1) || 99) || a.name.localeCompare(b.name, 'de', { numeric: true });
+function libTree(ex) {
+  const w = courseWhere(), mk = (name, path) => ({ name, path, n: 0, sub: {}, items: [] }), root = mk('', []);
+  for (const e of ex) { let k = root; k.n++; for (const f of libPath(e, w)) { k = k.sub[f] = k.sub[f] || mk(f, k.path.concat(f)); k.n++; } k.items.push(e); }
+  const sort = (k, d) => { k.items.sort((a, b) => a.title.localeCompare(b.title, 'de', { numeric: true })); k.dirs = Object.values(k.sub).sort(byFolder(d ? FOLDER_ORDER : LIB_ORDER)); k.dirs.forEach((x) => sort(x, d + 1)); if (d && k.dirs.length === 1 && !k.items.length) { k.items = k.dirs[0].items; k.dirs = k.dirs[0].dirs; } return k; }; // einzelner Unterordner: Ebene sparen
+  return sort(root, 0);
+}
+const libMain = (e) => libPath(e)[0];
 function libMatch(e, q) { if (!q) return true; const h = [e.title, e.category, e.notes, e.book_ref].join(' ').toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => h.includes(w)); }
-function libMains(ex) { const set = [...new Set(ex.map(libMain))]; return set.sort((a, b) => ((LIB_ORDER.indexOf(a) + 1) || 99) - ((LIB_ORDER.indexOf(b) + 1) || 99) || a.localeCompare(b, 'de')); }
 function libCatsHTML(ex) {
-  const hits = ex.filter((e) => libMatch(e, S.libQ)); const cur = S.libCat || '';
-  return [`<button type="button" class="chip" data-act="libCat" data-v="" aria-pressed="${!cur}">Alle ${hits.length}</button>`].concat(libMains(ex).map((m) => { const n = hits.filter((e) => libMain(e) === m).length; return `<button type="button" class="chip" data-act="libCat" data-v="${esc(m)}" aria-pressed="${cur === m}" ${n ? '' : 'disabled'}>${esc(m)} ${n}</button>`; })).join('');
+  const cur = S.libCat || '', all = libTree(ex), hits = {}; let n = 0;
+  for (const e of ex) if (libMatch(e, S.libQ)) { n++; const m = libMain(e); hits[m] = (hits[m] || 0) + 1; }
+  return [`<button type="button" class="chip" data-act="libCat" data-v="" aria-pressed="${!cur}">Alle ${n}</button>`].concat(all.dirs.map(({ name: m }) => `<button type="button" class="chip" data-act="libCat" data-v="${esc(m)}" aria-pressed="${cur === m}" ${hits[m] ? '' : 'disabled'}>${esc(m)} ${hits[m] || 0}</button>`)).join('');
 }
 function libItem(e) { return `<div class="item" style="flex-direction:column;align-items:stretch"><button class="link t" data-act="editExercise" data-id="${e.id}"><b>${esc(e.title)}</b><br><span class="muted small">${esc(sourceLabel(e))}${e.target_bpm ? ' · Ziel ' + e.target_bpm + ' BPM' : ''}</span></button>${notationPreview(e.notation, e.title)}</div>`; }
+const libItems = (l) => (l.length ? `<div class="list">${l.map(libItem).join('')}</div>` : '');
+function libBody(k, open) {
+  if (k.n <= FOLDER_FLAT) return libItems(k.items) + k.dirs.map((d) => `<h4 class="lib-h">${esc(d.name)}</h4>${libItems(d.items)}${d.dirs.map((x) => libItems(x.items)).join('')}`).join('');
+  return k.dirs.map((d) => { const key = d.path.join(' / '); return `<details class="lib-sub" ${open || (S.libOpen || []).includes(key) ? 'open' : ''} data-lib="${esc(key)}"><summary><b>${esc(d.name)}</b> <span class="small muted">${d.n}</span></summary>${libBody(d, open)}</details>`; }).join('') + libItems(k.items);
+}
 function libListHTML(ex) {
   const q = S.libQ || '', hits = ex.filter((e) => libMatch(e, q) && (!S.libCat || libMain(e) === S.libCat));
   if (!hits.length) return `<div class="empty">Nichts gefunden${q ? ' für „' + esc(q) + '“' : ''}.</div>`;
-  const open = !!(q || S.libCat);
-  return libMains(hits).map((m) => {
-    const list = hits.filter((e) => libMain(e) === m).sort((a, b) => a.title.localeCompare(b.title, 'de', { numeric: true }));
-    let body;
-    if (m === 'Kurs') {
-      // Kurs nach Level (Starter bis Worship Ready), darin Lektionen mit Titel. Zuordnung aus dem Kurs selbst.
-      const co = S.course || { levels: [], lessons: [] }, where = {};
-      for (const l of co.lessons) for (const it of l.items || []) if (it.kind === 'exercise' && !where[it.url]) where[it.url] = l;
-      const lessonOf = (e) => where[e.id] || co.lessons.find((l) => 'Kurs L' + l.num === e.category) || { num: Number(String(e.category).replace(/\D/g, '')) || 0, title: '', level: 0 };
-      const groups = {}; for (const e of list) { const l = lessonOf(e); ((groups[l.level] = groups[l.level] || {})[l.num] = groups[l.level][l.num] || { l, items: [] }).items.push(e); }
-      body = Object.keys(groups).map(Number).sort((x, y) => (x || 99) - (y || 99)).map((lv) => {
-        const name = (co.levels.find((x) => x.level === lv) || {}).name; const les = Object.values(groups[lv]).sort((x, y) => x.l.num - y.l.num);
-        const n = les.reduce((t, g) => t + g.items.length, 0), key = 'Kurs ' + lv;
-        return `<details class="lib-sub" ${open || (S.libOpen || []).includes(key) ? 'open' : ''} data-lib="${esc(key)}"><summary><b>${lv ? 'Level ' + lv + (name ? ' · ' + esc(name) : '') : 'Ohne Level'}</b> <span class="small muted">${n}</span></summary>
-          ${les.map((g) => `<h4 style="margin:12px 0 0">Lektion ${g.l.num}${g.l.title ? ' · ' + esc(g.l.title) : ''}</h4><div class="list">${g.items.map(libItem).join('')}</div>`).join('')}</details>`;
-      }).join('');
-    } else body = `<div class="list">${list.map(libItem).join('')}</div>`;
-    return `<details class="card" ${open || (S.libOpen || []).includes(m) ? 'open' : ''} data-lib="${esc(m)}"><summary><h3 style="display:inline">${esc(m)}</h3> <span class="small muted">${list.length}</span></summary>${body}</details>`;
-  }).join('');
+  // Suche öffnet alles, eine gewählte Kategorie nur sich selbst (ihre Unterordner bleiben zu)
+  return libTree(hits).dirs.map((d) => `<details class="card" ${q || S.libCat || (S.libOpen || []).includes(d.name) ? 'open' : ''} data-lib="${esc(d.name)}"><summary><h3 style="display:inline">${esc(d.name)}</h3> <span class="small muted">${d.n}</span></summary>${libBody(d, !!q)}</details>`).join('');
 }
+// Übung wählen: Ordner statt einer langen Liste. Das Auswahlfeld bleibt unsichtbar die Quelle für Wert und change.
+const ICON_DIR = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const ICON_GO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const epPool = () => (S.self ? S.selfEx : S.exercises) || [];
+function exPick(id, label, list) {
+  return `<div class="field ep" data-ep-for="${id}"><span id="${id}_l" class="ep-l">${label}</span><select id="${id}" class="ep-sel" tabindex="-1" aria-hidden="true"><option value="">Keine</option>${list.map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select>
+    <div class="ep-top"><button type="button" class="ep-btn" id="${id}_b" data-ep="toggle" aria-expanded="false" aria-labelledby="${id}_l ${id}_b">${ICON_DIR}<span>Wählen</span></button><button type="button" class="ep-x hidden" data-ep="clear" aria-label="Auswahl entfernen">×</button></div><div class="ep-panel hidden"></div></div>`;
+}
+const epEx = (box) => { const ids = new Set([...$('select', box).options].map((o) => o.value)); return epPool().filter((e) => ids.has(e.id)); };
+function epItem(e, path) { const src = exSource(e), t = src && path.includes(src) ? e.title.replace(/ \(\d+ Fills, [^)]+\)/, '') : e.title; return `<button type="button" class="ep-row" data-ep="pick" data-id="${e.id}"><span class="t">${esc(t)}</span>${e.target_bpm ? `<span class="small muted">${e.target_bpm} BPM</span>` : ''}</button>`; }
+function epListHTML(box) {
+  const ex = epEx(box), q = ($('.ep-q', box) || {}).value || '';
+  if (q.trim()) {
+    const hits = ex.filter((e) => libMatch(e, q)).sort((a, b) => a.title.localeCompare(b.title, 'de', { numeric: true })), w = courseWhere();
+    return hits.length ? hits.slice(0, 40).map((e) => `<button type="button" class="ep-row" data-ep="pick" data-id="${e.id}"><span class="t">${esc(e.title)}<span class="small muted">${esc(libPath(e, w).join(' › '))}</span></span></button>`).join('') + (hits.length > 40 ? '<p class="small muted">Mehr Treffer: Suche genauer</p>' : '') : '<p class="muted">Nichts gefunden</p>';
+  }
+  let k = libTree(ex); const top = k.dirs.length === 1 && !k.items.length ? 1 : 0; // nur ein Hauptordner (reine Gitarrenschüler): gleich hinein
+  if (top) k = k.dirs[0];
+  for (const f of (S.epPath || []).slice(top)) { const d = k.dirs.find((x) => x.name === f); if (!d) break; k = d; }
+  if (top && S.epPath && S.epPath[0] !== k.path[0]) S.epPath = k.path;
+  const back = k.path.length > top ? `<button type="button" class="ep-row ep-back" data-ep="back"><span class="ep-flip">${ICON_GO}</span><span class="t"><b>${esc(k.path[k.path.length - 1])}</b>${k.path.length > 1 ? `<span class="small muted">${esc(k.path.slice(0, -1).join(' › '))}</span>` : ''}</span></button>` : '';
+  if (k.path.length && k.n <= FOLDER_FLAT) return back + k.items.map((e) => epItem(e, k.path)).join('') + k.dirs.map((d) => `<h4 class="lib-h">${esc(d.name)}</h4>` + d.items.concat(d.dirs.flatMap((x) => x.items)).map((e) => epItem(e, k.path)).join('')).join('');
+  return back + k.dirs.map((d) => `<button type="button" class="ep-row" data-ep="dir" data-v="${esc(d.name)}">${ICON_DIR}<span class="t">${esc(d.name)}</span><span class="small muted">${d.n}</span>${ICON_GO}</button>`).join('') + k.items.map((e) => epItem(e, k.path)).join('');
+}
+const epPath = (box) => { const k = libTree(epEx(box)); return k.dirs.length === 1 && !(S.epPath || []).length ? [k.dirs[0].name] : (S.epPath || []); };
+function epDraw(box) { const l = $('.ep-list', box); if (l) { l.innerHTML = epListHTML(box); l.scrollTop = 0; } }
+function epOpen(box, on) {
+  const p = $('.ep-panel', box); p.classList.toggle('hidden', !on); $('.ep-btn', box).setAttribute('aria-expanded', String(on));
+  if (!on) { p.innerHTML = ''; return; }
+  p.innerHTML = '<input type="search" class="ep-q" placeholder="Suchen" aria-label="Übung suchen" autocomplete="off"><div class="ep-list"></div>';
+  // Letzten Ordner merken: praktisch, wenn mehrere Übungen aus demselben Ordner kommen
+  const path = []; let k = libTree(epEx(box)); for (const f of S.epPath || []) { const d = k.dirs.find((x) => x.name === f); if (!d) break; path.push(f); k = d; } S.epPath = path; epDraw(box);
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-ep]'); if (!b) return; const box = b.closest('.ep'), sel = $('select', box), a = b.dataset.ep;
+  const set = (v) => { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); };
+  if (a === 'toggle') return epOpen(box, b.getAttribute('aria-expanded') !== 'true');
+  if (a === 'clear') { set(''); $('.ep-btn', box).focus(); return; }
+  if (a === 'pick') { epOpen(box, false); set(b.dataset.id); $('.ep-btn', box).focus(); return; }
+  S.epPath = a === 'dir' ? epPath(box).concat(b.dataset.v) : epPath(box).slice(0, -1);
+  epDraw(box); const f = $('.ep-list button', box); if (f) f.focus({ preventScroll: true });
+});
+document.addEventListener('change', (ev) => {
+  if (!ev.target.classList || !ev.target.classList.contains('ep-sel')) return;
+  const box = ev.target.closest('.ep'), e = epPool().find((x) => x.id === ev.target.value);
+  $('.ep-btn span', box).textContent = e ? e.title : 'Wählen'; $('.ep-x', box).classList.toggle('hidden', !e);
+});
+document.addEventListener('input', (ev) => { if (ev.target.classList && ev.target.classList.contains('ep-q')) epDraw(ev.target.closest('.ep')); });
+document.addEventListener('keydown', (ev) => {
+  const box = ev.target.closest && ev.target.closest('.ep'); if (!box) return;
+  if (ev.key === 'Escape' && !$('.ep-panel', box).classList.contains('hidden')) { ev.stopPropagation(); epOpen(box, false); $('.ep-btn', box).focus(); }
+  if (ev.key === 'Enter' && ev.target.classList.contains('ep-q')) { ev.preventDefault(); const h = box.querySelectorAll('[data-ep=pick]'); if (ev.target.value.trim() && h.length === 1) h[0].click(); }
+});
 function libRefresh() { const ex = S.exercises || []; const l = $('#libList'), c = $('#libCats'); if (l) l.innerHTML = libListHTML(ex); if (c) c.innerHTML = libCatsHTML(ex); }
 document.addEventListener('input', (ev) => {
   if (ev.target.id !== 'stuQ') return; const q = ev.target.value.trim().toLowerCase(); let n = 0;
@@ -1509,7 +1597,7 @@ function lessonView() {
   const gOnly = isGuitarOnly(st);
   const isGtEx = (e) => e.category === 'Gitarre' || !!(window.Guitar && Guitar.parse(e.notation));
   // Gitarrenschüler nur Gitarre und Backing Tracks, Schlagzeugschüler keine Gitarren Übungen, beide Instrumente alles
-  const exOpts = (S.exercises || []).filter((e) => isDual(st) ? true : gOnly ? isGtEx(e) || e.category === 'Backing Tracks' : !isGtEx(e)).map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('');
+  const exList = (S.exercises || []).filter((e) => isDual(st) ? true : gOnly ? isGtEx(e) || e.category === 'Backing Tracks' : !isGtEx(e));
   return `<div class="wrap">
     <header class="lh"><button class="btn small" data-act="closeLesson">Schließen</button><div class="lh-n"><h1>${esc(st.first_name)}</h1>${levelBadgeHTML(f)}</div>
       ${lessonClock() ? `<div class="lh-c"><b id="lessonClock">${lessonClock()}</b><span class="small muted">von ${st.lesson_minutes || 45} Minuten</span></div>` : ''}
@@ -1528,7 +1616,7 @@ function lessonView() {
             ${(() => { const ls = levelSongs(f, true); if (!ls) return '<p class="small muted" id="a_lvlHint">Ohne Level: alle Songs</p>'; return `<p class="small muted row" id="a_lvlHint" style="gap:8px;align-items:center">${S.allSongs ? 'Alle Songs' : `${ls.length} passende Songs`} <button type="button" class="btn small" data-act="allSongs">${S.allSongs ? 'Nur passende' : 'Alle zeigen'}</button></p>`; })()}
             ${doneSongsHTML(S.file)}
             <div id="a_partBox"></div>
-            <div class="field"><label for="a_ex">Übung</label><select id="a_ex"><option value="">Keine</option>${exOpts}</select></div>
+            ${exPick('a_ex', 'Übung', exList)}
             <div id="a_preview"></div>
             ${gOnly ? (S.gt && S.gt.lg ? `<div class="col" style="gap:8px"><b>Neue Gitarren Übung</b>${Guitar.editorHTML(S.gt.lg, 'lg', S.gtSel)}<label class="row" style="gap:8px"><input type="checkbox" id="a_lib" style="width:22px;min-height:22px"> Auch in meine Bibliothek</label><button type="button" class="btn small" data-act="lessonGuitarOff">Verwerfen</button></div>` : '<button type="button" class="btn small" data-act="lessonGuitar">Akkorde, Schlagmuster oder Tabs schreiben</button>') :
             S.nt && S.nt.lb ? `<div class="col" style="gap:8px"><b>Neuer Beat</b>${DrumNotation.editorHTML(S.nt.lb, 'lb')}<label class="row" style="gap:8px"><input type="checkbox" id="a_lib" style="width:22px;min-height:22px"> Auch in meine Bibliothek</label><button type="button" class="btn small" data-act="lessonBeatOff">Beat verwerfen</button></div>` : '<button type="button" class="btn small" data-act="lessonBeat">Beat schreiben</button>'}
@@ -1885,6 +1973,7 @@ function levelSongsCard(c, lv, mode) {
 }
 function lsSongDatalist() { return S.songs ? `<datalist id="lsSongList">${S.songs.songs.map((x) => `<option value="${esc(x.title)}"></option>`).join('')}</datalist>` : ''; }
 function lvProgressText(lv) { return lv.done + ' von ' + lv.total + ' Lektionen' + (lv.songs_total ? ' · ' + lv.songs_done + ' von ' + lv.songs_total + ' Liedern' : ''); }
+document.addEventListener('toggle', (ev) => { const k = ev.target.dataset && ev.target.dataset.cv; if (k == null) return; const o = ev.target.open, set = (l, on) => (l || []).filter((x) => x !== k).concat(on ? [k] : []); S.cvOpen = set(S.cvOpen, o); S.cvShut = set(S.cvShut, !o); }, true);
 function courseView() {
   const c = courseOf(); if (!c) return '';
   const teacher = S.role === 'teacher';
@@ -1893,10 +1982,12 @@ function courseView() {
     <div class="row between"><button class="btn small" data-act="courseBack">Zurück</button>${c.level ? `<span class="pill">Level ${c.level.level} · ${esc(c.level.name)}</span>` : ''}</div>
     <h1>${teacher && S.fileCourseOpen ? esc(S.file.student.first_name) + 's Weg' : teacher ? COURSE_NAMES[c.course] || 'Kurs' : 'Dein Weg'}</h1>
     ${courseSwitch(c)}
-    ${c.levels.length ? c.levels.map((lv) => { const ls = c.lessons.filter((l) => l.level === lv.level); return `<section class="col"><h2 class="lv-head"><span class="lv-badge small-badge">${lv.level}</span>${esc(lv.name)}</h2>
+    ${c.levels.length ? c.levels.map((lv) => { const ls = c.lessons.filter((l) => l.level === lv.level); const fold = teacher && c.lessons.length > FOLDER_FLAT, key = c.course + ' ' + lv.level, head = `<span class="lv-badge small-badge">${lv.level}</span>${esc(lv.name)}`;
+      const isOpen = (S.cvOpen || []).includes(key) || (S.fileCourseOpen && c.level && c.level.level === lv.level && !(S.cvShut || []).includes(key));
+      return `${fold ? `<details class="col lv-fold" data-cv="${esc(key)}" ${isOpen ? 'open' : ''}><summary class="lv-head"><h2>${head}</h2><span class="small muted">${ls.length}</span><span class="fold-go">${ICON_GO}</span></summary>` : `<section class="col"><h2 class="lv-head">${head}</h2>`}
       <section class="card"><div class="list">${ls.map((l) => `<div class="item"><span class="lesson-dot ${st(l) || ''}" aria-label="${st(l) === 'fertig' ? 'geschafft' : st(l) === 'offen' ? 'aufgegeben' : 'noch nicht dran'}">${st(l) === 'fertig' ? '✓' : l.num}</span><button class="t song-open" data-act="courseLesson" data-id="${l.id}"><b>${esc(l.title)}</b><span class="small muted">${lessonSummary(l)}${st(l) === 'offen' ? ' · Hausaufgabe' : ''}</span></button>
         ${teacher && S.fileCourseOpen ? `<button class="btn small" data-act="lessonState" data-id="${l.id}">${st(l) === 'fertig' ? 'Zurücksetzen' : st(l) === 'offen' ? 'Geschafft' : 'Aufgeben'}</button>` : ''}</div>`).join('')}${!ls.length ? '<div class="item"><span class="small muted">Noch keine Lektion</span></div>' : ''}</div>${teacher && !S.fileCourseOpen ? `<button class="btn small" data-act="clAdd" data-level="${lv.level}" style="margin-top:10px">Lektion hinzufügen</button>` : ''}</section>
-      ${levelSongsCard(c, lv, teacher && !S.fileCourseOpen ? 'lib' : teacher ? 'file' : 'student')}</section>`; }).join('') : '<div class="empty">Der Kurs ist noch leer.</div>'}
+      ${levelSongsCard(c, lv, teacher && !S.fileCourseOpen ? 'lib' : teacher ? 'file' : 'student')}${fold ? '</details>' : '</section>'}`; }).join('') : '<div class="empty">Der Kurs ist noch leer.</div>'}
     ${c.levels.some((lv) => (lv.songs || []).length) || (teacher && !S.fileCourseOpen) ? `<p class="small muted">${LS_RULE}</p>` : ''}${teacher && !S.fileCourseOpen ? lsSongDatalist() : ''}
     ${teacher && !S.fileCourseOpen ? `<form id="levelAddForm" class="card row" style="gap:8px;align-items:flex-end"><div class="field" style="flex:1;min-width:180px"><label for="lv_name">Neues Level</label><input id="lv_name" maxlength="80" placeholder="z. B. Fortgeschritten"></div><button class="btn small" type="submit">Level anlegen</button></form>` : ''}
   </div>`;
@@ -1930,7 +2021,7 @@ function courseLessonView() {
     ${S.role === 'student' ? '<button class="btn primary block" data-act="practiceFree">Jetzt üben</button>' : ''}
     ${teacher ? `<form id="itemForm" class="card col"><b>Inhalt hinzufügen</b>
       <div class="row" style="gap:6px">${[['video', 'Video'], ['exercise', 'Übung mit Noten'], ['song', 'Song'], ['text', 'Text'], ['material', 'Meine Unterlage']].map(([k, n]) => `<button type="button" class="chip" data-act="itemKind" data-v="${k}" aria-pressed="${(S.itemKind || 'video') === k}">${n}</button>`).join('')}</div>
-      ${(S.itemKind || 'video') === 'exercise' ? `<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="exNewLesson" data-v="drums">Neuen Beat schreiben</button><button type="button" class="btn small" data-act="exNewLesson" data-v="guitar">Neue Gitarren Tabs</button></div><div class="field"><label for="it_ex">Oder Übung aus der Bibliothek</label><select id="it_ex">${(S.exercises || []).map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>` : ''}
+      ${(S.itemKind || 'video') === 'exercise' ? `<div class="row" style="gap:6px"><button type="button" class="btn small" data-act="exNewLesson" data-v="drums">Neuen Beat schreiben</button><button type="button" class="btn small" data-act="exNewLesson" data-v="guitar">Neue Gitarren Tabs</button></div>${exPick('it_ex', 'Oder aus der Bibliothek', S.exercises || [])}` : ''}
       <div class="field" ${(S.itemKind || 'video') === 'exercise' ? 'hidden' : ''}><label for="it_title">${(S.itemKind || 'video') === 'song' ? 'Songtitel (wie im Lieder Ordner)' : (S.itemKind || 'video') === 'text' ? 'Text' : (S.itemKind || 'video') === 'material' ? 'Datei oder Buch (nur für dich sichtbar)' : 'Titel'}</label><input id="it_title" maxlength="160"></div>
       ${(S.itemKind || 'video') === 'video' ? '<div class="field"><label for="it_url">YouTube Link</label><input id="it_url" type="url" inputmode="url" placeholder="Link einfügen"></div>' : ''}
       <div class="field"><label for="it_notes">Hinweis (optional)</label><input id="it_notes" maxlength="500"></div>
@@ -2053,7 +2144,7 @@ function missionEditView() {
       ${k === 'part' || k === 'song' ? `<div class="field"><label for="ms_song">Song</label><input id="ms_song" list="ms_songs" autocomplete="off" placeholder="Songtitel tippen" value="${esc(S.msSongTitle || '')}"><datalist id="ms_songs">${songs.map((x) => `<option value="${esc(x.title)}">`).join('')}</datalist></div>` : ''}
       ${k === 'part' ? `<div id="ms_partBox">${msPartsHTML()}</div>${tempo}` : ''}
       ${k === 'song' ? `<div class="row" style="flex-wrap:nowrap"><div class="field" style="flex:2"><label for="ms_ver">Version</label><input id="ms_ver" maxlength="40" value="${m.instrument === 'guitar' ? 'Playthrough' : 'Original'}"></div><div class="field" style="flex:1"><label for="ms_min">Min am Tag</label><input id="ms_min" inputmode="numeric" value="10"></div></div>` : ''}
-      ${k === 'exercise' ? (exs.length ? `<div class="field"><label for="ms_ex">Übung aus der Bibliothek</label><select id="ms_ex">${exs.map((e) => `<option value="${e.id}">${esc((e.category ? e.category + ': ' : '') + e.title)}</option>`).join('')}</select></div>${tempo}` : '<p class="small muted">Keine passende Übung in der Bibliothek.</p>') : ''}
+      ${k === 'exercise' ? (exs.length ? `${exPick('ms_ex', 'Übung', exs)}${tempo}` : '<p class="small muted">Keine passende Übung in der Bibliothek.</p>') : ''}
       ${k === 'text' ? `<div class="field"><label for="ms_text">Aufgabe</label><input id="ms_text" maxlength="300" placeholder="z. B. Übergang Strophe in den Refrain mit Fill"></div><div class="field"><label for="ms_url">Link (optional)</label><input id="ms_url" type="url" inputmode="url" placeholder="YouTube Link einfügen"></div>${tempo}` : ''}
       <button class="btn primary" type="submit">Schritt hinzufügen</button></form>
     <section class="card col" style="gap:10px"><b>Aufgeben</b>${m.steps.length ? (studs.length ? `<div class="row" style="gap:6px">${studs.map((st) => `<button type="button" class="chip" data-act="msWho" data-id="${st.id}" aria-pressed="${!!(S.msWho || {})[st.id]}">${esc(st.first_name)}</button>`).join('')}</div><button class="btn primary" data-act="msAssign">An ${Object.values(S.msWho || {}).filter(Boolean).length || 'ausgewählte'} Schüler aufgeben</button>` : '<p class="small muted">Kein aktiver Schüler mit diesem Instrument.</p>') : '<p class="small muted">Erst Schritte hinzufügen.</p>'}
@@ -2105,6 +2196,19 @@ function songRow(x, mine) {
   return `<div class="item song-row"><button class="t song-open" data-act="song" data-id="${esc(x.id)}"><b>${vidMark(x)}${esc(x.title)}</b><span class="muted small">${esc(songMeta(x)) || (x.lang === 'en' ? 'Englisch' : 'Deutsch')}</span></button>
     ${S.role === 'student' ? `<button class="iconbtn add ${mine ? 'on' : ''}" data-act="mySong" data-id="${esc(x.id)}" aria-pressed="${mine}" aria-label="${mine ? 'Aus meiner Setlist nehmen' : 'Zu meiner Setlist'}">${mine ? '✓' : '+'}</button>` : ''}</div>`;
 }
+// Lehrer: Songs in Ordnern (Otis Wunsch 25.12.2026), Startansicht nach Level. Songs ohne Level nach Anfangsbuchstaben.
+const songLvlNow = () => (S.songLvl == null ? (S.role === 'teacher' && !S.preview ? 'sort' : '') : S.songLvl);
+const ABC = ['A bis C', 'D bis F', 'G bis I', 'J bis L', 'M bis O', 'P bis S', 'T bis V', 'W bis Z'];
+const abcOf = (t) => { const c = (slugify(t).normalize('NFD').match(/[a-z]/) || [''])[0]; return ABC.find((r) => c >= r[0].toLowerCase() && c <= r[6].toLowerCase()) || 'Andere'; };
+function songFolders(list, found, row) {
+  if (!list.length) return '<p class="muted">Kein Song gefunden.</p>';
+  const open = found || list.length <= FOLDER_FLAT, is = (k) => (open || (S.songOpen || []).includes(k) ? 'open' : '');
+  const dir = (k, name, n, body, cls) => `<details class="${cls}" ${is(k)} data-songdir="${esc(k)}"><summary><span class="lvl-group">${esc(name)}</span><span class="muted small">${n}</span><span class="fold-go">${ICON_GO}</span></summary>${body}</details>`;
+  const none = list.filter((x) => !x.level), abc = ABC.concat('Andere').map((r) => [r, none.filter((x) => abcOf(x.title) === r)]).filter(([, g]) => g.length);
+  return LVL.map((l) => [l, list.filter((x) => x.level === l)]).filter(([, g]) => g.length).map(([l, g]) => dir(l, lvlLabel(l), g.length, g.map(row).join(''), 'song-dir')).join('')
+    + (none.length ? dir('ohne', 'Ohne Level', none.length, none.length > 40 ? abc.map(([r, g]) => dir('ohne ' + r, r, g.length, g.map(row).join(''), 'song-dir sub')).join('') : none.map(row).join(''), 'song-dir') : '');
+}
+document.addEventListener('toggle', (ev) => { const k = ev.target.dataset && ev.target.dataset.songdir; if (k == null || S.songQ) return; S.songOpen = (S.songOpen || []).filter((x) => x !== k).concat(ev.target.open ? [k] : []); }, true);
 function songResults() {
   const sg = S.songs; if (!sg) return '';
   const q = slugify(S.songQ || ''), lang = S.songLang || '';
@@ -2112,7 +2216,8 @@ function songResults() {
   let list = sg.songs.filter((x) => (lang === 'unterricht' ? x.teach && (!S.songKind || x.kind === S.songKind) : !lang || x.lang === lang) && (!q || slugify(x.title).includes(q)));
   if (S.songVideos) list = list.filter((x) => x.parts);
   // Songs nach Level (ph-v146, Otis Wunsch 30.11.2026): ein Level filtern oder alle nach Level gruppiert
-  const lv = S.songLvl || '';
+  const lv = songLvlNow();
+  if (lv === 'sort' && S.role === 'teacher') return songFolders(list, !!q, (x) => songRow(x, sg.mine.includes(x.id)));
   if (lv === 'sort') {
     const groups = LVL.map((l) => [l, list.filter((x) => x.level === l)]).filter(([, g]) => g.length);
     return groups.length ? groups.map(([l, g]) => `<h3 class="lvl-group">${esc(lvlLabel(l))} <span class="muted small">(${g.length})</span></h3>` + g.map((x) => songRow(x, sg.mine.includes(x.id))).join('')).join('') : '<p class="muted">Kein Song mit Level gefunden.</p>';
@@ -2136,7 +2241,7 @@ function songsTab(teacher) {
     <section class="col"><h2>Alle Songs <span class="muted small">(${sg.songs.length})</span></h2>${vidLegend()}
       <input id="songQ" type="search" placeholder="Song suchen" value="${esc(S.songQ || '')}" autocomplete="off">
       <div class="row" style="gap:6px">${[['', 'Alle'], ['de', 'Deutsch'], ['en', 'Englisch'], ['unterricht', 'Unterricht']].map(([v, l]) => `<button class="chip" data-act="songLang" data-v="${v}" aria-pressed="${(S.songLang || '') === v}">${l}</button>`).join('')}<button class="chip" data-act="songVideos" aria-pressed="${!!S.songVideos}">Mit Videos</button></div>
-      <div class="row" style="gap:6px" role="group" aria-label="Level">${[['', 'Alle Level'], ['sort', 'Nach Level']].concat(LVL.filter((l) => sg.songs.some((x) => x.level === l)).map((l) => [l, 'Level ' + l])).map(([v, l]) => `<button class="chip" data-act="songLvl" data-v="${v}" aria-pressed="${(S.songLvl || '') === v}">${l}${v && v !== 'sort' ? ` <span class="muted">(${sg.songs.filter((x) => x.level === v).length})</span>` : ''}</button>`).join('')}</div>
+      <div class="row" style="gap:6px" role="group" aria-label="Level">${[['', 'Alle Level'], ['sort', 'Nach Level']].concat(LVL.filter((l) => sg.songs.some((x) => x.level === l)).map((l) => [l, 'Level ' + l])).map(([v, l]) => `<button class="chip" data-act="songLvl" data-v="${v}" aria-pressed="${songLvlNow() === v}">${l}${v && v !== 'sort' ? ` <span class="muted">(${sg.songs.filter((x) => x.level === v).length})</span>` : ''}</button>`).join('')}</div>
       ${S.songLang === 'unterricht' ? `<div class="row" style="gap:6px">${[['', 'Alle Unterrichtssongs'], ['worship', 'Worship'], ['jazz', 'Jazz Einstieg'], ['andere', 'Andere']].map(([v, l]) => `<button class="chip" data-act="songKind" data-v="${v}" aria-pressed="${(S.songKind || '') === v}">${l} <span class="muted">${sg.songs.filter((x) => x.teach && (!v || x.kind === v)).length}</span></button>`).join('')}</div>` : ''}
       <section class="card"><div class="list" id="songList">${songResults()}</div></section>
       ${teacher && S.songLang === 'unterricht' ? songSuggestBox() + rmPlaylistBox() : ''}</section>`;
@@ -3970,7 +4075,7 @@ document.addEventListener('submit', async (ev) => {
       const data = Object.fromEntries(new FormData(f)); if (!data.id) delete data.id;
       for (const k of Object.keys(data)) if (k.startsWith('nt_')) delete data[k];
       data.notation = S.gt && S.gt.gx ? S.gt.gx : S.nt && S.nt.ex ? S.nt.ex : null; DrumNotation.stop(); Guitar.stop();
-      const saved = await api('/api/t/exercise/save', data); S.exercises = (await api('/api/t/exercises')).exercises; S.libOpen = (S.libOpen || []).concat(libMain({ category: data.category }));
+      const saved = await api('/api/t/exercise/save', data); S.exercises = (await api('/api/t/exercises')).exercises; S.libOpen = (S.libOpen || []).concat(libPath({ category: data.category, title: data.title }).map((x, i, l) => l.slice(0, i + 1).join(' / ')));
       if (S.exBack) { const b = S.exBack; S.exBack = null; if (b.attach) await api('/api/t/course/item/save', { lesson_id: b.lesson, kind: 'exercise', exercise_id: saved.id, title: data.title }); await reloadCourse(); S.lessonId = b.lesson; openOverlay(courseLessonView); toast(b.attach ? 'Gespeichert und an die Lektion gehängt' : 'Gespeichert'); }
       else { closeOverlay(); toast('Gespeichert'); }
     } else if (fid === 'assignForm') {
@@ -4009,6 +4114,7 @@ document.addEventListener('submit', async (ev) => {
       const kind = S.itemKind || 'video'; let title = $('#it_title').value.trim();
       const exId = kind === 'exercise' && $('#it_ex') ? $('#it_ex').value : null;
       if (exId) title = (S.exercises.find((e) => e.id === exId) || {}).title || 'Übung';
+      if (kind === 'exercise' && !exId) { toast('Wähle eine Übung.'); return; }
       if (!title) { toast('Titel fehlt'); return; }
       await api('/api/t/course/item/save', { lesson_id: S.lessonId, kind, title, exercise_id: exId, song_title: kind === 'song' ? title : null, url: $('#it_url') ? $('#it_url').value.trim() : null, notes: $('#it_notes').value.trim() || null });
       await reloadCourse(); openOverlay(courseLessonView); toast('Hinzugefügt');
@@ -4057,7 +4163,7 @@ document.addEventListener('submit', async (ev) => {
       const k = S.msKind || 'part', b = { mission_id: S.msEditId, kind: k, minutes_per_day: $('#ms_min') && $('#ms_min').value, start_bpm: $('#ms_from') && $('#ms_from').value, target_bpm: $('#ms_to') && $('#ms_to').value };
       if (k === 'part') { if (!$('#ms_part')) { toast('Wähle einen Song mit Bausteinen.'); return; } b.part_id = $('#ms_part').value; }
       if (k === 'song') { const tt = $('#ms_song').value.trim().toLowerCase(), sg = S.songs && S.songs.songs.find((x) => x.title.toLowerCase() === tt); if (!sg) { toast('Song nicht gefunden. Wähle ihn aus der Liste.'); return; } b.song_id = sg.id; b.version = $('#ms_ver').value; }
-      if (k === 'exercise') { if (!$('#ms_ex')) return; b.exercise_id = $('#ms_ex').value; }
+      if (k === 'exercise') { if (!$('#ms_ex')) return; b.exercise_id = $('#ms_ex').value; if (!b.exercise_id) { toast('Wähle eine Übung.'); return; } }
       if (k === 'text') { b.free_text = $('#ms_text').value; b.url = $('#ms_url').value; }
       await api('/api/t/mission/step/add', b); await reloadMissions(); S.msParts = null; S.msPartsSong = null; S.msSongTitle = '';
       { const sh = $('.sheet'), y = sh ? sh.scrollTop : 0; openOverlay(missionEditView); const sh2 = $('.sheet'); if (sh2) sh2.scrollTop = y; } toast('Schritt hinzugefügt');
