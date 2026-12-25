@@ -22,6 +22,7 @@
 | Tonart eines YouTube Tabs verschieben | `public/transpose.js` |
 | Offline Cache und Version | `public/sw.js` |
 | API Routen, Login, Rechte, Cron | `worker/src/index.js` (Funktion `route`) |
+| Reste gelöschter Schüler zählen und entfernen | `worker/src/leftovers.js` |
 | Tabellen | `worker/src/schema.js`, dazu Schemas in `songs.js`, `course.js`, `progress.js` |
 | Songs, Setlists, Bausteine | `worker/src/songs.js` |
 | Kurse, Missionen, zwei Instrumente | `worker/src/course.js`, `missions.js`, `instr.js` |
