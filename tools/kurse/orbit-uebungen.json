@@ -1,0 +1,337 @@
+[
+ {
+  "title": "Orbit 1: Dreiklänge G D Em C in einer Lage",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 90,
+  "url": "https://www.youtube.com/watch?v=zHl1hjPIfn8&t=126s",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 70,
+   "capo": 0,
+   "key": "G",
+   "chords": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 4,
+    "notes": [
+     [
+      3,
+      0,
+      4
+     ],
+     [
+      4,
+      2,
+      3
+     ],
+     [
+      5,
+      4,
+      3
+     ],
+     [
+      4,
+      6,
+      3
+     ],
+     [
+      3,
+      8,
+      4
+     ],
+     [
+      4,
+      10,
+      3
+     ],
+     [
+      5,
+      12,
+      3
+     ],
+     [
+      4,
+      14,
+      3
+     ],
+     [
+      3,
+      16,
+      2
+     ],
+     [
+      4,
+      18,
+      3
+     ],
+     [
+      5,
+      20,
+      2
+     ],
+     [
+      4,
+      22,
+      3
+     ],
+     [
+      3,
+      24,
+      2
+     ],
+     [
+      4,
+      26,
+      3
+     ],
+     [
+      5,
+      28,
+      2
+     ],
+     [
+      4,
+      30,
+      3
+     ],
+     [
+      3,
+      32,
+      4
+     ],
+     [
+      4,
+      34,
+      5
+     ],
+     [
+      5,
+      36,
+      3
+     ],
+     [
+      4,
+      38,
+      5
+     ],
+     [
+      3,
+      40,
+      4
+     ],
+     [
+      4,
+      42,
+      5
+     ],
+     [
+      5,
+      44,
+      3
+     ],
+     [
+      4,
+      46,
+      5
+     ],
+     [
+      3,
+      48,
+      5
+     ],
+     [
+      4,
+      50,
+      5
+     ],
+     [
+      5,
+      52,
+      3
+     ],
+     [
+      4,
+      54,
+      5
+     ],
+     [
+      3,
+      56,
+      5
+     ],
+     [
+      4,
+      58,
+      5
+     ],
+     [
+      5,
+      60,
+      3
+     ],
+     [
+      4,
+      62,
+      5
+     ]
+    ]
+   }
+  },
+  "notes": "Ziel: Alle vier Akkorde zwischen Bund 2 und 5 spielen, nur auf G, H und hoher E Saite.\nSo übst du:\n1. Dreiklang greifen, dann Ton für Ton zupfen.\n2. Beim Wechsel den Akkord laut sagen.\n3. Ab 70 BPM, alle 4 Durchläufe 4 BPM schneller.\nFertig, wenn: 5 Durchläufe am Stück ohne Pause beim Wechsel."
+ },
+ {
+  "title": "Orbit 2: Melodie um die Dreiklänge",
+  "category": "Gitarre Licks",
+  "source_type": "noten",
+  "target_bpm": 90,
+  "url": "https://www.youtube.com/watch?v=zHl1hjPIfn8&t=126s",
+  "notation": {
+   "kind": "guitar",
+   "v": 1,
+   "bpm": 70,
+   "capo": 0,
+   "key": "G",
+   "chords": [
+    "G",
+    "D",
+    "Em",
+    "C"
+   ],
+   "strum": {
+    "sub": 8,
+    "bars": 1,
+    "cells": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "tab": {
+    "bars": 4,
+    "notes": [
+     [
+      3,
+      0,
+      4
+     ],
+     [
+      4,
+      4,
+      3
+     ],
+     [
+      4,
+      6,
+      5
+     ],
+     [
+      4,
+      8,
+      3
+     ],
+     [
+      3,
+      12,
+      4
+     ],
+     [
+      3,
+      16,
+      2
+     ],
+     [
+      3,
+      20,
+      4
+     ],
+     [
+      4,
+      22,
+      3
+     ],
+     [
+      4,
+      24,
+      5
+     ],
+     [
+      4,
+      28,
+      3
+     ],
+     [
+      4,
+      32,
+      5
+     ],
+     [
+      5,
+      36,
+      3
+     ],
+     [
+      5,
+      38,
+      5
+     ],
+     [
+      5,
+      40,
+      3
+     ],
+     [
+      4,
+      44,
+      5
+     ],
+     [
+      5,
+      48,
+      3
+     ],
+     [
+      4,
+      52,
+      5
+     ],
+     [
+      4,
+      54,
+      3
+     ],
+     [
+      4,
+      56,
+      5
+     ]
+    ]
+   }
+  },
+  "notes": "Ziel: Auf Schlag 1 landest du immer auf einem Ton des Akkords, dazwischen Töne der G Dur Pentatonik.\nSo übst du:\n1. Nur die Töne auf Schlag 1: H, A, E, G.\n2. Dann die ganze Melodie.\n3. Schlag 1 kräftig, die Töne dazwischen leiser.\n4. Danach eigene Töne dazwischen erfinden, Schlag 1 bleibt.\nFertig, wenn: 5 Durchläufe am Stück, und eine eigene Variante klappt. Beispielmelodie eigens für diesen Kurs geschrieben."
+ }
+]
