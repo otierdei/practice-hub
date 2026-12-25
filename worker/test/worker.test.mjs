@@ -1993,3 +1993,23 @@ test('Reste gelöschter Schüler: zählen ändert nichts, entfernen nur mit Best
   for (const row of before.devices) assert.ok(after.devices.includes(row), 'Anmeldungen von Oti und lebenden Schülern bleiben');
   assert.equal((await w.call('/api/home', {}, w.t)).status, 200); assert.equal((await w.call('/api/home', {}, w.ta)).status, 200);
 });
+
+test('Tonleiter Generator: in keiner Tonleiter, Lage und Tonart kommt derselbe Ton doppelt vor', async () => {
+  const vm = await import('node:vm');
+  const src = (await import('node:fs')).readFileSync(new URL('../../public/guitar.js', import.meta.url), 'utf8');
+  const ctx = { window: {}, document: { addEventListener() {} }, navigator: {}, console, setTimeout, clearTimeout };
+  vm.runInNewContext(src, ctx);
+  const G = ctx.window.Guitar, doppelt = [];
+  for (let type = 0; type < G.SCALES.length; type++) for (let root = 0; root < 12; root++) {
+    const key = G.SCALES[type].k || G.SCALES[type][0] || type;
+    if (key === 'chrom') continue; // Fingerübung 1 2 3 4: gleiche Töne auf zwei Saiten gehören dazu
+    for (let pos = 1; pos <= G.scalePositions({ type: key, root }); pos++) {
+      const m = G.scalePattern({ type: key, root, pos }).map((x) => x.m);
+      assert.ok(m.length > 9, `${key} liefert Töne`);
+      if (new Set(m).size !== m.length) doppelt.push(`${key} ${root} Lage ${pos}`);
+    }
+  }
+  assert.deepEqual(doppelt, []);
+  const a = G.scalePattern({ type: 'blues', root: 9, pos: 1 }).map((x) => x.s + ':' + x.f).join(' ');
+  assert.equal(a, '0:5 0:8 1:5 1:6 1:7 2:5 2:7 3:5 3:7 3:8 4:5 4:8 5:5 5:8');
+});
