@@ -84,7 +84,7 @@
   "source_type": "noten",
   "target_bpm": 95,
   "url": "https://www.youtube.com/watch?v=37woSeVit-s&t=294s",
-  "notes": "Ziel: Habit 7 (Melodischer Bending Lick) im Originaltempo 95 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Bendings: 15 auf der hohen e Saite einen Ganzton ziehen (full), 15 auf der H Saite einen Halbton (½), 14 auf der H Saite einen Halbton (½). Ringfinger zieht, Mittel und Zeigefinger helfen.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
+  "notes": "Ziel: Habit 7 (Melodischer Bending Lick) im Originaltempo 95 BPM.\nSo übst du:\n1. Mitspielen: Tabs bei Tempo Stufe Langsam.\n2. Metronom Automatik: alle 4 Durchläufe 4 BPM schneller.\n3. Technik: Bendings: 15 auf der H Saite einen Ganzton ziehen (full), 15 auf der G Saite einen Halbton (½), 14 auf der G Saite einen Halbton (½). Ringfinger zieht, Mittel und Zeigefinger helfen.\nRaster: 16tel.\nFertig, wenn: 5 Durchläufe am Stück auf Tempo Stufe Ziel.",
   "notation": {
    "kind": "guitar",
    "v": 1,
@@ -110,37 +110,37 @@
     "bars": 1,
     "notes": [
      [
-      5,
+      4,
       4,
       15
      ],
      [
-      5,
+      4,
       7,
       13
      ],
      [
-      4,
+      3,
       8,
       15
      ],
      [
-      5,
+      4,
       9,
       13
      ],
      [
-      5,
+      4,
       10,
       15
      ],
      [
-      4,
+      3,
       11,
       14
      ],
      [
-      4,
+      3,
       12,
       12
      ]

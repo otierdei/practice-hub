@@ -99,8 +99,12 @@
       let s = 0, n = 0, m = OPEN_MIDI[0] + start;
       while (s < 6) { if (inPath(m)) { if (n === nps) { s++; n = 0; if (s > 5) break; } notes.push({ s, f: m - OPEN_MIDI[s] }); n++; } m++; }
       if (t.k === 'blues') {
+        const box = notes.map((x) => x.f), von = Math.min(...box), bis = Math.max(...box), extra = [];
         for (let st = 0; st < 6; st++) { const fs = notes.filter((x) => x.s === st).map((x) => x.f); const lo = Math.min(...fs) - 1, hi = Math.max(...fs) + 1;
-          for (let f = Math.max(0, lo); f <= hi; f++) if (((OPEN_MIDI[st] + f - root) % 12 + 12) % 12 === 6) notes.push({ s: st, f }); }
+          for (let f = Math.max(0, lo); f <= hi; f++) if (((OPEN_MIDI[st] + f - root) % 12 + 12) % 12 === 6) extra.push({ s: st, f }); }
+        // Liegt die blue note auf zwei Saiten (gleicher Ton), bleibt nur die, für die die Hand nicht rutschen muss
+        const weg = (x) => Math.max(von - x.f, x.f - bis, 0), ton = (x) => OPEN_MIDI[x.s] + x.f;
+        for (const x of extra) if (!extra.some((y) => y !== x && ton(y) === ton(x) && (weg(y) < weg(x) || (weg(y) === weg(x) && y.s < x.s)))) notes.push(x);
       }
       if (notes.some((x) => x.f < 0)) notes = notes.map((x) => ({ s: x.s, f: x.f + 12 }));
       if (notes.every((x) => x.f >= 12)) notes = notes.map((x) => ({ s: x.s, f: x.f - 12 }));
